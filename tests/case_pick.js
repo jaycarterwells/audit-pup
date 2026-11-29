@@ -39,7 +39,7 @@ const { started, offline, ready } = require('./page');
   expect('a last name no case has picks no case', none===null, String(none));
   // the Guide window
   await p.click('#guidebtn');
-  expect('the Users Guide button opens the Users Guide', await p.isVisible('#gd') && (await p.textContent('#gdbody')).includes('Make the PDF in TaxSlayer') && (await p.textContent('#gdbody')).includes('Quick start'));
+  expect('the Users Guide button opens the Users Guide', await p.isVisible('#gd') && (await p.textContent('#gdbody')).includes('Make The PDF In TaxSlayer') && (await p.textContent('#gdbody')).includes('Quick Start'));
   await p.keyboard.press('Escape'); expect('Esc closes the guide', !(await p.isVisible('#gd')));
   console.log(`checked ${cases.length} cases`);
   expect('no page errors',!errs.length,errs.join(';'));

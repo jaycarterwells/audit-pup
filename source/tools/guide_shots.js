@@ -7,7 +7,7 @@
 /* global document, scrollY */   // used inside the page, in p.evaluate and p.$eval
 const {chromium}=require('playwright'), path=require('path');
 const ROOT=path.join(__dirname,'..','..'), OUT=process.argv[2]||path.join(ROOT,'docs','guide');
-(async()=>{ const b=await chromium.launch(), ctx=await b.newContext({viewport:{width:960,height:900}, deviceScaleFactor:1});
+(async()=>{ const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}), ctx=await b.newContext({viewport:{width:960,height:900}, deviceScaleFactor:1});
   await ctx.route('https://dog.ceo/**',r=>r.abort());   // no dog photo here: the green check mark counselors see offline
   await ctx.route('https://jaycarterwells.github.io/**',r=>r.abort());
   const p=await ctx.newPage();

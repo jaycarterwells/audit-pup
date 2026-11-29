@@ -405,10 +405,8 @@
   </header>
 
   <div class="card student-only">
-    <div class="startup" id="startup" role="alert"><b>Audit Pup did not start.</b> This usually means the file is being shown in a preview
-      (from email, Google Drive, or the Mac's Quick Look) instead of opened in a web browser. Save the file to your computer first, then open it
-      in Chrome or Safari. On a Mac: right-click the file, choose <b>Open With</b>, then <b>Google Chrome</b> or <b>Safari</b>.
-      If this message stays, download a fresh copy.</div>
+    <div class="startup" id="startup" role="alert"><b>Audit Pup did not start.</b> This usually means the page is being shown in a preview instead of opened in Chrome.
+      Open https://jaycarterwells.github.io/audit-pup/ in Chrome.</div>
     <div class="stepwarn updatebox hidden" id="updatebox" role="alert"></div>
     <div class="guide" id="guide">
       <span class="avatar dog-zeke" role="img" aria-label="Zeke"></span>
@@ -1301,7 +1299,7 @@ function updateGuide(){
   else if(st==='fix') msg='Step '+id+' had lines to fix. Correct them in TaxSlayer, print a new PDF, and drop it below.';
   else if(st==='todo') msg='Step '+id+' still has items to finish.'+(shown?' They are marked To do in the results below.':' Check your PDF again to see them.');
   else if(st==='done') msg='Step '+id+' is already done. You can check it again, or tap another step.';
-  else msg=(anyChecked?'':'Hi, I\'m Zeke! ')+'Finish Step '+id+' in TaxSlayer, print the Quality Review PDF, and drop it below.';
+  else msg=(anyChecked?'':'Hi, I\'m Zeke! ')+'Finish Step '+id+' in TaxSlayer, click Preview Return, download the PDF, and drop it below.';
   document.getElementById('guidesay').textContent=msg;
 }
 /* open on the first step that is not done yet */

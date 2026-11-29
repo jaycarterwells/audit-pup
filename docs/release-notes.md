@@ -11,10 +11,12 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 ### Changed
 
 * Audit Pup is out of beta: version 1.0 is for every counselor.
-* One Users Guide for everyone, with a Quick start at the top and a step by step part with pictures, including how to make the PDF in TaxSlayer, save it, and choose it in Audit Pup. The beta testers section is gone.
-* Instructor mode no longer lists a street type written out or abbreviated in an address (Court or CT, Avenue or AVE) as a difference. It counts it with the other unreported differences. Misspelled street names are still listed.
-* Instructor mode links to the new Instructor Guide.
-* Security: Audit Pup now tells the browser exactly what the page may load or contact (its own code, the reward dog photo, and the version check), so text read from a PDF can never run as code or send data anywhere. Names read from a PDF are always shown as plain text, and the reward photo is only taken from the dog photo site.
+* Choose PDF opens the file window in Downloads, where Chrome saves the PDF from TaxSlayer, and after that in the folder you used last.
+* One Users Guide for everyone: the Audit Pup pack, a Quick Start on the first page, then a step by step part with pictures, from Preview Return in TaxSlayer to reading your results, and how to turn in your five cases at the end. It is also a PDF, for email. The beta testers section is gone.
+* A short Instructor Guide, also a PDF, linked from Instructor mode.
+* Zeke's first message says to click Preview Return in TaxSlayer and download the PDF.
+* Instructor mode counts a street type written out or abbreviated in an address (Court or CT, Avenue or AVE) with the unreported differences instead of listing it. Misspelled street names are still listed.
+* Security: Audit Pup tells the browser exactly what the page may load or contact (its own code, the reward dog photo, and the version check), so text read from a PDF can never run as code or send data anywhere. Names read from a PDF are always shown as plain text, and the reward photo is only taken from the dog photo site.
 
 ## 0.21.0, November 24, 2026
 

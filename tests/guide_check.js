@@ -15,6 +15,11 @@ const guide=GUIDES.map(f=>fs.readFileSync(path.join(ROOT,'docs',f),'utf8')).join
 const VERSION=fs.readFileSync(path.join(ROOT,'source','VERSION'),'utf8').trim();
 for(const f of GUIDES){ const m=fs.readFileSync(path.join(ROOT,'docs',f),'utf8').match(/This guide is for Audit Pup (\d+\.\d+\.\d+)\./);
   expect(`${f} says it is for Audit Pup ${VERSION}`, !!m && m[1]===VERSION, m?m[1]:'no "This guide is for Audit Pup" line'); }
+// headings capitalize every word (Carter's writing rule, November 29): "Turning In Your Five Cases"
+for(const f of GUIDES) for(const m of fs.readFileSync(path.join(ROOT,'docs',f),'utf8').matchAll(/^#{1,4} (.+)$/gm)){
+  const low=m[1].split(/\s+/).filter(w=>/^[a-z]/.test(w));
+  expect(`${f}: every word of the heading "${m[1]}" starts with a capital`, !low.length, low.join(' '));
+}
 // every picture a guide shows is in docs/guide/ and says what it shows (its alt text), for screen readers
 for(const m of guide.matchAll(/^!\[([^\]]*)\]\(([^)]+)\)$/gm)){
   expect(`the guide's picture ${m[2]} is in docs/`, fs.existsSync(path.join(ROOT,'docs',m[2])));
@@ -34,7 +39,7 @@ if(/"version":"\d+\.\d+\.\d+"/.test(page)) throw new Error('the release notes we
 const lines=page.split('\n');
 const NOT_PAGE_TEXT={
   'Chrome or TaxSlayer': ['Downloads','Download','Save','Open','QUALITY REVIEW','PRINT','Date modified'],
-  'keyboard keys': ['Ctrl + R','Ctrl + D','Ctrl + Tab','Ctrl +','Ctrl -','Ctrl 0','Alt + Shift + M','Ctrl + Show windows'],
+  'keyboard keys': ['Ctrl + R','Ctrl + D','Ctrl + Tab','Ctrl +','Ctrl -','Ctrl 0','Ctrl + Show windows'],
   'colors the guide names': ['red','yellow','green'],
   "the guide's headings and labels": ['Open it here:','Worksheet entries:','Items you confirm yourself:','Notes Audit Pup checks for you:',
     'Lines that should be blank:','Notes from earlier steps:','No-change steps:','Your reward:','No dog photo',

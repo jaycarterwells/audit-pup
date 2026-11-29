@@ -4,7 +4,7 @@ Instructor mode compares a counselor's final Quality Review PDFs with the instru
 
 This guide is for Audit Pup 1.0.0. It changes with every release, so use the guide for the version on the website.
 
-## Use it
+## Use It
 
 1. Click **Instructor** at the bottom of the page and enter the passcode (ask the Tax-Aide instructor lead). It stays on in this browser until you click **Leave instructor mode**.
 2. Name each PDF with the counselor's initials, a space, and the case name, for example `DH Quinn.pdf`. The report reads the initials from the file names, or says **Unknown**.
@@ -12,9 +12,9 @@ This guide is for Audit Pup 1.0.0. It changes with every release, so use the gui
 4. Read the report: one section per case, in alphabetical order. Missing and extra pages come first, then one row per difference with the golden value, the counselor's value, and **The spot** (a picture of that place on the counselor's page, with its PDF page number).
 5. Click **Copy report** to paste it into notes or an email.
 
-## What the report leaves out
+## What The Report Leaves Out
 
-These differences are never rows. Each case counts them in a closed list you can open, so nothing is lost:
+Instructors never comment on these differences, so the report does not list them in its table of differences. Instead, each case shows how many there were, under **unreported differences**, in a list you can open to see each one:
 
 * Dates after the tax year (when the return was printed, prepared or signed)
 * The paid preparer's PTIN
@@ -25,7 +25,7 @@ These differences are never rows. Each case counts them in a closed list you can
 
 The instructors own this list. To add or change an item, tell Carter.
 
-## Good to know
+## Good To Know
 
 * A difference printed on several pages (an address on every form) is one row that names its other pages. Pages of the same name, such as four estimate vouchers, are one row.
 * TaxSlayer's notes page is one row with both sets of notes, since every counselor words notes differently.
