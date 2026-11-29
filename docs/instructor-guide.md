@@ -7,7 +7,7 @@ This guide is for Audit Pup 1.0.0. It changes with every release, so use the gui
 ## Use It
 
 1. Click **Instructor** at the bottom of the page and enter the passcode (ask the Tax-Aide instructor lead). It stays on in this browser until you click **Leave instructor mode**.
-2. Name each PDF with the counselor's initials, a space, and the case name, for example `DH Quinn.pdf`. The report reads the initials from the file names, or says **Unknown**.
+2. Counselors name each PDF with their initials, a space, and the case name, for example `DH Quinn.pdf` (the Users Guide tells them to). Rename any that are not named this way: the report reads the initials from the file names, or says **Unknown**.
 3. Drop up to 5 PDFs on the box, one per case, or click **Choose PDFs** (it opens in Downloads). Each file's case comes from the name on its Form 1040, and page order does not matter.
 4. Read the report: one section per case, in alphabetical order. Missing and extra pages come first, then one row per difference with the golden value, the counselor's value, and **The spot** (a picture of that place on the counselor's page, with its PDF page number).
 5. Click **Copy report** to paste it into notes or an email.

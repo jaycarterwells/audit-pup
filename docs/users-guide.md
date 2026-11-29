@@ -115,14 +115,16 @@ Each case keeps its own progress, saved **only in Chrome on this Chromebook**: i
 
 ## Turning In Your Five Cases
 
-When you finish the last step of all five cases, turn in each case's full return to your instructor. This uses a different printout, the Quality Review:
+When you finish the last step of all five cases, turn in each case's full return to your instructor. This uses a different printout, the Quality Review. Do these steps for each of the five cases:
 
 1. In TaxSlayer, go to the Submission Page. At the bottom, under Print Tax Documents, choose **QUALITY REVIEW** and click **PRINT**.
 
 ![The bottom of TaxSlayer's Submission Page: Print Tax Documents, with QUALITY REVIEW chosen in the list and the PRINT button, both marked in gold](guide/ts-print.png)
 
-2. The PDF opens in a new Chrome tab. Click the **Download** arrow at the top right and save it to **Downloads**, as in step 1.
-3. Send the five PDFs to your instructor the way your class asks.
+2. The PDF opens in a new Chrome tab. Click the **Download** arrow at the top right.
+3. In the Save window, name the file with your initials, a space, and the case name, for example `DH Kent`, then click **Save**. (If no Save window opens, find the file in **Downloads** in the Files app, right-click it, and choose **Rename**.)
+
+When you have all five (for example `DH Baylor`, `DH Graham`, `DH Kent`, `DH Parks`, and `DH Quinn`), send them to your instructor the way your class asks.
 
 ## Handy Chromebook Keys
 

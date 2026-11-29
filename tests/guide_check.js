@@ -38,7 +38,7 @@ const page=fs.readFileSync(path.join(ROOT,'source','tax-aide-quinn-checker.html'
 if(/"version":"\d+\.\d+\.\d+"/.test(page)) throw new Error('the release notes were not removed before the check');
 const lines=page.split('\n');
 const NOT_PAGE_TEXT={
-  'Chrome or TaxSlayer': ['Downloads','Download','Save','Open','QUALITY REVIEW','PRINT','Date modified'],
+  'Chrome or TaxSlayer': ['Downloads','Download','Save','Open','QUALITY REVIEW','PRINT','Date modified','Rename'],
   'keyboard keys': ['Ctrl + R','Ctrl + D','Ctrl + Tab','Ctrl +','Ctrl -','Ctrl 0','Ctrl + Show windows'],
   'colors the guide names': ['red','yellow','green'],
   "the guide's headings and labels": ['Open it here:','Worksheet entries:','Items you confirm yourself:','Notes Audit Pup checks for you:',
