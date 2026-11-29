@@ -11,6 +11,10 @@ const { expect }=require('./expect');
 const ROOT=path.join(__dirname,'..');
 const GUIDES=['users-guide.md','instructor-guide.md'];
 const guide=GUIDES.map(f=>fs.readFileSync(path.join(ROOT,'docs',f),'utf8')).join('\n');
+// each guide says which version of Audit Pup it is for, and that is the version being built (so a guide never lags)
+const VERSION=fs.readFileSync(path.join(ROOT,'source','VERSION'),'utf8').trim();
+for(const f of GUIDES){ const m=fs.readFileSync(path.join(ROOT,'docs',f),'utf8').match(/This guide is for Audit Pup (\d+\.\d+\.\d+)\./);
+  expect(`${f} says it is for Audit Pup ${VERSION}`, !!m && m[1]===VERSION, m?m[1]:'no "This guide is for Audit Pup" line'); }
 // every picture a guide shows is in docs/guide/ and says what it shows (its alt text), for screen readers
 for(const m of guide.matchAll(/^!\[([^\]]*)\]\(([^)]+)\)$/gm)){
   expect(`the guide's picture ${m[2]} is in docs/`, fs.existsSync(path.join(ROOT,'docs',m[2])));
@@ -29,7 +33,7 @@ const page=fs.readFileSync(path.join(ROOT,'source','tax-aide-quinn-checker.html'
 if(/"version":"\d+\.\d+\.\d+"/.test(page)) throw new Error('the release notes were not removed before the check');
 const lines=page.split('\n');
 const NOT_PAGE_TEXT={
-  'Chrome or TaxSlayer': ['Downloads','Download','Destination','Save as PDF','Save','Open','Quality Review','Date modified'],
+  'Chrome or TaxSlayer': ['Downloads','Download','Save','Open','QUALITY REVIEW','PRINT','Date modified'],
   'keyboard keys': ['Ctrl + R','Ctrl + D','Ctrl + Tab','Ctrl +','Ctrl -','Ctrl 0','Alt + Shift + M','Ctrl + Show windows'],
   'colors the guide names': ['red','yellow','green'],
   "the guide's headings and labels": ['Open it here:','Worksheet entries:','Items you confirm yourself:','Notes Audit Pup checks for you:',

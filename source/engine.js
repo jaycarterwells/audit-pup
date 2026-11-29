@@ -29,20 +29,6 @@ function rowsOf(items,tol){
   return out;
 }
 
-function fedValue(pages,token,labelRe,needToken){
-  for(var p=0;p<pages.length;p++){ if(pages[p].form!=='fed') continue;
-    var rs=rowsOf(pages[p].items,4);
-    for(var i=0;i<rs.length;i++){ var r=rs[i];
-      if(!labelRe.test(r.text)) continue;
-      if(needToken && !r.items.some(function(it){return it.s===token;})) continue;
-      var nums=r.items.filter(function(it){return it.x>=430 && isMoney(it.s) && it.s!==token;});
-      if(nums.length) return parseNum(nums[nums.length-1].s);
-      return null;
-    }
-  }
-  return undefined;
-}
-
 function caValue(pages,form,token,valueMin,tokXMin,tokXMax,tol){
   tokXMin=tokXMin||0; tokXMax=tokXMax||470; tol=tol||9;
   var sawLine=false;
@@ -264,7 +250,7 @@ function preparerNotes(pages){
    student enters or ticks (a worksheet, a TS Note box), which a printout cannot show. The page's note rows and the
    "Notes from earlier steps" row both use this, and so do the tests. */
 /* Months a dependent lived in the home, from TaxSlayer's dependent summary: an exact match to the problem, never a
-   range. A summary that cannot be read fails (Mary Ryan's review, November 2026: "7 or more" passed 12). */
+   range. A summary that cannot be read fails (the instructors' hint review, November 2026: "7 or more" passed 12). */
 function monthsOk(pages,d){ if(d.months==null) return true; var i=dependentInfo(pages,d.first); return !!i && i.months===d.months; }
 function noteOk(N,pages){
   if(N.kind==='filing' && N.deps){

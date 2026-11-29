@@ -146,7 +146,7 @@ Next, each report row gets suggested comments from a library the instructors kee
 
 ### The library
 
-- One Google Sheet in a shared Drive folder, owned by the lead instructor (Joanne), with a second owner. The product owner brings its requirements to development. Columns: Case, Form, Line or box, Step, Comment, Status. Instructors edit it freely; Google's version history undoes mistakes.
+- One Google Sheet in a shared Drive folder, owned by the D23 lead instructor, with a second owner. The product owner brings its requirements to development. Columns: Case, Form, Line or box, Step, Comment, Status. Instructors edit it freely; Google's version history undoes mistakes.
 - New comments come through a Google Form, which always writes the same columns.
 - "Publish to web" gives Audit Pup a read-only CSV link. This is Instructor mode's only new internet call.
 - **Versions:** the Sheet has a Version tab with a version number and date, which the owner raises after each round of changes. The report header shows the version in use and when it was read, for example "Comment library version 7 (December 2), read just now."

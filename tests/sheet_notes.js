@@ -1,4 +1,4 @@
-// Every answer sheet note a student can see must say everything the sheet says (Mary Ryan's review, November 2026: a
+// Every answer sheet note a student can see must say everything the sheet says (the instructors' hint review, November 2026: a
 // note copied by hand had dropped "Line 13 = 69; Line 15 = -2,805"). For each note the sheet writes as "N9: ...", every
 // number of two or more digits in it must also be in the page's text for that note: the step-hint text (var X_N9 in
 // source/cases/<case>.js) or the note's own answer key text (notes.N9.key). The sheet text comes from LibreOffice's

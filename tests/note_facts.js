@@ -1,4 +1,4 @@
-// Every fact a note reads from the PDF must be an exact match (Mary Ryan's review, November 2026: Quinn N1 passed 12
+// Every fact a note reads from the PDF must be an exact match (the instructors' hint review, November 2026: Quinn N1 passed 12
 // months because the check allowed "7 or more"). For each answer key note that Audit Pup reads from the PDF, on the
 // correct printout of the note's own step:
 //   * the note passes as printed;

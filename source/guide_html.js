@@ -22,8 +22,9 @@ function guideHtml(md,picture){
     if(/^\* /.test(l)){ const items=[]; while(i<lines.length && /^(\* | {2}\* )/.test(lines[i])){
         if(/^\* /.test(lines[i])) items.push({text:lines[i].slice(2), sub:[]}); else items[items.length-1].sub.push(lines[i].trim().slice(2)); i++; }
       out.push('<ul>'+items.map(it=>`<li>${inline(it.text)}${it.sub.length?'<ul>'+it.sub.map(x=>`<li>${inline(x)}</li>`).join('')+'</ul>':''}</li>`).join('')+'</ul>'); continue; }
-    if(/^\d+\. /.test(l)){ const items=[]; while(i<lines.length && /^\d+\. /.test(lines[i])){ items.push(lines[i].replace(/^\d+\. /,'')); i++; }
-      out.push('<ol>'+items.map(x=>`<li>${inline(x)}</li>`).join('')+'</ol>'); continue; }
+    if(/^\d+\. /.test(l)){ const first=parseInt(l,10), items=[]; while(i<lines.length && /^\d+\. /.test(lines[i])){ items.push(lines[i].replace(/^\d+\. /,'')); i++; }
+      /* a list that goes on after a picture keeps its numbers (3, 4, ...) */
+      out.push((first>1?`<ol start="${first}">`:'<ol>')+items.map(x=>`<li>${inline(x)}</li>`).join('')+'</ol>'); continue; }
     const para=[]; while(i<lines.length && lines[i].trim() && !/^(#|\||\* |\d+\. |!\[)/.test(lines[i])){ para.push(lines[i].trim()); i++; }
     out.push(`<p>${inline(para.join(' '))}</p>`);
   }

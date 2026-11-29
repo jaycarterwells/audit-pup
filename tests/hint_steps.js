@@ -1,4 +1,4 @@
-// A hint that names steps must name every step where the answer key changes that line (Mary Ryan's review, November
+// A hint that names steps must name every step where the answer key changes that line (the instructors' hint review, November
 // 2026). Students do not always check every step, so a mistake can come from any step that changes the line, and a
 // hint that names only some of them points the wrong way. Developer test: run by tests/dev_test.sh and tests/run_all.sh.
 //

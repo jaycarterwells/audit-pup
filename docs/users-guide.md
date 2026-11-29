@@ -1,17 +1,28 @@
 # Audit Pup Users Guide
 
-Audit Pup checks the TaxSlayer Practice Lab PDF for one step of a training case against the answer key, and shows a hint for every line that needs another look. It runs entirely in Chrome. Nothing is uploaded.
+Audit Pup checks the TaxSlayer Practice Lab PDF for one step of a training case against the answer key, and shows a hint for every line that needs another look. It runs entirely in Chrome on your Chromebook. Nothing is uploaded.
+
+This guide is for Audit Pup 1.0.0. Audit Pup also works in Safari on a Mac; the steps are the same, with Mac menus and keys.
 
 You can open this guide at any time with the **Users Guide** button at the top of Audit Pup. Click **Close** (or press Esc) to go back.
 
 **Open it here:** https://jaycarterwells.github.io/audit-pup/ (tip: press **Ctrl + D** to bookmark it)
 
+## Meet the pack
+
+Audit Pup is run by a pack of three pups who check your work with you:
+
+* **Zeke, chief inspector**, leads the pack. He tells you what to do next, and he wears the green ring when a step is done.
+* **Zion, corrections officer**, wears the red ring when something needs fixing.
+* **Bailey, follow-up clerk**, wears the yellow ring when there is more to do.
+
 ## Quick start
 
-1. In TaxSlayer, finish the step. Click the printer icon and choose **Quality Review**. When the PDF opens in a new tab, click the **Download** arrow at the top right. Chrome saves it in **Downloads**.
-2. In Audit Pup, click **Choose PDF**, go to **Downloads**, pick the newest PDF, and click **Open**. Audit Pup picks the case from the PDF.
-3. Check that the step under the box is the step you just finished, then click the gold button, for example **Check Step A**.
-4. Green means the step is done. Red means something needs fixing: click **Show a hint**, fix it in TaxSlayer, print a new PDF, and check again.
+1. In TaxSlayer, finish the step. On the Submission Page, under Print Tax Documents, choose **QUALITY REVIEW** and click **PRINT**.
+2. The PDF opens in a new Chrome tab. Click the **Download** arrow at the top right. If a Save window opens, check that it says **Downloads**, then click **Save**.
+3. In Audit Pup, click **Choose PDF**. The file window opens in **Downloads**. Pick the newest PDF and click **Open**. Audit Pup picks the case from the PDF.
+4. Check that the step under the box is the step you just finished, then click the gold button, for example **Check Step A**.
+5. Green means the step is done. Red means something needs fixing: click **Show a hint**, fix it in TaxSlayer, print a new PDF, and check again.
 
 Print a **new** PDF after every step. The rest of this guide shows each part with pictures.
 
@@ -20,17 +31,23 @@ Print a **new** PDF after every step. The rest of this guide shows each part wit
 ### Before you start
 
 * Sign in to your Chromebook with your own account and use a normal Chrome window. **In Guest mode or an Incognito window, your progress is erased when you close the window**, with no warning.
-* Use the Chrome browser. Do not open Audit Pup from a Google Drive preview.
-* Keep TaxSlayer and Audit Pup open in two tabs. Press **Ctrl + Tab** to switch between them.
+* Open Audit Pup in Chrome, not from a Google Drive preview.
+* Keep TaxSlayer and Audit Pup open in two Chrome tabs. Press **Ctrl + Tab** to switch between them.
 
 ### 1. Make the PDF in TaxSlayer
 
 1. Finish the step in TaxSlayer, as the case tells you.
-2. Click the printer icon and choose **Quality Review** (the last choice in the list). TaxSlayer makes a PDF of the whole return, with the forms Audit Pup reads.
-3. The PDF opens in a new Chrome tab. Click the **Download** arrow at the top right of that tab.
-4. Chrome saves the file in your **Downloads** folder. You do not need to rename it or remember its name: in the next part you pick the newest PDF.
+2. Go to the Submission Page. At the bottom, under Print Tax Documents, choose **QUALITY REVIEW** in the list and click **PRINT**. TaxSlayer makes a PDF of the whole return, with the forms Audit Pup reads.
 
-If a print window opens instead of a new tab, set **Destination** to **Save as PDF**, then click **Save**, and save it to **Downloads**.
+![The bottom of TaxSlayer's Submission Page: Print Tax Documents, with QUALITY REVIEW chosen in the list and the PRINT button, both marked in gold](guide/ts-print.png)
+
+3. The PDF opens in a new Chrome tab. Click the **Download** arrow at the top right of that tab (marked in gold below).
+
+![The PDF of the return in a Chrome tab, with the Download arrow at the top right marked in gold](guide/ts-pdf.png)
+
+4. If a Save window opens, check that the folder at the top says **Downloads**, then click **Save**. You do not need to rename the file: in the next part you pick the newest PDF. Chrome remembers the folder, so next time Downloads is already chosen.
+
+![The Save window: the folder at the top says Downloads and the Save button is at the bottom right, both marked in gold](guide/save-as.png)
 
 ### 2. Choose the PDF in Audit Pup
 
@@ -38,8 +55,8 @@ Switch to the Audit Pup tab. Zeke, Audit Pup's chief inspector, tells you what t
 
 ![Audit Pup when it opens: Zeke's message, the box that says Drop your Step A PDF here with its Choose PDF button, the case and step boxes, and the gray Choose a PDF first button](guide/open.png)
 
-1. Click **Choose PDF**. The Files window opens.
-2. On the left, click **Downloads**. The newest file is at the top. (If it is not, click **Date modified** once to put the newest first.)
+1. Click **Choose PDF**. The file window opens in **Downloads**, where Chrome saved your PDF. (After that, it opens in the folder you used last time.)
+2. The newest file is at the top. (If it is not, click **Date modified** once to put the newest first.)
 3. Click your PDF, then click **Open**.
 
 You can also drag the PDF from the Files app onto the box, or anywhere on the page.
@@ -61,7 +78,7 @@ When every check passes, the bar is green and Zeke says so.
 
 ![A step that passes: Zeke in a green ring says All checks passed, the score reads 8 out of 8, and an Approved snapshot shows a green check](guide/done.png)
 
-When something needs fixing, the bar is red and Zion, the corrections officer, tells you how many checks need another look.
+When something needs fixing, the bar is red and Zion tells you how many checks need another look. The score shows how many checks passed out of all the checks for the step.
 
 ![A step that needs fixing: Zion in a red ring says 1 check needs another look, with a score of 30 out of 32](guide/needs-fixing.png)
 
@@ -85,12 +102,9 @@ Each case keeps its own progress, so you can switch cases and come back. Progres
 
 ## What you see in the results
 
-* The score shows how many checks passed. It stays in view while you scroll, along with the file you checked and the step it was checked against.
+* The score is the big number next to the pup: how many checks passed out of all the checks for this step. For example, 30/32 means 30 lines match the answer key and 2 need another look. It stays in view while you scroll, along with the file you checked and the step it was checked against.
 * The bar under the score is **red** when something needs fixing, **yellow** while items are left to finish or a warning is showing, and **green** when the step is done.
-* One of three dogs shows how the step went, with its title under its name:
-  * **Zion, corrections officer** (red ring): something needs fixing.
-  * **Bailey, follow-up clerk** (yellow ring): there is more to do, or a warning is showing.
-  * **Zeke, chief inspector** (green ring): the step is done.
+* One of the pack shows how the step went: Zion (red ring) when something needs fixing, Bailey (yellow ring) when there is more to do or a warning is showing, and Zeke (green ring) when the step is done.
 * Each line shows its status:
 
 | Status | What it means |
@@ -137,7 +151,7 @@ The **Users Guide** button opens this guide. The **Theme** button switches betwe
 
 ## Getting help
 
-Tell your instructor, or Carter, who looks after Audit Pup. Carter's contact information is on your class instructor contact list. Include:
+Tell your instructor, or Carter Wells, who looks after Audit Pup: jcwells74@yahoo.com. Include:
 
 1. The version (on the **Version** button, top right) and your device, for example "Chromebook, Chrome".
 2. The case and step, and the name of the PDF you checked.

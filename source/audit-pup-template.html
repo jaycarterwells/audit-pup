@@ -58,7 +58,6 @@
   body{background:var(--bg); color:var(--text); font-family:"Atkinson",Verdana,"Segoe UI",Arial,sans-serif;
     font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased}
   .wrap{max-width:940px; margin:0 auto; padding:20px 16px 72px}
-  .hd{font-family:"Bitter",Georgia,serif; font-weight:800}
   button{font-family:inherit}
   :focus-visible{outline:3px solid var(--gold); outline-offset:2px}
   .hidden{display:none !important}
@@ -654,8 +653,18 @@ function pickCaseFrom(pages){
 function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function showErr(m){ errEl.textContent=m; errEl.classList.remove('hidden'); }
 /* the whole zone is clickable with a mouse; the Choose PDF button inside it is the keyboard and screen reader way in */
-drop.addEventListener('click',function(){ fileInput.click(); });
-document.getElementById('choose').addEventListener('click',function(e){ e.stopPropagation(); fileInput.click(); });
+/* Choose PDF opens the file window in Downloads, where Chrome saves the PDF from TaxSlayer. After that, Chrome opens it
+   in the folder used last time (it remembers that for Audit Pup). A browser without this (Safari) opens its usual file
+   window. Cancelling does nothing. */
+function pickPdfs(input,multiple,use){
+  if(!(window.showOpenFilePicker && window.isSecureContext)){ input.click(); return; }
+  window.showOpenFilePicker({id:'auditpup-pdf', startIn:'downloads', multiple:!!multiple, types:[{description:'PDF files', accept:{'application/pdf':['.pdf']}}]})
+    .then(function(hs){ return Promise.all(hs.map(function(h){ return h.getFile(); })); })
+    .then(function(files){ if(files.length) use(files); }, function(e){ if(!e || e.name!=='AbortError') input.click(); });
+}
+function choosePdf(){ pickPdfs(fileInput,false,function(files){ setFile(files[0]); }); }
+drop.addEventListener('click',choosePdf);
+document.getElementById('choose').addEventListener('click',function(e){ e.stopPropagation(); choosePdf(); });
 /* The picker is emptied right after each choice. A browser fires no "change" when the same file name is chosen again, so
    without this a corrected PDF saved under the same name after a failed check was never read, and Check graded the old one. */
 fileInput.addEventListener('change',function(e){ var f=e.target.files[0]; try{ e.target.value=''; }catch(x){} if(f) setFile(f); });
@@ -1292,7 +1301,7 @@ function updateGuide(){
   else if(st==='fix') msg='Step '+id+' had lines to fix. Correct them in TaxSlayer, print a new PDF, and drop it below.';
   else if(st==='todo') msg='Step '+id+' still has items to finish.'+(shown?' They are marked To do in the results below.':' Check your PDF again to see them.');
   else if(st==='done') msg='Step '+id+' is already done. You can check it again, or tap another step.';
-  else msg=(anyChecked?'':'Hi, I\'m Zeke! ')+'Finish Step '+id+' in TaxSlayer, print the full return as a PDF, and drop it below.';
+  else msg=(anyChecked?'':'Hi, I\'m Zeke! ')+'Finish Step '+id+' in TaxSlayer, print the Quality Review PDF, and drop it below.';
   document.getElementById('guidesay').textContent=msg;
 }
 /* open on the first step that is not done yet */

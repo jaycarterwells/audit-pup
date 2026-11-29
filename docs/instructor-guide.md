@@ -2,11 +2,13 @@
 
 Instructor mode compares a counselor's final Quality Review PDFs with the instructors' golden files and lists every difference, in place of the manual PDF compare. Counselors never see it.
 
+This guide is for Audit Pup 1.0.0. It changes with every release, so use the guide for the version on the website.
+
 ## Use it
 
 1. Click **Instructor** at the bottom of the page and enter the passcode (ask the Tax-Aide instructor lead). It stays on in this browser until you click **Leave instructor mode**.
 2. Name each PDF with the counselor's initials, a space, and the case name, for example `DH Quinn.pdf`. The report reads the initials from the file names, or says **Unknown**.
-3. Drop up to 5 PDFs on the box, one per case, or click **Choose PDFs**. Each file's case comes from the name on its Form 1040, and page order does not matter.
+3. Drop up to 5 PDFs on the box, one per case, or click **Choose PDFs** (it opens in Downloads). Each file's case comes from the name on its Form 1040, and page order does not matter.
 4. Read the report: one section per case, in alphabetical order. Missing and extra pages come first, then one row per difference with the golden value, the counselor's value, and **The spot** (a picture of that place on the counselor's page, with its PDF page number).
 5. Click **Copy report** to paste it into notes or an email.
 
@@ -21,7 +23,7 @@ These differences are never rows. Each case counts them in a closed list you can
 * A middle initial added or left out (first and last names must match exactly)
 * A street type written out or abbreviated, such as Court or CT
 
-The list is the file `source/unreported.js` in the repository, which the instructors own: https://github.com/jaycarterwells/audit-pup/blob/main/source/unreported.js
+The instructors own this list. To add or change an item, tell Carter.
 
 ## Good to know
 
@@ -29,3 +31,4 @@ The list is the file `source/unreported.js` in the repository, which the instruc
 * TaxSlayer's notes page is one row with both sets of notes, since every counselor words notes differently.
 * TS Notes are not printed in any PDF. Check them in TaxSlayer.
 * When a golden file changes, send the new PDF to Carter so Audit Pup compares against it.
+* Questions or problems: Carter Wells, jcwells74@yahoo.com.

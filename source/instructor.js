@@ -39,8 +39,9 @@ document.getElementById('ileave').addEventListener('click',function(){ showInstr
 
 /* ----- choosing files: the Choose PDFs button, or dropping files anywhere on the page while Instructor mode is on ----- */
 var idrop=document.getElementById('idrop');
-idrop.addEventListener('click',function(){ instrInput.click(); });
-document.getElementById('ichoose').addEventListener('click',function(e){ e.stopPropagation(); instrInput.click(); });
+function chooseInstructorPdfs(){ pickPdfs(instrInput,true,addInstructorFiles); }   /* opens in Downloads, like Choose PDF */
+idrop.addEventListener('click',chooseInstructorPdfs);
+document.getElementById('ichoose').addEventListener('click',function(e){ e.stopPropagation(); chooseInstructorPdfs(); });
 instrInput.addEventListener('change',function(e){ var fs=Array.prototype.slice.call(e.target.files||[]); try{ e.target.value=''; }catch(x){} if(fs.length) addInstructorFiles(fs); });
 window.addEventListener('dragover',function(e){ if(!instructorOn()) return; e.preventDefault(); e.stopImmediatePropagation(); idrop.classList.add('over'); },true);
 window.addEventListener('dragleave',function(e){ if(instructorOn() && !e.relatedTarget) idrop.classList.remove('over'); },true);
