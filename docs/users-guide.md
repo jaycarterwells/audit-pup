@@ -1,47 +1,96 @@
-# Audit Pup on a Chromebook: Quick Guide for Tax-Aide Counselors
+# Audit Pup Users Guide
 
-Audit Pup checks the TaxSlayer Practice Lab PDF for one step of a training case against the answer key. It runs entirely in Chrome. Nothing is uploaded.
+Audit Pup checks the TaxSlayer Practice Lab PDF for one step of a training case against the answer key, and shows a hint for every line that needs another look. It runs entirely in Chrome. Nothing is uploaded.
 
 You can open this guide at any time with the **Users Guide** button at the top of Audit Pup. Click **Close** (or press Esc) to go back.
 
 **Open it here:** https://jaycarterwells.github.io/audit-pup/ (tip: press **Ctrl + D** to bookmark it)
 
-## Before you start
+## Quick start
+
+1. In TaxSlayer, finish the step. Click the printer icon and choose **Quality Review**. When the PDF opens in a new tab, click the **Download** arrow at the top right. Chrome saves it in **Downloads**.
+2. In Audit Pup, click **Choose PDF**, go to **Downloads**, pick the newest PDF, and click **Open**. Audit Pup picks the case from the PDF.
+3. Check that the step under the box is the step you just finished, then click the gold button, for example **Check Step A**.
+4. Green means the step is done. Red means something needs fixing: click **Show a hint**, fix it in TaxSlayer, print a new PDF, and check again.
+
+Print a **new** PDF after every step. The rest of this guide shows each part with pictures.
+
+## Step by step
+
+### Before you start
 
 * Sign in to your Chromebook with your own account and use a normal Chrome window. **In Guest mode or an Incognito window, your progress is erased when you close the window**, with no warning.
 * Use the Chrome browser. Do not open Audit Pup from a Google Drive preview.
+* Keep TaxSlayer and Audit Pup open in two tabs. Press **Ctrl + Tab** to switch between them.
 
-## Meet the dogs
+### 1. Make the PDF in TaxSlayer
 
-* **Zeke** is Audit Pup's chief inspector. His speech bubble at the top of the page tells you what to do next.
-* Next to your score, one of three dogs shows how the step went, with its title under its name:
-  * **Zion, corrections officer** (red ring): something needs fixing.
-  * **Bailey, follow-up clerk** (yellow ring): there is more to do, or a warning is showing.
-  * **Zeke, chief inspector** (green ring): the step is done.
+1. Finish the step in TaxSlayer, as the case tells you.
+2. Click the printer icon and choose **Quality Review** (the last choice in the list). TaxSlayer makes a PDF of the whole return, with the forms Audit Pup reads.
+3. The PDF opens in a new Chrome tab. Click the **Download** arrow at the top right of that tab.
+4. Chrome saves the file in your **Downloads** folder. You do not need to rename it or remember its name: in the next part you pick the newest PDF.
 
-## 1. Save the PDF from TaxSlayer
+If a print window opens instead of a new tab, set **Destination** to **Save as PDF**, then click **Save**, and save it to **Downloads**.
 
-After you finish a step in TaxSlayer, print the full return.
+### 2. Choose the PDF in Audit Pup
 
-* If the return opens in a new tab, click the **Download** arrow at the top right.
-* If a print window opens, set **Destination** to **Save as PDF**, then click **Save**.
-* Save it to **Downloads** with a clear name that includes the case and the step.
+Switch to the Audit Pup tab. Zeke, Audit Pup's chief inspector, tells you what to do next. The box names the step Audit Pup expects.
 
-Print a **new** PDF after every step. Audit Pup warns you if you reuse the same file for a later step.
+![Audit Pup when it opens: Zeke's message, the box that says Drop your Step A PDF here with its Choose PDF button, the case and step boxes, and the gray Choose a PDF first button](guide/open.png)
 
-## 2. Check the step
+1. Click **Choose PDF**. The Files window opens.
+2. On the left, click **Downloads**. The newest file is at the top. (If it is not, click **Date modified** once to put the newest first.)
+3. Click your PDF, then click **Open**.
 
-1. Open Audit Pup. The box at the top names the step Audit Pup expects, for example **Drop your Step A PDF here**. Click **Choose PDF**. The Files app opens. Go to **Downloads**, pick your PDF, and click **Open**. (You can also drag the file from the Files app onto the box, or anywhere on the page.) The box then shrinks to one gray bar with your file name in bold after **Selected:**. To use another file, click **Choose a different PDF**.
-2. Audit Pup reads the name on the Form 1040 and picks the **case** for you. If the PDF is for a different case than the one showing, it switches to that case, and Zeke tells you, for example: "This PDF is from the Graham case, so I switched from Quinn." Each case keeps its own progress.
-3. Under the box, check that the **step** is the step you just finished in TaxSlayer. Audit Pup opens on the first step you have not finished. To pick another step, use the step box or tap a paw in your progress.
-4. Click the button that names your step, for example **Check Step A**. It is gray and says **Choose a PDF first** until you choose a PDF, then it turns gold with an arrow.
+You can also drag the PDF from the Files app onto the box, or anywhere on the page.
+
+Audit Pup reads the name on the Form 1040 and picks the **case** for you. If the PDF is for a different case than the one showing, it switches to that case, and Zeke tells you, for example: "This PDF is from the Graham case, so I switched from Quinn." Each case keeps its own progress.
+
+![After choosing a PDF: one gray bar with the file name after Selected, the case and step boxes, and the gold Check Step A button](guide/chosen.png)
+
+The box shrinks to one gray bar with your file name in bold after **Selected:**. To use another file, click **Choose a different PDF**.
+
+### 3. Check the step
+
+1. Under the box, check that the **step** is the step you just finished in TaxSlayer. Audit Pup opens on the first step you have not finished. To pick another step, use the step box or tap a paw in your progress.
+2. Click the button that names your step, for example **Check Step A**. It is gray and says **Choose a PDF first** until you choose a PDF, then it turns gold with an arrow.
+
+### 4. Read the results
+
+When every check passes, the bar is green and Zeke says so.
+
+![A step that passes: Zeke in a green ring says All checks passed, the score reads 8 out of 8, and an Approved snapshot shows a green check](guide/done.png)
+
+When something needs fixing, the bar is red and Zion, the corrections officer, tells you how many checks need another look.
+
+![A step that needs fixing: Zion in a red ring says 1 check needs another look, with a score of 30 out of 32](guide/needs-fixing.png)
+
+Each line that needs another look says **Check**. Click **Show a hint** under it to see the answer key value and where to look in the problem.
+
+![A line marked Check: Medical and dental expenses on Schedule A line 1 shows $983, and the open hint shows the answer key value, $700, with where to look](guide/hint.png)
+
+To fix it: go back to TaxSlayer, correct it, print a new PDF, and check again. Start with the first line that needs another look in each form. Later lines are often totals that fix themselves once the earlier entry is right.
 
 When a step is done, Audit Pup selects the **next step** for you and clears the old file. Zeke names the next step at the top of the page. When you finish the last step of a case, Zeke congratulates you. If some earlier steps were never checked in Audit Pup, he names the first of them, and you can check it whenever you like. When every step of the case is done, Zeke says so.
 
-## 3. Read the results
+### 5. Your progress
+
+The paw-print trail under the Check button shows each step by its letter, with its status under the paw: **Done**, **Fix**, or **To finish**. A step with nothing under its letter is not checked yet. The selected step has a gold ring.
+
+![The paw-print trail for the Kent case: Step A is Done with a green check, Step B is selected with a gold ring, and the other steps are not checked yet](guide/progress.png)
+
+Cases with many steps wrap onto two rows. Tap a step to select it. Point at a paw (or listen with a screen reader) for its full status and when it was checked.
+
+Each case keeps its own progress, so you can switch cases and come back. Progress is saved **only in Chrome on this Chromebook**. It does not follow you to another computer, and clearing your browsing history erases it. The link above the trail, on the right, names the case you have picked, for example "Start Kent Over". It erases the progress for that case only, on purpose: Audit Pup first asks you to confirm erasing that case, and your other cases are never changed.
+
+## What you see in the results
 
 * The score shows how many checks passed. It stays in view while you scroll, along with the file you checked and the step it was checked against.
-* The bar under the score is **red** when something needs fixing, **yellow** while items are left to finish or a warning is showing, and **green** when the step is done. The dog next to the score matches the bar.
+* The bar under the score is **red** when something needs fixing, **yellow** while items are left to finish or a warning is showing, and **green** when the step is done.
+* One of three dogs shows how the step went, with its title under its name:
+  * **Zion, corrections officer** (red ring): something needs fixing.
+  * **Bailey, follow-up clerk** (yellow ring): there is more to do, or a warning is showing.
+  * **Zeke, chief inspector** (green ring): the step is done.
 * Each line shows its status:
 
 | Status | What it means |
@@ -54,7 +103,6 @@ When a step is done, Audit Pup selects the **next step** for you and clears the 
 | **To do** | An item you still need to finish yourself. |
 | **Confirmed** | An item you checked off yourself. |
 
-* On a line that needs another look, click **Show a hint** to see the answer key value and where to look in the problem.
 * **Lines that should be blank:** the lines that should have nothing on them yet at your step are checked together, in one row at the end of the list, together with any box that should not be checked. If any of them has an amount or a check mark, that row lists each one, and its hint shows the answer key as **blank or $0**.
 * **Notes Audit Pup checks for you:** some answer key notes, such as an Identity Protection PIN, a Preparer Note, the address on a W-2, the Capital Loss Carryover Worksheet, or estimated tax vouchers, are read from your PDF. They show **Correct** or **Check** like any other line.
 * **Notes from earlier steps:** some notes, such as a Preparer Note or your filing status, must stay in the return once they are added. At later steps they are checked again, together in one row. If one is missing, that row names it and the step it was added at. Items you confirm yourself, such as a TS Note box, are not asked about again.
@@ -63,14 +111,6 @@ When a step is done, Audit Pup selects the **next step** for you and clears the 
 * **No-change steps:** some steps should show **no change** from an earlier step. The step picker names the step it is compared to.
 * **Did you pick the right step?** If your PDF does not pass the step you picked but matches a different step (for example, the PDF you printed for the previous step), a yellow box names that step. Print a new PDF after finishing your step, or click the button in the box to check against the step it matches. Your progress for the step you picked does not change.
 * **Your reward:** when every check passes, every item is finished, and no warning is showing, a random dog photo appears in an **Approved!** snapshot. Tap it for another dog. Without internet you see a green check mark instead.
-
-To fix something: go back to TaxSlayer, correct it, print a new PDF, and check again.
-
-## Your progress
-
-The paw-print trail under the Check button shows each step by its letter, with its status under the paw: **Done**, **Fix**, or **To finish**. A step with nothing under its letter is not checked yet. The selected step has a gold ring. Cases with many steps wrap onto two rows. Tap a step to select it. Point at a paw (or listen with a screen reader) for its full status and when it was checked.
-
-Each case keeps its own progress, so you can switch cases and come back. Progress is saved **only in Chrome on this Chromebook**. It does not follow you to another computer, and clearing your browsing history erases it. The link above the trail, on the right, names the case you have picked, for example "Start Kent Over". It erases the progress for that case only, on purpose: Audit Pup first asks you to confirm erasing that case, and your other cases are never changed.
 
 ## Handy Chromebook keys
 
@@ -95,30 +135,9 @@ The **Users Guide** button opens this guide. The **Theme** button switches betwe
 * **"This browser is not saving progress"**: your browser is blocking saved data. Use a normal Chrome window, signed in to your own account.
 * **No dog photo**: the reward photo needs internet. Checking still works without it.
 
-## For instructors
+## Getting help
 
-Instructor mode compares a counselor's final returns with the golden files, so you see every difference without the manual PDF compare.
-
-1. Click **Instructor** at the bottom of the page and enter the passcode (ask the Tax-Aide instructor lead). Instructor mode stays on in this browser until you click **Leave instructor mode**.
-2. Name each PDF with the counselor's initials, a space, and the case name, for example `DH Quinn.pdf` or `DH Kent.pdf`. The report reads the initials from the file names; if they are missing or do not agree, it says **Unknown**.
-3. Drop the counselor's Quality Review PDFs on the box, or click **Choose PDFs**. Up to 5 at a time, one per case. Audit Pup picks each file's case from the name on its Form 1040, and says which file and case it is reading and comparing as it works.
-4. Read the report. Each case has its own section, in alphabetical order: missing and extra pages first, then one row per difference with the golden value, the counselor's value, and **The spot** (a small picture of that place on the counselor's page, with its PDF page number). A difference printed on several pages, such as an address on every form, is one row that lists its other pages.
-5. Differences instructors never comment on (dates after the tax year, the preparer's PTIN, self-select e-file PINs, TaxSlayer's own Link numbers, and a middle initial added or left out) are not rows. First and last names must match exactly. Each case counts them in a closed list you can open.
-6. Click **Copy report** to paste the report into your notes or an email.
-
-## For beta testers
-
-Audit Pup is in beta until version 1.0, so everyone using it is a beta tester. Thank you. Use it the way you would in class, and tell us whenever something is confusing, wrong, or slow.
-
-Please try as many of these as you can:
-
-* Check a step with your own PDF, and a step you know has a mistake. Does the hint help you find it?
-* Check a step with the PDF from the step before. Does the yellow box name the right step?
-* Drop a PDF from a different case than the one showing. Does Audit Pup switch to the right case?
-* Close Chrome, reopen Audit Pup, and confirm your progress is still there.
-* Zoom in with **Ctrl +** to 125% or 150%. Is everything still readable?
-
-**How to report a problem:** tell Carter, who looks after Audit Pup. Carter's contact information is on your class instructor contact list. Include:
+Tell your instructor, or Carter, who looks after Audit Pup. Carter's contact information is on your class instructor contact list. Include:
 
 1. The version (on the **Version** button, top right) and your device, for example "Chromebook, Chrome".
 2. The case and step, and the name of the PDF you checked.
@@ -127,9 +146,8 @@ Please try as many of these as you can:
 
 **Most important to report:** any line Audit Pup marks **Correct** when you know it is wrong. Audit Pup is built so that this never happens.
 
-Known limits:
+Good to know:
 
 * Audit Pup checks only the lines and notes on the answer key. A mistake that changes no checked line will not be caught.
 * TaxSlayer does not print TS Notes, so TS Note boxes and worksheet entries rely on you.
 * Some steps have the same answers by design, so their PDFs cannot be told apart. The same-file note covers the usual mix-up.
-* Some hints are new and still being reviewed by instructors. If a hint seems wrong or unclear, please report that too.

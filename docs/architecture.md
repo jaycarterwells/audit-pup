@@ -46,7 +46,7 @@ These files decide what Audit Pup does, so a person reviews every change to them
 | cases/&lt;case&gt;/answer_sheet_corrections.json and the exceptions in case.json | Answer sheet and printout errors the case author confirmed | Case author |
 | cases/&lt;case&gt;/&lt;Case&gt;_Golden.pdf | The return Instructor mode compares against | Instructors |
 | [docs/release-notes.md](release-notes.md) | What's new and the GitHub release notes | Product owner |
-| [docs/chromebook-guide.md](chromebook-guide.md) | The Users Guide | Product owner |
+| [docs/users-guide.md](users-guide.md) | The Users Guide | Product owner |
 | The passcode, in source/instructor.js | Who can turn on Instructor mode | Product owner |
 
 ## How a check runs
@@ -90,6 +90,7 @@ These differences are never shown as rows. Each case lists them in a closed list
 | Page order | The whole printout | Pages are paired by form, so a different order is not a difference |
 | TaxSlayer's own Link numbers (for example Link:5004) | Schedule E and other forms TaxSlayer links | TaxSlayer prints them; the counselor never types them |
 | A middle initial added or left out | Names of the taxpayer, spouse and dependents | A middle initial does not matter. First and last names must be spelled exactly, so every other spelling difference in a name or address is reported |
+| A street type written out or abbreviated (Court or CT, Avenue or AVE) | Addresses on every form | The same address either way. A misspelled street name, a different street type or a different number is still reported |
 
 Everything else is reported.
 

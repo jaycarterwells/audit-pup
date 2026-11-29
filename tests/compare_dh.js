@@ -47,9 +47,15 @@ const COMMENTS={
       const x=E.compareReturn(g, await readPdf(studentFile(c),E)).extraPages;
       expect('parks: four extra voucher pages of the same name are one row naming its other pages', x.length===1 && x[0].name==='Form 1040-ES voucher' && x[0].also.length===3, JSON.stringify(x));
     }
+    if(c==='graham') expect('graham: 56TH STREET for 56TH ST, a street type written out, is unreported', !r.rows.some(d=>/56TH ST/.test(d.golden)) && r.unreported.some(d=>d.rule==='street' && /56TH STREET/.test(d.golden)));
     if(c==='graham') expect('graham: the TaxSlayer notes page is one row with both sets of notes', r.rows.filter(d=>d.name==='TaxSlayer notes (file copy)').length===1);
     expect(`${c}: the report header knows when the PDF was printed`, r.printed==='11/19/2026', r.printed);
   }
+  // the street rule covers only a street type written out or abbreviated in an address (Carter, November 29)
+  const street=E.UNREPORTED.find(x=>x.id==='street');
+  for(const [g,st,want] of [['8899 E 56TH STREET','8899 E 56TH ST',true],['123 MAIN AVE.','123 MAIN AVENUE',true],['12 OAK COURT','12 OAK CT',true],
+      ['516 FREMONT RD','516 FREEMONT RD',false],['12 OAK CT','12 OAK LN',false],['12 ELM ST','13 ELM STREET',false],['MARY COURT','MARY CT',false]])
+    expect(`the street rule ${want?'covers':'does not cover'} "${g}" and "${st}"`, !!street.test(g,st,2025,{})===want);
   expect('the student initials come from the file names', E.studentInitials(['DH Quinn.pdf','DH Kent.pdf'],['Quinn','Kent'])==='DH' &&
     E.studentInitials(['DH Quinn.pdf','MP Kent.pdf'],['Quinn','Kent'])==='Unknown' && E.studentInitials(['final.pdf'],['Quinn'])==='Unknown');
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);

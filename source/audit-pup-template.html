@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- What the page may load or contact (1.0 security review): its own inline code, styles, fonts and pictures; the random dog picture; version.json on the live site. Nothing else, so text read from a PDF can never load a script or send data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.dog.ceo; font-src data:; connect-src https://dog.ceo https://jaycarterwells.github.io; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Audit Pup</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,__ASSET_favicon.png__">
 <style>
@@ -333,6 +335,9 @@
   .gd-body{font-size:17px; line-height:1.5}
   .gd-body h3{margin:18px 0 6px; font-family:"Bitter",Georgia,serif; font-weight:800; font-size:20px}
   .gd-body h4{margin:12px 0 4px; font-size:17px}
+  .gd-body .gpic{margin:10px 0 14px}
+  .gd-body .gpic img{display:block; max-width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#fff}
+  .ilinks{display:flex; gap:18px; flex-wrap:wrap}
   .gd-body p{margin:8px 0} .gd-body ul,.gd-body ol{margin:6px 0; padding-left:24px} .gd-body li{margin:4px 0}
   .gd-body table{border-collapse:collapse; margin:8px 0; font-size:16px; width:100%}
   .gd-body th,.gd-body td{border:1px solid var(--border); padding:6px 9px; text-align:left; vertical-align:top}
@@ -465,7 +470,7 @@
 
   <!-- Instructor mode (instructor.js): a counselor's final PDFs compared with the golden files -->
   <div class="card hidden" id="instructor">
-    <div class="ihead-row"><h2 id="ihead" tabindex="-1">Instructor mode</h2><button type="button" class="linkbtn" id="ileave">Leave instructor mode</button></div>
+    <div class="ihead-row"><h2 id="ihead" tabindex="-1">Instructor mode</h2><span class="ilinks"><a class="linkbtn" href="https://github.com/jaycarterwells/audit-pup/blob/main/docs/instructor-guide.md" target="_blank" rel="noopener">Instructor Guide</a> <button type="button" class="linkbtn" id="ileave">Leave instructor mode</button></span></div>
     <p class="ilead">Drop one counselor's Quality Review PDFs, up to 5 (one per case). Each one is compared with that case's golden file.</p>
     <div class="drop" id="idrop">
       <div class="big">Drop the counselor's PDFs here</div>
@@ -822,11 +827,11 @@ function noteRow(step,id,got,present,pages){
     var extra=have.filter(function(x){ return !N.deps.some(function(d){ return x.name.toUpperCase().indexOf(d.first)===0; }); });
     var okf=noteOk(N,pages);   /* the engine's rule, the same one the later-step row and the tests use */
     setStatus(r, okf?'pass':'fail', {nochange:nochange});
-    var parts2=['filing status <b>'+(fs2||'not found')+'</b>', 'taxpayer <b>'+(tp?cap(tp.split(' ')[0]):'not found')+'</b>'];
+    var parts2=['filing status <b>'+esc(fs2||'not found')+'</b>', 'taxpayer <b>'+esc(tp?cap(tp.split(' ')[0]):'not found')+'</b>'];
     checks.forEach(function(c){ var mi=c.d.months!=null?dependentInfo(pages,c.d.first):null;
       parts2.push(esc(c.d.name)+': <b>'+(c.box===null?'not listed as a dependent':(c.box==='none'?'no credit box checked':(c.box==='both'?'both credit boxes checked':boxName[c.box])))+'</b>'+
         (c.box!==null && c.d.months!=null ? ', <b>'+(mi&&mi.months!=null?mi.months+' months':'months not found')+'</b> in the home' : '')); });
-    extra.forEach(function(x){ parts2.push('also listed: <b>'+cap(x.name)+'</b>'); });
+    extra.forEach(function(x){ parts2.push('also listed: <b>'+esc(cap(x.name))+'</b>'); });
     r.body.appendChild(el('div','yours','Your return shows '+parts2.join('; ')+'.'));
     if(!okf) addHint(r,null,function(box){ box.appendChild(answerLine(N.key)); box.appendChild(el('div',null,N.coach)); });
     return r;
@@ -837,8 +842,8 @@ function noteRow(step,id,got,present,pages){
     var ok=noteOk(N,pages);
     setStatus(r, ok?'pass':'fail', {nochange:nochange});
     var parts=[];
-    parts.push('filing status <b>'+(fs||'not found')+'</b>');
-    if(dep) parts.push('dependent <b>'+cap(dep.name)+'</b>'+(dep.rel?' ('+cap(dep.rel)+')':'')+', <b>'+(dep.months!=null?dep.months+' months':'months not found')+'</b> in the home');
+    parts.push('filing status <b>'+esc(fs||'not found')+'</b>');
+    if(dep) parts.push('dependent <b>'+esc(cap(dep.name))+'</b>'+(dep.rel?' ('+esc(cap(dep.rel))+')':'')+', <b>'+(dep.months!=null?dep.months+' months':'months not found')+'</b> in the home');
     else parts.push('<b>no dependent named '+esc(N.dependentName)+'</b>');
     if(N.ctc) parts.push('child tax credit box <b>'+(ctc?'checked':'not checked')+'</b>');
     r.body.appendChild(el('div','yours','Your return shows '+parts.join('; ')+'.'));
@@ -1117,6 +1122,8 @@ function fetchDog(){
     if(!j || j.status!=='success' || !CTX || !CTX.celebrated) return;
     img.onload=function(){ if(CTX && CTX.celebrated){ rw.classList.add('hasdog'); cap.textContent='Meet your '+breedFrom(j.message)+'!'; img.alt='A random '+breedFrom(j.message); } };
     img.onerror=function(){ rw.classList.remove('hasdog'); };
+    /* only a picture from the Dog API's own image server is shown */
+    if(typeof j.message!=='string' || !/^https:\/\/images\.dog\.ceo\/breeds\/[\w./-]+$/.test(j.message)) return;
     img.src=j.message;
   }).catch(function(){ clearTimeout(timer); /* offline or blocked: the check mark stays */ });
 }

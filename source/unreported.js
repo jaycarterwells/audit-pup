@@ -20,7 +20,13 @@ var UNREPORTED=[
       var ig=initialsOf(g), is=initialsOf(s);
       if(!ig.length===!is.length) return false;                       // an initial on one side only
       var dg=letters(dropInitials(g)), ds=letters(dropInitials(s));
-      return /[A-Za-z]{2}/.test(g) && /[A-Za-z]{2}/.test(s) && g.replace(/\s+/g,' ')!==s.replace(/\s+/g,' ') && dg.length>=2 && dg===ds; } }
+      return /[A-Za-z]{2}/.test(g) && /[A-Za-z]{2}/.test(s) && g.replace(/\s+/g,' ')!==s.replace(/\s+/g,' ') && dg.length>=2 && dg===ds; } },
+  { id:'street', name:'A street type written out or abbreviated (Court or CT, Avenue or AVE) in an address',
+    test:function(g,s){
+      var ng=streetForm(g), ns=streetForm(s);
+      if(ng!==ns || g.replace(/\s+/g,' ').toUpperCase()===s.replace(/\s+/g,' ').toUpperCase()) return false;
+      /* only in an address (a house or street number on both sides), or a street word on its own */
+      return (/\d/.test(g) && /\d/.test(s)) || (STREET_TYPES[ng] && ng.indexOf(' ')<0); } }
 ];
 
 /* helpers for the rules */
@@ -30,5 +36,11 @@ function withoutDates(s){ return s.replace(DATE_RE,'#DATE#'); }
 function letters(s){ return s.toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function initialsOf(s){ return (s.toUpperCase().match(/(^|\s)[A-Z]\.?(?=\s|$)/g)||[]); }
 function dropInitials(s){ return s.toUpperCase().replace(/(^|\s)[A-Z]\.?(?=\s|$)/g,' '); }
+/* Street types and their standard abbreviations (as the Postal Service writes them). An address is compared with each
+   street type in its short form, so "56TH STREET" and "56TH ST" are the same; every other difference is still reported. */
+var STREET_TYPES={AVE:'AVENUE', BLVD:'BOULEVARD', CIR:'CIRCLE', CT:'COURT', DR:'DRIVE', HWY:'HIGHWAY', LN:'LANE', LOOP:'LOOP',
+  PKWY:'PARKWAY', PL:'PLACE', RD:'ROAD', SQ:'SQUARE', ST:'STREET', TER:'TERRACE', TRL:'TRAIL', WAY:'WAY'};
+var STREET_SHORT={}; Object.keys(STREET_TYPES).forEach(function(k){ STREET_SHORT[STREET_TYPES[k]]=k; STREET_SHORT[k]=k; });
+function streetForm(s){ return s.toUpperCase().replace(/\./g,'').split(/\s+/).filter(Boolean).map(function(w){ return STREET_SHORT[w]||w; }).join(' '); }
 /* the row's label words say it holds a self-select signature PIN (not the IP PIN, which is always reported) */
 function isPinRow(rowText){ return /\bPIN\b/i.test(rowText) && !/Identity Protection/i.test(rowText); }
