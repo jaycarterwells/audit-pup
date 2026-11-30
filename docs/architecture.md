@@ -70,7 +70,7 @@ Each row is one difference. Missing and extra pages come first. **The spot** is 
 
 **Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages. Pages of the same name, such as four estimate vouchers, are one row. TaxSlayer's notes page is one row showing both sets of notes, since every counselor words notes differently.
 
-**The counselor's name.** The report header shows the counselor's initials from the file names ("DH Quinn.pdf": initials, a space, the case name), or Unknown, and the date each PDF was printed.
+**The counselor's name.** The report header shows the counselor's initials from the file names ("JD Quinn.pdf": initials, a space, the case name), or Unknown, and the date each PDF was printed.
 
 **How the comparison works** (`compare.js`):
 
@@ -164,4 +164,4 @@ Next, each report row gets suggested comments from a library the instructors kee
 
 - The Sheet cannot be reached: Audit Pup uses the last copy saved in this browser, else the copy built into the release, and shows a yellow warning on the report, for example "The comment library could not be reached. Using version 6 from November 30, which may be out of date."
 - Comments are always shown as plain text, and a library that suddenly shrinks by a lot is flagged.
-- Tests: reading the CSV (moved columns, bad rows), every fallback with the network off, the warning when the Sheet cannot be reached, the TS Notes checklist for every case, and counselor DH, where each instructor comment the report shows must match a library row.
+- Tests: reading the CSV (moved columns, bad rows), every fallback with the network off, the warning when the Sheet cannot be reached, the TS Notes checklist for every case, and counselor JD, where each instructor comment the report shows must match a library row.

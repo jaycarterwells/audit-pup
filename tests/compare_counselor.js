@@ -1,4 +1,4 @@
-// Instructor mode against a real graded student (DH, November 2026): every comment the instructor wrote that the PDF
+// Instructor mode against a real graded student (JD, November 2026): every comment the instructor wrote that the PDF
 // can show must be a row in the report (or a missing page). Quinn, which the instructor called perfect, must show no
 // rows. The comments are summarized here as facts on the return; the student's PDFs are tests/fixtures/instructor/.
 // One comment cannot be seen in any PDF and is listed as such: Kent Step N (the sales tax worksheet in TaxSlayer was
@@ -41,7 +41,7 @@ const COMMENTS={
     if(c==='baylor') expect('baylor: the FREEMONT address, printed on 6 pages, is one row naming the other pages', r.rows.filter(d=>d.golden==='516 FREMONT RD').length===1 && r.rows.find(d=>d.golden==='516 FREMONT RD').also.length>=4);
     if(c==='kent') expect('kent: the TaxSlayer Link number on Schedule E is unreported', !r.rows.some(d=>/^Link:/.test(d.golden)) && r.unreported.some(d=>d.rule==='link'));
     if(c==='parks'){
-      expect('parks: DH\'s four 1040-ES vouchers match the golden file (its November 20 version has them)', !r.extraPages.length && !r.rows.some(d=>/1040-ES|803/.test(d.golden+d.student)));
+      expect('parks: JD\'s four 1040-ES vouchers match the golden file (its November 20 version has them)', !r.extraPages.length && !r.rows.some(d=>/1040-ES|803/.test(d.golden+d.student)));
       // pages of the same name are one row: the same comparison against the golden file without its voucher pages
       const g=goldenPages(c,E).filter(p=>!p.items.some(i=>i.s.trim()==='Estimated Tax Voucher Filing Instructions'));
       const x=E.compareReturn(g, await readPdf(studentFile(c),E)).extraPages;
@@ -56,7 +56,7 @@ const COMMENTS={
   for(const [g,st,want] of [['8899 E 56TH STREET','8899 E 56TH ST',true],['123 MAIN AVE.','123 MAIN AVENUE',true],['12 OAK COURT','12 OAK CT',true],
       ['516 FREMONT RD','516 FREEMONT RD',false],['12 OAK CT','12 OAK LN',false],['12 ELM ST','13 ELM STREET',false],['MARY COURT','MARY CT',false]])
     expect(`the street rule ${want?'covers':'does not cover'} "${g}" and "${st}"`, !!street.test(g,st,2025,{})===want);
-  expect('the student initials come from the file names', E.studentInitials(['DH Quinn.pdf','DH Kent.pdf'],['Quinn','Kent'])==='DH' &&
-    E.studentInitials(['DH Quinn.pdf','MP Kent.pdf'],['Quinn','Kent'])==='Unknown' && E.studentInitials(['final.pdf'],['Quinn'])==='Unknown');
+  expect('the student initials come from the file names', E.studentInitials(['JD Quinn.pdf','JD Kent.pdf'],['Quinn','Kent'])==='JD' &&
+    E.studentInitials(['JD Quinn.pdf','AB Kent.pdf'],['Quinn','Kent'])==='Unknown' && E.studentInitials(['final.pdf'],['Quinn'])==='Unknown');
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });

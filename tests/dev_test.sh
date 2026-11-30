@@ -40,6 +40,6 @@ run engine_sweep node tests/engine_sweep.js $CASEARGS
 run cases_steps node tests/cases_steps.js $CASEARGS
 run golden_data node tests/golden_data.js
 run compare_golden node tests/compare_golden.js
-run compare_dh node tests/compare_dh.js
+run compare_counselor node tests/compare_counselor.js
 echo; [ $bad -eq 0 ] && echo "DEVELOPER TEST PASSED" || echo "DEVELOPER TEST FAILED"
 exit $bad

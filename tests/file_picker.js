@@ -15,7 +15,7 @@ const STANDIN=`(()=>{ window.__picks=[]; window.__answer='file';
   window.showOpenFilePicker=function(opts){ window.__picks.push(opts);
     if(window.__answer==='cancel') return Promise.reject(new DOMException('closed','AbortError'));
     const bytes=Uint8Array.from(atob(window.__pdf),c=>c.charCodeAt(0)), n=opts.multiple?2:1, out=[];
-    for(let i=0;i<n;i++) out.push({ getFile:()=>Promise.resolve(new File([bytes], i?'DH Kent.pdf':'Quinn step A.pdf', {type:'application/pdf'})) });
+    for(let i=0;i<n;i++) out.push({ getFile:()=>Promise.resolve(new File([bytes], i?'JD Kent.pdf':'Quinn step A.pdf', {type:'application/pdf'})) });
     return Promise.resolve(out); }; })();`;
 (async()=>{ const b=await chromium.launch();
   // Chrome: the picker starts in Downloads
