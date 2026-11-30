@@ -16,8 +16,11 @@
 const fs=require('fs'), path=require('path'), crypto=require('crypto'), { execSync }=require('child_process');
 const { expect }=require('./expect');
 const ROOT=path.join(__dirname,'..'), SRC=path.join(ROOT,'source');
-const PAGE=path.join(SRC,'tax-aide-quinn-checker.html'), page=fs.readFileSync(PAGE,'utf8');
+// --files: only the scan of every file (5 and 6), for documentation-only check-ins on a dev branch (Carter, November 30)
+const FILES_ONLY=process.argv.includes('--files');
+const PAGE=path.join(SRC,'tax-aide-quinn-checker.html'), page=FILES_ONLY?'':fs.readFileSync(PAGE,'utf8');
 
+if(!FILES_ONLY){
 // 1. the policy
 const POLICY="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.dog.ceo; font-src data:; connect-src https://dog.ceo https://jaycarterwells.github.io; base-uri 'none'; form-action 'none'; object-src 'none'";
 const csp=(page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)||[])[1];
@@ -37,6 +40,7 @@ for(const [f,c] of code){
 for(const f of ['tools/golden_data.js']) for(const m of fs.readFileSync(path.join(SRC,f),'utf8').matchAll(/getDocument\(\{([^}]*)\}/g))
   expect(`${f} opens every PDF with isEvalSupported off`, /isEvalSupported:false/.test(m[1]));
 
+}
 // 5 and 6. every text file in the repository
 const files=execSync('git ls-files',{cwd:ROOT,encoding:'utf8'}).split('\n').filter(f=>f && !/\.(pdf|png|jpe?g|gif|ico|doc|docx|woff2?|ttf|otf)$/i.test(f) && !/(^|\/)package-lock\.json$/.test(f));
 const OWNER_EMAIL='jcwells74@yahoo.com';
@@ -59,6 +63,7 @@ for(const f of files){
   expect(`${f} names no real person but the owner`, !hit, 'a name on the list came back: use the role instead');
 }
 
+if(FILES_ONLY){ console.log(`security checked: ${scanned} files for secrets, email addresses and names (documentation check)`); process.exit(process.exitCode||0); }
 // 7. the workflows
 for(const f of fs.readdirSync(path.join(ROOT,'.github','workflows'))){
   const w=fs.readFileSync(path.join(ROOT,'.github','workflows',f),'utf8');
