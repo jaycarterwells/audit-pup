@@ -115,16 +115,16 @@ Each case keeps its own progress, saved **only in Chrome on this Chromebook**: i
 
 ## Turning In Your Five Cases
 
-When you finish the last step of all five cases, turn in each case's full return to your instructor. This uses a different printout, the Quality Review. Do these steps for each of the five cases:
+When you finish the last step of all five cases, turn in each case's full return to an instructor. This uses a different printout, the Quality Review. Do these steps for each of the five cases:
 
 1. In TaxSlayer, go to the Submission Page. At the bottom, under Print Tax Documents, choose **QUALITY REVIEW** and click **PRINT**.
 
 ![The bottom of TaxSlayer's Submission Page: Print Tax Documents, with QUALITY REVIEW chosen in the list and the PRINT button, both marked in gold](guide/ts-print.png)
 
 2. The PDF opens in a new Chrome tab. Click the **Download** arrow at the top right.
-3. In the Save window, name the file with your initials, a space, and the case name, for example `DH Kent`, then click **Save**. (If no Save window opens, find the file in **Downloads** in the Files app, right-click it, and choose **Rename**.)
+3. In the Save window, name the file with your initials, a space, and the case name, for example `JD Kent`, then click **Save**. (If no Save window opens, find the file in **Downloads** in the Files app, right-click it, and choose **Rename**.)
 
-When you have all five (for example `DH Baylor`, `DH Graham`, `DH Kent`, `DH Parks`, and `DH Quinn`), send them to your instructor the way your class asks.
+When you have all five (for example `JD Baylor`, `JD Graham`, `JD Kent`, `JD Parks`, and `JD Quinn`, if your name were John Doe), send them to an instructor the way your class asks.
 
 ## Handy Chromebook Keys
 
@@ -150,7 +150,7 @@ The **Theme** button switches between light and dark. The **Version** button sho
 
 ## Getting Help
 
-Tell your instructor, or Carter Wells, who looks after Audit Pup: jcwells74@yahoo.com. Include the version (on the **Version** button), the case and step, what you expected and what Audit Pup showed, and a screenshot (**Ctrl + Show windows**). The practice cases use made-up data, so the PDF is safe to send too.
+Tell an instructor, or Carter Wells, who looks after Audit Pup: jcwells74@yahoo.com. Include the version (on the **Version** button), the case and step, what you expected and what Audit Pup showed, and a screenshot (**Ctrl + Show windows**). The practice cases use made-up data, so the PDF is safe to send too.
 
 **Most important to report:** any line Audit Pup marks **Correct** when you know it is wrong.
 
