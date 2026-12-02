@@ -55,6 +55,7 @@ A single self-contained HTML page that checks an AARP Tax-Aide counselor's TaxSl
 * Both answer keys are made from the answer sheets by the import tool, never typed. Baylor Step P has no PDF; tests use Step O's PDF for it.
 * pdf.js 3.11.174 legacy build runs on the main thread (no worker, no blob URLs), because some viewers block workers.
 * After a confirmed step, Audit Pup selects the next unfinished step and clears the old file.
+* No "use my latest PDF in Downloads" button (tried and dropped, Carter, December 1; do not suggest it again). A web page can read a folder only after the person picks it, and Chrome refuses the Downloads folder itself ("contains system files"), so it would need a subfolder plus a change to where Chrome saves. **Choose PDF** opening in Downloads is the way.
 * Newer-version check (0.17.0, Carter's choice): the release workflow publishes `version.json` next to the live page. The page asks for it (`LIVE_URL`, no-store, a few seconds at most) on opening, when the tab comes back into view, and before every Check. On the website a newer version shows the yellow update box and turns Check off until the counselor clicks Update (a reload to `?v=<version>`; progress is kept). A downloaded copy is told it is out of date and sent to the website, but can still check. Offline or no answer: nothing changes. Tests block the real website (`offline()` / `noUpdateCheck()` in `tests/page.js`); `update_check.js` uses a stand-in, and `live_check.js` proves the live page and a downloaded copy can read `version.json`.
 
 ## Where things are
@@ -103,7 +104,7 @@ open tax-aide-quinn-checker.html          # to look at the built page locally
 ## Current state
 
 * Open items that must be settled before the next release are tracked in `docs/open-issues.md`. Keep it current. All five cases are in.
-* 1.0.0 (on `dev/fixes`, not yet released): out of beta; the Users Guide with Quick start and pictures, the Instructor Guide, the street type rule, saved-progress records for 0.20.0 and 0.21.0, and the security review (a Content Security Policy in the page, names read from a PDF escaped, the reward photo only from images.dog.ceo). Instructor mode phase 2 stays on `dev/instructor-phase2` for a release after 1.0.
+* 1.0.0 (December 2, 2026): out of beta; the Users Guide with Quick start and pictures, the Instructor Guide, the street type rule, saved-progress records for 0.20.0 and 0.21.0, and the security review (a Content Security Policy in the page, names read from a PDF escaped, the reward photo only from images.dog.ceo). Instructor mode phase 2 stays on `dev/instructor-phase2` for a release after 1.0.
 * 0.21.0 (released November 24, 2026): the instructors' five hint review findings (Quinn 1d, Baylor 11a and Kent 7a hints; Kent N9 and N13b from the Capital Loss Carryover Worksheet; Parks Step O vouchers) and the Parks golden file Ver 2.
 * 0.20.0 (released November 23, 2026): Instructor mode phase 1 (above), the 10 MB rule, saved-progress records for 0.18.0 to 0.19.2.
 * 0.19.2 (November 20, 2026): the one set of release notes (`docs/release-notes.md`), drafts held for Carter, and bug fixes shown in What's new as a title with Symptom, Cause, and Fix lines; saved-progress records for 0.18.0, 0.19.0, and 0.19.1.

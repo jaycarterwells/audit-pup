@@ -98,6 +98,7 @@ In Chrome Guest mode or an Incognito window, saving works while the window is op
 
 * Comparing repeated copies of the same form within one PDF. TaxSlayer is trusted to print a repeated form identically.
 * Extra labeling of self-reported items. The checkbox wording already makes this clear.
+* A button that picks the newest PDF in Downloads by itself (tried December 1). A web page can read a folder only after the person picks it, and Chrome refuses to let a page pick the Downloads folder itself. A subfolder would mean extra setup on every Chromebook and a change to where Chrome saves, so Choose PDF, which opens in Downloads, stays the way.
 
 ## Browser requirements
 

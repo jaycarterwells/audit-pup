@@ -4,7 +4,7 @@ Items that must be settled before the next release. Each one says what is known,
 
 ## Must resolve before the next release
 
-Nothing open. 0.17.0 was released on November 18, 2026.
+Nothing open for 1.0.0.
 
 ## Also pending (not blocking a release)
 
