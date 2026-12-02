@@ -6,6 +6,18 @@ How to edit it: change the words under a version, keep the headings as they are,
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.0.0, December 2, 2026
+
+### Changed
+
+* Audit Pup is out of beta: version 1.0 is for every counselor.
+* Choose PDF opens the file window in Downloads, where Chrome saves the PDF from TaxSlayer, and after that in the folder you used last.
+* One Users Guide for everyone: the Audit Pup pack, a Quick Start on the first page, then a step by step part with pictures, from Preview Return in TaxSlayer to reading your results, and how to turn in your five cases at the end. It is also a PDF, for email. The beta testers section is gone.
+* A short Instructor Guide, also a PDF, linked from Instructor mode.
+* Zeke's first message says to click Preview Return in TaxSlayer and download the PDF.
+* Instructor mode counts a street type written out or abbreviated in an address (Court or CT, Avenue or AVE) with the unreported differences instead of listing it. Misspelled street names are still listed.
+* Security: Audit Pup tells the browser exactly what the page may load or contact (its own code, the reward dog photo, and the version check), so text read from a PDF can never run as code or send data anywhere. Names read from a PDF are always shown as plain text, and the reward photo is only taken from the dog photo site.
+
 ## 0.21.0, November 24, 2026
 
 ### Added

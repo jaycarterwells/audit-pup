@@ -189,7 +189,7 @@ function compareReturn(golden,student){
 }
 var NOTES_PAGE='TaxSlayer notes (file copy)';
 
-/* The student's initials from the file names ("DH Quinn.pdf": initials, a space, the case name). Every file must give
+/* The student's initials from the file names ("JD Quinn.pdf": initials, a space, the case name). Every file must give
    the same initials, else 'Unknown'. */
 function studentInitials(names,caseNames){
   var re=new RegExp('^\\s*([A-Za-z]{1,4})[\\s_-]+('+caseNames.join('|')+')\\b','i'), seen={};

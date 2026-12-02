@@ -3,6 +3,7 @@ Baylor,A,Form 1040,First name,"Entered Willie instead of the name as it appears 
 Baylor,A,Form 1040,Identity Protection PIN,The IP PIN listed in the Interview Notes was not entered. The reminder was on the answer sheet under Note N2.,Active
 Baylor,A,Form 1040,Presidential Election Campaign,The Intake/Interview form shows a $3 contribution to the Presidential Election Campaign Fund; that box was not checked in TaxSlayer.,Active
 Baylor,A,CA Form 540,Line 46,"CA 540 line 46, Nonrefundable Renter's Credit: see Note N3 on the answer sheet.",Active
+Baylor,A,Form 1040,SSN,"The SSN was entered incorrectly as $xxxx. The correct SSN is 031-00-2025. Even in practice exercises, it is important to enter identifying information accurately. A wrong SSN causes mismatches on nearly every page of the PDF, making the comparison much harder.",Active
 Baylor,B,Form W-2,Employer name and address,"Employer name and address must be confirmed after entering the EIN. TaxSlayer fills them in; if what it fills in is wrong, it must be corrected. ""EIN does not match employer name"" is a common cause of an e-file reject.",Active
 Baylor,B,Form W-2,Employee address,"The employee address must match the paper W-2. TaxSlayer fills it in from Basic Information; it must be corrected to match the paper form, which shows the PO Box.",Active
 Baylor,B,Form W-2,Box 13,The Retirement plan box in Box 13 was not checked.,Active
@@ -20,25 +21,29 @@ Baylor,E,Form W-2,Box 15,"Box 15, the employer's state ID number, should not hav
 Baylor,E,Schedule CA,Other adjustments,Did not make the manual entry for the state return. See Note N7 on the answer sheet.,Active
 Baylor,F,Schedule 1,Line 1,"Michael did not itemize in 2024, so the CA refund is not taxable. It should not have been entered in TaxSlayer.",Active
 Baylor,G,Form 1040,Line 25b,"Box 4, Federal income tax withheld, of the unemployment 1099-G was not entered.",Active
-Baylor,I,Preparer Notes,Whole page,"Review Note NP on page 2 of the Baylor answer sheet. A Preparer Note is required to tell the IRS how the election worker pay was entered. It must be entered under Miscellaneous Forms > Explanations > Preparer Notes, so it is sent with the return. Do not use a regular TaxSlayer Note (which stays internal), and do not explain it under Household Employee Income.",Active
+Baylor,I,Preparer Notes,Whole page,"Review Note NP on page 2 of the Baylor answer sheet. A Preparer Note is required to tell the IRS how the election worker pay was entered. It must be entered under Miscellaneous Forms > Explanations > Preparer Notes, so it is sent with the return. Entering an explanation under Household Employee Income does not satisfy this, since that stays internal. Also add a regular TaxSlayer Note (which stays internal) for next year's preparer, saying how the election worker pay was entered.",Active
 Baylor,J,Schedule 1,Lines 8h and 24a,"The jury duty income and the adjustment to income must not be netted against each other, since that would change the amount of taxable Social Security.",Active
 Baylor,L,Form 2441,Qualified expenses,"Willie was eligible for only 4 months of dependent care, since he turned 13 on 5/1. Enter only the qualified expenses, not the total expenses, in TaxSlayer.",Active
-Baylor,M,Schedule A,,"The itemized expenses the taxpayer gave are less than the CA standard deduction, so there is no need to itemize.",Active
+Baylor,M,Schedule A,,"The itemized expenses the taxpayer gave are less than the CA standard deduction, so there is no benefit to itemizing. On real returns, consider whether itemizing will help the taxpayer before spending time entering each expense.",Active
 Baylor,N,Form 8889,Line 1,Michael has a family plan; the box for self-only was checked.,Active
 Baylor,N,Schedule CA (540),Line 2,"See the handout HSA Notes under Earnings. The $10 interest from the HSA is exempt for federal and taxable for CA. Enter it on the 1099-INT screen in Box 8, Tax Exempt Interest, and then on that screen use 'Add Interest Items' under 'Taxable State Interest' to make it taxable for CA.",Active
 Baylor,N,Schedule CA (540),Line 2,"See the handout HSA Notes under Earnings. The $10 interest from the HSA was correctly entered on the 1099-INT screen in Box 8, Tax Exempt Interest, but it was not made taxable for CA with 'Add Interest Items' under 'Taxable State Interest' further down that screen. There is no need to enter it by hand in the State Section under Other Income.",Active
 Baylor,N,Schedule CA (540),Line 8z,"The $600 adjustment for a non-qualified HSA distribution belongs in the State Section under Subtractions from Income > Taxable Health Saving Account Distribution (8889), not under Other Subtractions.",Active
+Baylor,N,Form 8889,Line 9,"On the Health Savings Account screen, $1,000 was entered as an employer contribution to an Archer MSA account for 2025. That is not correct. The $1,000 employer contribution from W-2 Box 12, code W, is recorded on Form 8889 automatically.",Active
 Baylor,O,Form 8863,Student,"Michael was the student, not William.",Active
 Baylor,O,Form 8863,Line 23,"The problem says Michael did not receive a 1098-T for the prior year, but the TaxSlayer box for a 1098-T received in the prior year was checked Yes.",Active
 Baylor,S,,Direct debit,"The Interview Notes say that if he owes, the amount should be taken from his checking account. 'Mail A Check' was selected. Please enter the direct debit information.",Active
+Baylor,S,Return summary,Direct debit,The wrong routing number and bank account number were entered for the direct debit of the amount owed.,Active
+Graham,,Form 2106,Whole page,"Extra form: the return has a form in TaxSlayer titled 'Expenses for Reservists and Performing Artists', which makes a blank IRS Form 2106 in the return. Unused forms should always be deleted.",Active
 Graham,A,Form 1040,Name,"The Interview Notes say, in bold, to read the Duck Book under 'Social Security Number' in 'Starting a New Return' before starting this return. It explains that Stacey should be the taxpayer and Sean the spouse.",Active
-Graham,A,Return summary,Birth date,"Typo in Sean's birth date: it should be 9/8/1952, not 9/9/1952.",Check before use
+Graham,A,Return summary,Birth date,"Typo in Sean's birth date: it should be 9/8/1951, not 8/9/1951.",Active
 Graham,A,Form 1040,Dependents,"Gail's last name is Forsyth, as on her Social Security card. TaxSlayer's default of Graham was not corrected.",Active
 Graham,A,Form 1040,Spouse died,Did not check 'Spouse is Deceased' and enter the date of death for Sean in Basic Information.,Active
 Graham,A,Form 1040,Middle initial,"Middle initials are not a required field, since not everyone has one. If there is one on the Social Security card, it should be entered.",Active
+Graham,A,Form 1040,First name,Stacey's first name was misspelled as Stacy. I fixed this to reduce the number of PDF compare mismatches.,Active
 Graham,B,Schedule C (Form 1040),Line E,"If the business address is the home address, don't enter it.",Active
 Graham,B,Schedule C (Form 1040),Line H,Did not check the box for first year in business. The IRS wants to know if it is the first year of a business. The only time we use the Schedule C menu option 'Questions About the Operation of Your Business' is to check this box.,Active
-Graham,B,Schedule C (Form 1040),Line 33,'Method of Closing Inventory = Cost' was checked. This is set by TaxSlayer: the only thing to do under 'Questions about the operation of your Business' is check 'first year in business'. The other options are already set for what is in scope for AARP Tax-Aide; don't check or uncheck them.,Active
+Graham,B,Schedule C (Form 1040),Line 33,The box 'Method of Closing Inventory = Cost' was not checked. It is set by TaxSlayer: the only thing to do under 'Questions about the operation of your Business' is check 'first year in business'. The other options are already set for what is in scope for AARP Tax-Aide; don't check or uncheck them.,Active
 Graham,B,Schedule C (Form 1040),Line 1,"Income not reported on a 1099-NEC goes under 'Gross Receipts', the top box on the Schedule C income screen, not 'Other Income', the bottom box. The IRS instructions say gross receipts are ""from your trade or business"", which this income is. Other income is unearned income such as interest, fuel credits, prizes or awards.",Active
 Graham,C,Form 1040,Line 4c,The Rollover box in TaxSlayer was not checked.,Active
 Graham,C,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
@@ -47,6 +52,9 @@ Graham,D,Form 1099-R,Box 2b,Box 2b 'Taxable amount not determined' was not check
 Graham,D,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
 Graham,E,Form 5329,Line 2,Form 5329 line 2 code should be 23.,Active
 Graham,E,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
+Graham,E,Form 5329,Lines 1 and 2,"Form 5329 line 1, the early distribution amount, should be $1,825, from 1099-R Box 1, and line 2 should be $825. Where did the amounts you entered come from?",Active
+Graham,E,Form 5329,Line 2,"The emergency personal expense exception is limited to the lesser of $1,000 or the amount by which the total IRA balance exceeds $1,000. The total balance in all of her IRAs was $1,825, so she can exclude only $825. This rule is at the bottom of page H-8 in Pub 4012, and Note N4 on the answer sheet points to it, including the footnotes for exception code 23.",Active
+Graham,E,Form 1099-R,Total distribution,The Total Distribution box was not checked.,Active
 Graham,F,Form 1099-R,Box 2b,Box 2b 'Taxable amount not determined' was not checked.,Active
 Graham,F,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
 Graham,G,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
@@ -58,7 +66,8 @@ Graham,H,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099
 Graham,I,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
 Graham,J,Form 1099-R,Boxes 5 and 6,The Box 5 amount of $650 was entered in Box 6.,Active
 Graham,J,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
-Graham,K,Form 1099-R,Simplified Method,The Simplified Method Worksheet should be filled out so TaxSlayer carries the information forward.,Active
+Graham,J,Form 1099-R,Box 5,The Box 5 amount of $650 was not entered.,Active
+Graham,K,Form 1099-R,Simplified Method,"The Simplified Method Worksheet in TaxSlayer needs to be filled out so TaxSlayer carries the information forward. The Bogart tool is also required, because the TaxSlayer worksheet does not figure all of the information needed. It is a two-step process.",Active
 Graham,K,Form 1099-R,Box 9b,Forgot to enter the amount in Box 9b.,Active
 Graham,L,Form 1099-R,Simplified Method,The Simplified Method Worksheet should be filled out so TaxSlayer carries the information forward.,Active
 Graham,L,Form 1099-R,Box 2b,Forgot to check Box 2b 'Taxable amount not determined'.,Active
@@ -70,10 +79,14 @@ Graham,O,Form 1099-R,Payer name,The most common reason for an e-file reject is a
 Graham,O,Form 1099-R,Recipient,"Forgot to select 'Spouse' for 'Whose form is this' on the RRB-1099-R. As a result, the recipient's TIN is blank on the TaxSlayer 1099-R.",Active
 Graham,P,Schedule CA (540),Line 1h,"Did not exclude the $20,000 income for CA by manual entry, as the step directs.",Active
 Graham,Q,Schedule CA (540),Last name,"Alimony paid, CA State Section: even though the TaxSlayer screen says 'Enter the name of the person you paid alimony to', the correct entry is just the last name, as the CA 540 Schedule CA asks for 'Last Name'. The Duck Book, under Alimony Paid, says not to enter the full name. TaxSlayer has not changed its screen yet.",Active
+Graham,Q,Schedule 1,Date of divorce,"Typo in the date of divorce: it should be 2018, not 1918.",Active
 Graham,R,Schedule 1,Line 1,"They itemized last year and took the sales tax deduction, so this refund is not taxable. There is no reason to enter it on the return.",Active
 Graham,R2,Schedule A,,"No reason to itemize, since the amounts are lower than the CA standard deduction. Since the amounts were close, it was OK to enter them.",Active
+Graham,R2,Schedule A,Line 1,"See Note N15 on page 4 of the answer sheet about medical expenses. Schedule A line 1 should be $1,517: $534 that TaxSlayer carries over from the Social Security and RRB-1099 forms, $700 entered from Step G after the $3,000 PSO deduction, and $189 entered from Step H, the OPM 1099-R Box 5. The $4,000 of premiums for Stacey and Joshua were entered on Schedule C and cannot also be entered here.",Active
 Graham,S,Form 8863,Student,"Jeremy is the college student for the education credit, not Joshua.",Active
+Graham,S,Form 8863,Line 23,The box saying a prior-year Form 1098-T with Box 2 filled in and Box 7 checked was received was checked by mistake.,Active
 Graham,W,,Direct deposit,"Stacey asked for direct deposit of any refund, as stated in the Interview Notes. A paper check was selected for the CA refund.",Active
+Graham,W,Return summary,Direct deposit,The wrong routing number and bank account number were entered for the direct deposit.,Active
 Kent,A,Form 1040,Middle initial,"Middle initials are not a required field, since not everyone has one. If there is one on the Social Security card, it should be entered.",Active
 Kent,A,Form 1040,Dependents,"Even though Jane lived with Karl for only 7 months, the TaxSlayer screen says to enter 12 when a child is born during the year.",Active
 Kent,A,Form 1040,Dependents,The basic information was not fixed in Step A after the NOTE at the bottom of that step asked for it.,Active
@@ -84,10 +97,10 @@ Kent,E,Form 1099-DIV,Payer address,"Only the payer's name is required (red aster
 Kent,G,Schedule CA (540),Line 3,The CA taxable amount is not correct. Please watch the video.,Active
 Kent,H,Schedule 1,Line 1,The taxable amount is not correct. Please watch the video.,Active
 Kent,J,Form 8949,Date acquired,"The acquired date of the main home should be 'Inherited', since its value was set right after his wife's death.",Active
-Kent,J,Form 8949,Box F,"'No Form 1099-B' was not selected under 'Cost Basis', so this sale was entered as a long-term gain with Box F checked. It should be on Form 8949 Part II.",Active
+Kent,J,Form 8949,Box F,The choice 'No Form 1099-B' was not selected under 'Cost Basis'. As a result this sale was entered as a long-term gain with Box F checked. It should be on Form 8949 Part II.,Active
 Kent,K,Form 8949,Box A,"For 'ST - reported to the IRS' (Box A in the problem), use 'Various-ST' as the acquired date when entering the summary.",Active
 Kent,K,Form 8949,Box D,"For 'LT - reported to the IRS' (Box D in the problem), it was entered the long way. Use 'Various-LT' as the acquired date when entering the summary, and enter adjustment code M. The TaxSlayer screen 'reported to the IRS with no adjustments' would have needed only 2 amounts.",Active
-Kent,K,Form 8949,Box E,"'LT - not reported to the IRS' (Box E in the problem) was entered on the screen 'Reported to the IRS with no adjustments', which is not right since it was not reported to the IRS. On the correct screen you would use 'Various-LT' as the acquired date and M as the adjustment code.",Active
+Kent,K,Form 8949,Box E,"The 'LT - not reported to the IRS' sales (Box E in the problem) were entered on the screen 'Reported to the IRS with no adjustments', which is not right since they were not reported to the IRS. On the correct screen you would use 'Various-LT' as the acquired date and M as the adjustment code.",Active
 Kent,K,Form 8949,Summary lines,"The Duck Book and Pub 4012 say to enter broker transactions as one summary line for each category, not each transaction. This saves time at the site and means fewer chances for typing errors. See Pub 4012, Entering Capital Gains, 'Exception to entering each transaction'.",Active
 Kent,K,Form 8949,Description,"Please use the descriptions the problem suggests: 'Schwab ST box A', 'Schwab LT box D', and 'Schwab LT box E'.",Active
 Kent,K,Schedule D (Form 1040),Lines 8b to 10,"Both long-term sales on page 10, in the Year End Summary, were entered as having their cost basis reported to the IRS. The $15,000 was, and is correctly on the form with Box D checked. The $27,403 cost basis was not reported and should be on the form with Box E checked.",Active

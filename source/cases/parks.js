@@ -125,7 +125,7 @@ var P_NOTES = {
   NN_C:pNN('C','the Canadian pension',"STEP C - CANADIAN PENSION: MARY RECEIVES MONIES FROM A CANADIAN PENSION. BE SURE TO ASK HER FOR IT EACH YEAR IF SHE DOESN'T OFFER THE INFORMATION."),
   NN_D:pNN('D','the 1099-NEC',"STEP D - 1099-NEC: MARY IS A VOLUNTEER FOR EDAC. THE $30 THAT WAS REPORTED IN 1099-NEC BOX 1 IS NOT BUSINESS INCOME AND WAS MOVED TO 1099-MISC BOX 3 OTHER INCOME."),
   NN_K:pNN('K','the IRA basis',"STEP K - IRA BASIS: 2024 TAX RETURN HAD FORM 8606. ENTERED INFO FROM THAT, THE WELLS FARGO 1099-R, AND TOTAL VALUE OF IRAS TO GET TAXABLE AMOUNT SHOWN IN BOX 2A."),
-  /* Step O: next year's federal estimated tax vouchers, read from the PDF (Mary Ryan's review, November 2026). The answer
+  /* Step O: next year's federal estimated tax vouchers, read from the PDF (the instructors' hint review, November 2026). The answer
      sheet's Step O section gives $803 a quarter, federal only. One-time: Step O is the last step. */
   NES:{form:'fed', kind:'esvouchers', carry:false, chip:'ES', name:'Federal estimated tax vouchers', count:4, amount:803,
     key:'four 2026 federal estimated tax vouchers (Form 1040-ES) of $803 each; no California estimated payments',

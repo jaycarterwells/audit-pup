@@ -46,7 +46,7 @@ These files decide what Audit Pup does, so a person reviews every change to them
 | cases/&lt;case&gt;/answer_sheet_corrections.json and the exceptions in case.json | Answer sheet and printout errors the case author confirmed | Case author |
 | cases/&lt;case&gt;/&lt;Case&gt;_Golden.pdf | The return Instructor mode compares against | Instructors |
 | [docs/release-notes.md](release-notes.md) | What's new and the GitHub release notes | Product owner |
-| [docs/chromebook-guide.md](chromebook-guide.md) | The Users Guide | Product owner |
+| [docs/users-guide.md](users-guide.md) | The Users Guide | Product owner |
 | The passcode, in source/instructor.js | Who can turn on Instructor mode | Product owner |
 
 ## How a check runs
@@ -70,7 +70,7 @@ Each row is one difference. Missing and extra pages come first. **The spot** is 
 
 **Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages. Pages of the same name, such as four estimate vouchers, are one row. TaxSlayer's notes page is one row showing both sets of notes, since every counselor words notes differently.
 
-**The counselor's name.** The report header shows the counselor's initials from the file names ("DH Quinn.pdf": initials, a space, the case name), or Unknown, and the date each PDF was printed.
+**The counselor's name.** The report header shows the counselor's initials from the file names ("JD Quinn.pdf": initials, a space, the case name), or Unknown, and the date each PDF was printed.
 
 **How the comparison works** (`compare.js`):
 
@@ -90,6 +90,7 @@ These differences are never shown as rows. Each case lists them in a closed list
 | Page order | The whole printout | Pages are paired by form, so a different order is not a difference |
 | TaxSlayer's own Link numbers (for example Link:5004) | Schedule E and other forms TaxSlayer links | TaxSlayer prints them; the counselor never types them |
 | A middle initial added or left out | Names of the taxpayer, spouse and dependents | A middle initial does not matter. First and last names must be spelled exactly, so every other spelling difference in a name or address is reported |
+| A street type written out or abbreviated (Court or CT, Avenue or AVE) | Addresses on every form | The same address either way. A misspelled street name, a different street type or a different number is still reported |
 
 Everything else is reported.
 
@@ -145,7 +146,7 @@ Next, each report row gets suggested comments from a library the instructors kee
 
 ### The library
 
-- One Google Sheet in a shared Drive folder, owned by the lead instructor (Joanne), with a second owner. The product owner brings its requirements to development. Columns: Case, Form, Line or box, Step, Comment, Status. Instructors edit it freely; Google's version history undoes mistakes.
+- One Google Sheet in a shared Drive folder, owned by the D23 lead instructor, with a second owner. The product owner brings its requirements to development. Columns: Case, Form, Line or box, Step, Comment, Status. Instructors edit it freely; Google's version history undoes mistakes.
 - New comments come through a Google Form, which always writes the same columns.
 - "Publish to web" gives Audit Pup a read-only CSV link. This is Instructor mode's only new internet call.
 - **Versions:** the Sheet has a Version tab with a version number and date, which the owner raises after each round of changes. The report header shows the version in use and when it was read, for example "Comment library version 7 (December 2), read just now."
@@ -163,4 +164,4 @@ Next, each report row gets suggested comments from a library the instructors kee
 
 - The Sheet cannot be reached: Audit Pup uses the last copy saved in this browser, else the copy built into the release, and shows a yellow warning on the report, for example "The comment library could not be reached. Using version 6 from November 30, which may be out of date."
 - Comments are always shown as plain text, and a library that suddenly shrinks by a lot is flagged.
-- Tests: reading the CSV (moved columns, bad rows), every fallback with the network off, the warning when the Sheet cannot be reached, the TS Notes checklist for every case, and counselor DH, where each instructor comment the report shows must match a library row.
+- Tests: reading the CSV (moved columns, bad rows), every fallback with the network off, the warning when the Sheet cannot be reached, the TS Notes checklist for every case, and counselor JD, where each instructor comment the report shows must match a library row.
