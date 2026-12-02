@@ -44,3 +44,32 @@ var STREET_SHORT={}; Object.keys(STREET_TYPES).forEach(function(k){ STREET_SHORT
 function streetForm(s){ return s.toUpperCase().replace(/\./g,'').split(/\s+/).filter(Boolean).map(function(w){ return STREET_SHORT[w]||w; }).join(' '); }
 /* the row's label words say it holds a self-select signature PIN (not the IP PIN, which is always reported) */
 function isPinRow(rowText){ return /\bPIN\b/i.test(rowText) && !/Identity Protection/i.test(rowText); }
+
+/* ---------- Rules that read two printed rows together ----------
+   Some entries are right either way but print as two rows in one return and one row in another. A pair of rows is left
+   out only when the amounts add up exactly, so a wrong amount is still reported. Counted and listed, closed, like the
+   rules above. */
+var UNREPORTED_PAIRS=[
+  { id:'benefits', page:/^Return summary, page 2$/,
+    name:'Social Security and railroad retirement benefits entered on one line or on two, with exactly the same totals (the instructors accept either, December 2)',
+    /* a: a row printed on both sides; b: a row printed on one side only. The one-line side's amounts must equal the two
+       lines added together, amount by amount. */
+    test:function(a,b){
+      var ga=lastAmounts(a.golden), sa=lastAmounts(a.student);
+      if(!ga || !sa) return false;
+      if(!b.student){ var gb=lastAmounts(b.golden); return !!gb && sa.every(function(v,i){ return v===ga[i]+gb[i]; }); }
+      if(!b.golden){ var sb=lastAmounts(b.student); return !!sb && ga.every(function(v,i){ return v===sa[i]+sb[i]; }); }
+      return false; } }
+];
+/* the last three whole amounts printed in a row ("T 12500 200 189" gives 12500, 200, 189), or null */
+function lastAmounts(s){ var m=String(s||'').match(/(?:^|\s)(\d+)\s+(\d+)\s+(\d+)$/); return m ? [+m[1],+m[2],+m[3]] : null; }
+
+/* ---------- Lines where the right place can vary ----------
+   Never left out: these rows stay in the report, tagged "Placement may vary", so the instructor decides whether the
+   counselor's choice is acceptable. Schedule C (the instructors, December 2): lines 1, 7, 8, 9, 16b, 22, 28 and 31 must
+   match exactly; any other expense line (10 to 27) can hold a cost another counselor reasonably put on a different line. */
+var MAY_VARY=[{ form:/^Schedule C\b/, lines:/^(1\d|2[0-7])[a-z]?$/, exact:['16b','22'] }];
+/* the line number a row's label names: the number printed at the end of the label (the line's box), else at its start */
+function lineNumberOf(label){ var s=String(label||'').trim(), m=s.match(/(?:^|\s)(\d{1,2}[a-z]?)$/)||s.match(/^(\d{1,2}[a-z]?)(?=\s|$)/); return m ? m[1] : ''; }
+function placementMayVary(form,label){ var n=lineNumberOf(label);
+  return !!n && MAY_VARY.some(function(r){ return r.form.test(form) && r.lines.test(n) && r.exact.indexOf(n)<0; }); }

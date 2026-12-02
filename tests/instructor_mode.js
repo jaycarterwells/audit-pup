@@ -51,15 +51,28 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   await kentSec.locator('.iacts > .iwrite').last().click();
   const custom=kentSec.locator('.icustom').last();
   await custom.locator('select').selectOption('K'); await custom.locator('textarea').fill('Please re-check the Schwab entries.');
-  expect('each case has a TS Notes checklist with Found and Missing for each TS Note it expects', await p.locator('.itsn').count()===5 &&
-    await kentSec.locator('.itsrow').count()===2 && await kentSec.locator('.itsrow input[value="found"]').count()===2);
+  expect('each case has a TS Notes checklist with Found, Needs improvement and Missing for each TS Note it expects', await p.locator('.itsn').count()===5 &&
+    await kentSec.locator('.itsrow').count()===2 && await kentSec.locator('.itsrow input[value="found"]').count()===2 && await kentSec.locator('.itsrow input[value="improve"]').count()===2 &&
+    /Found\s*Needs improvement\s*Missing/.test(await kentSec.locator('.itsrow').first().textContent()));
   await kentSec.locator('.itsrow',{hasText:'Step N'}).locator('input[value="missing"]').check();
-  await kentSec.locator('.itsrow',{hasText:'Step Q'}).locator('input[value="found"]').check();
+  await kentSec.locator('.itsrow',{hasText:'Step Q'}).locator('input[value="improve"]').check();
   await p.click('#iletterbtn');
   const letter=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');
   expect('Copy feedback letter: the chosen comments, edited, grouped by case and step, with the missing TS Note and the written comment',
-    /^Homework Problem Review\nCounselor: JD\n\nKent:\nStep K: Brokerage sales \(Schwab 1099-B\)\n\tPlease re-check the Schwab entries\.\n\nStep N: Itemized deductions\n\tThe TS Note for this step is missing\. An example of what is needed: STEP N - VA BENEFITS/.test(letter) &&
-    /\nParks:\nStep L: [^\n]+\n\tLine 7 should be \$921; your return has \$970\. Please look at the MAGI adjustment\.\n$/.test(letter) && !/Step Q/.test(letter) && await p.isVisible('#iletter'), letter);
+    /^Homework Problem Review\nCounselor: JD\n\nKent:\nStep K: Brokerage sales \(Schwab 1099-B\)\n\tPlease re-check the Schwab entries\.\n\nStep N: Itemized deductions\n\tThe TS Note for this step is missing\. The example on the answer sheet shows what is needed: STEP N - VA BENEFITS[^\n]*\n\nStep Q: [^\n]+\n\tThe TS Note for this step needs improvement: it should say why and how the entry was made, so next year's counselor understands it\. The example on the answer sheet shows what is needed: STEP Q/.test(letter) &&
+    /\nParks:\nStep L: [^\n]+\n\tLine 7 should be \$921; your return has \$970\. Please look at the MAGI adjustment\.\n$/.test(letter) && await p.isVisible('#iletter'), letter);
+  // Graham (JD): Schedule C lines whose place can vary are tagged; benefits on one line with the same totals are not rows
+  const grahamSec=p.locator('.icase',{hasText:'JD Graham.pdf'});
+  expect('Schedule C lines 10 and 23 show Placement may vary, and no other row does', await grahamSec.locator('.ivary').count()===2 && await p.locator('.ivary').count()===2 &&
+    await grahamSec.locator('tr.idiff',{hasText:'Commissions and fees'}).locator('.ivary').count()===1);
+  expect('Social Security and railroad retirement entered on one line with the same totals is not a row, and is in the unreported list',
+    !/13700/.test(await grahamSec.locator('table').textContent()) && /13700[\s\S]*one line or on two/.test(await grahamSec.locator('.iunrep').textContent()));
+  expect('JD did not enter the Step R2 itemized list, so Graham has no review box', await p.locator('.ireview').count()===0);
+  // a Graham return with the Step R2 list: Schedule A line 17 differs, so the box at the top of the case says to check it by hand
+  await p.evaluate(()=>{ const f=instrFiles.find(x=>x.caseId==='graham'); f.result.rows.push({page:22, goldenPage:22, name:'Schedule A', label:'Itemized on Form 1040 or 1040-SR, line 12e 17', golden:'3475', student:'9525', x:540, y:63, also:[], count:1}); renderInstructor(); });
+  const rv=await p.locator('.icase',{hasText:'JD Graham.pdf'}).locator('.ireview').textContent();
+  expect('a Graham return with the Step R2 itemized list shows the review box with both amounts and Note N15', /^Itemized deductions entered at Step R2\? Schedule A line 17 is \$9,525 on this return; the golden file has \$3,475\..*Note N15.*check Schedule A by hand/.test(rv), rv);
+  await p.evaluate(()=>{ const f=instrFiles.find(x=>x.caseId==='graham'); f.result.rows.pop(); renderInstructor(); });
   // the Sheet cannot be reached (the network is off in this test): the built-in copy, with the yellow warning
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);

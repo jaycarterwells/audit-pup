@@ -9,11 +9,11 @@ This guide is for Audit Pup 1.0.0. It changes with every release, so use the gui
 1. Click **Instructor** at the bottom of the page and enter the passcode (ask the Tax-Aide instructor lead). It stays on in this browser until you click **Leave instructor mode**.
 2. Counselors name each PDF with their initials, a space, and the case name, for example `JD Quinn.pdf` (John Doe) (the Users Guide tells them to). Rename any that are not named this way: the report reads the initials from the file names, or says **Unknown**.
 3. Drop up to 5 PDFs on the box, one per case, or click **Choose PDFs** (it opens in Downloads). Each file's case comes from the name on its Form 1040, and page order does not matter.
-4. Read the report: one section per case, in alphabetical order. Missing and extra pages come first, then one row per difference with the golden value, the counselor's value, and **The spot** (a picture of that place on the counselor's page, with its PDF page number).
+4. Read the report: one section per case, in alphabetical order. Missing and extra pages come first, then one row per difference with the golden value, the counselor's value, and **The spot** (a picture of that place on the counselor's page, with its PDF page number). On Schedule C, lines 1, 7, 8, 9, 16b, 22, 28 and 31 must match the golden file; a difference on any other expense line is tagged **Placement may vary**, since a counselor can reasonably put a cost on another line, so decide whether to comment.
 5. Click **Copy report** to paste it into notes or an email.
 6. Under each row are suggested comments from the instructors' comment library for that form, the closest ones first (open **More comments** for the rest). Tick a comment to use it; its words open so you can change them. Where a comment says what the counselor entered, the counselor's value is already filled in. Click **Write a comment** to add your own, and pick the step it belongs to.
-7. Below each case's table, **Other comments** lists the case's comments for mistakes the PDF does not show, and the **TS Notes checklist** lists every TS Note the case expects. TaxSlayer does not print TS Notes, so open the return in TaxSlayer and mark each one **Found** or **Missing**.
-8. Click **Copy feedback letter**: it puts every comment you ticked or wrote, and each missing TS Note, into one letter grouped by case and step, ready to paste into an email. The header says which version of the comment library is in use; a yellow box means the library could not be reached and an older copy is used.
+7. Below each case's table, **Other comments** lists the case's comments for mistakes the PDF does not show, and the **TS Notes checklist** lists every TS Note the case expects. TaxSlayer does not print TS Notes, so open the return in TaxSlayer and mark each one **Found**, **Needs improvement** (there, but it does not say why and how the entry was made), or **Missing**.
+8. Click **Copy feedback letter**: it puts every comment you ticked or wrote, and each TS Note marked missing or needing improvement (with the answer sheet's example note), into one letter grouped by case and step, ready to paste into an email. The header says which version of the comment library is in use; a yellow box means the library could not be reached and an older copy is used.
 
 ## What The Report Leaves Out
 
@@ -25,6 +25,7 @@ Instructors never comment on these differences, so the report does not list them
 * TaxSlayer's own Link numbers
 * A middle initial added or left out (first and last names must match exactly)
 * A street type written out or abbreviated, such as Court or CT
+* Social Security and railroad retirement benefits entered on one line instead of two (or two instead of one) on page 2 of the return summary, when the amounts add up exactly
 
 The instructors own this list. To add or change an item, tell Carter.
 
@@ -33,5 +34,6 @@ The instructors own this list. To add or change an item, tell Carter.
 * A difference printed on several pages (an address on every form) is one row that names its other pages. Pages of the same name, such as four estimate vouchers, are one row.
 * TaxSlayer's notes page is one row with both sets of notes, since every counselor words notes differently.
 * TS Notes are not printed in any PDF. Check them in TaxSlayer.
+* Graham: Stacey's itemized deductions at Step R2 do not exceed the California standard deduction (answer sheet Note N15), so entering them is not needed but is allowed, and the golden file does not have them. When a counselor entered them, a yellow box at the top of the Graham section says so: check Schedule A by hand. Its rows are still listed.
 * When a golden file changes, send the new PDF to Carter so Audit Pup compares against it.
 * Questions or problems: Carter Wells, jcwells74@yahoo.com.

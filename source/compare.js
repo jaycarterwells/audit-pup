@@ -177,8 +177,15 @@ function compareReturn(golden,student){
       if(rep.length) diffs=[{y:rep[0].y, x:rep[0].x, label:'', unreported:null,
         golden:rep.map(function(d){ return d.golden; }).filter(Boolean).join(' / '), student:rep.map(function(d){ return d.student; }).filter(Boolean).join(' / ')}]
         .concat(diffs.filter(function(d){ return d.unreported; })); }
+    // rules that read two rows together (benefits entered on one line or on two, with the same totals)
+    UNREPORTED_PAIRS.forEach(function(rule){ if(!rule.page.test(name)) return;
+      diffs.forEach(function(a){ if(a.unreported || !a.golden || !a.student) return;
+        for(var k=0;k<diffs.length;k++){ var b=diffs[k];
+          if(b===a || b.unreported || !b.golden===!b.student) continue;
+          if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
     diffs.forEach(function(d){
       var row={page:pr.s+1, goldenPage:pr.g+1, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, y:d.y, also:[]};
+      if(placementMayVary(name,d.label)) row.mayVary=true;
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is
       // one row that names every page it is on
@@ -188,6 +195,15 @@ function compareReturn(golden,student){
   return out;
 }
 var NOTES_PAGE='TaxSlayer notes (file copy)';
+/* A case's review notes for the instructor (a case file's "review" list): a box at the top of the case when a reported
+   row is on the named form and line. The rows themselves are still listed. $golden and $counselor in the text become
+   the row's amounts. */
+function reviewFlags(result,review){
+  var money=function(t){ var n=String(t||'').replace(/[^\d-]/g,''); return n ? '$'+(+n).toLocaleString('en-US') : 'blank'; };
+  return (review||[]).map(function(f){
+    var d=result.rows.filter(function(r){ return f.form.test(r.name) && lineNumberOf(r.label)===f.line; })[0];
+    return d ? {title:f.title||'', text:f.text.replace(/\$golden/g,money(d.golden)).replace(/\$counselor/g,money(d.student))} : null; }).filter(Boolean);
+}
 
 /* The student's initials from the file names ("JD Quinn.pdf": initials, a space, the case name). Every file must give
    the same initials, else 'Unknown'. */

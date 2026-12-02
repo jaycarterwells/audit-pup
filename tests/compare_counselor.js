@@ -6,6 +6,7 @@
 const { expect }=require('./expect');
 const { loadCompare, goldenPages, studentFile, readPdf }=require('./instructor');
 const E=loadCompare();
+const GRAHAM=E.CASES ? E.CASES.find(c=>c.id==='graham') : global.CASES.find(c=>c.id==='graham');
 const row=(name,golden,student)=>r=>r.rows.some(d=>name.test(d.name) && golden.test(d.golden) && student.test(d.student));
 const missing=name=>r=>r.missingPages.some(p=>name.test(p.name));
 const COMMENTS={
@@ -49,8 +50,36 @@ const COMMENTS={
     }
     if(c==='graham') expect('graham: 56TH STREET for 56TH ST, a street type written out, is unreported', !r.rows.some(d=>/56TH ST/.test(d.golden)) && r.unreported.some(d=>d.rule==='street' && /56TH STREET/.test(d.golden)));
     if(c==='graham') expect('graham: the TaxSlayer notes page is one row with both sets of notes', r.rows.filter(d=>d.name==='TaxSlayer notes (file copy)').length===1);
+    if(c==='graham'){
+      // Social Security and railroad retirement on one line (JD) or two (the golden file): accepted when the totals match
+      // exactly (the instructors, December 2)
+      expect('graham: benefits on one line instead of two, with the same totals, are unreported (both rows)', !r.rows.some(d=>/13700|12500|1200 120 345/.test(d.golden+' '+d.student)) &&
+        r.unreported.filter(d=>d.rule==='benefits').length===2);
+      // Schedule C: only lines 1, 7, 8, 9, 16b, 22, 28 and 31 must match; other expense lines are tagged, never left out
+      const sc=re=>r.rows.find(d=>/Schedule C/.test(d.name) && re.test(d.label));
+      expect('graham: Schedule C lines 10 and 23 are listed and tagged Placement may vary', sc(/^10 Commissions/).mayVary===true && sc(/^23 Taxes/).mayVary===true);
+      expect('graham: Schedule C questions are listed and not tagged', !sc(/vehicle available/).mayVary && !sc(/acquired this business/).mayVary);
+      expect('graham: JD did not enter the Step R2 itemized list, so there is no review box', !E.reviewFlags(r,GRAHAM.review).length);
+    }
     expect(`${c}: the report header knows when the PDF was printed`, r.printed==='11/19/2026', r.printed);
   }
+  // the benefits rule leaves rows out only when the amounts add up exactly; any other amount is still a row
+  const pair=E.UNREPORTED_PAIRS.find(x=>x.id==='benefits');
+  for(const [a,b,want] of [[{golden:'T 12500 200 189',student:'S 13700 320 534'},{golden:'2. S U.S. 1200 120 345',student:''},true],
+      [{golden:'T 12500 200 189',student:'S 13701 320 534'},{golden:'2. S U.S. 1200 120 345',student:''},false],
+      [{golden:'T 12500 200 189',student:'S 13700 320 535'},{golden:'2. S U.S. 1200 120 345',student:''},false],
+      [{golden:'S 13700 320 534',student:'T 12500 200 189'},{golden:'',student:'2. S U.S. 1200 120 345'},true],
+      [{golden:'T 12500 200 189',student:'S 13700 320 534'},{golden:'2. S U.S. 1200 120',student:''},false]])
+    expect(`the benefits rule ${want?'accepts':'reports'} ${a.student} against ${a.golden} plus ${b.golden||b.student}`, !!pair.test(a,b)===want);
+  for(const [label,want] of [['10 Commissions and fees . 10',true],['23 Taxes and licenses 23',true],['b Other 16b',false],['22 Supplies (not included in Part III) 22',false],
+      ['8 Advertising . . . 8',false],['9 Car and truck expenses 9',false],['28 Total expenses 28',false],['31 Net profit or (loss) 31',false],['1 Gross receipts or sales 1',false]])
+    expect(`Schedule C "${label}" ${want?'is':'is not'} tagged Placement may vary`, E.placementMayVary('Schedule C (Form 1040)',label)===want);
+  // Graham: a return with the Step R2 itemized list (Schedule A line 17 changed on a copy of the golden file) gets the review box
+  const gg=goldenPages('graham',E), it=JSON.parse(JSON.stringify(gg)); let n17=0;
+  it.forEach(p=>{ if(/^Schedule A/.test(E.pageName(p))) p.items.forEach(i=>{ if(i.s==='3475'){ i.s='9525'; n17++; } }); });
+  const rv=E.reviewFlags(E.compareReturn(gg,it),GRAHAM.review);
+  expect('graham: Schedule A line 17 of $9,525 shows the Step R2 review box naming both amounts, and the row is still listed', n17===1 && rv.length===1 &&
+    /line 17 is \$9,525 on this return; the golden file has \$3,475/.test(rv[0].text) && E.compareReturn(gg,it).rows.length===1, JSON.stringify(rv));
   // the street rule covers only a street type written out or abbreviated in an address (Carter, November 29)
   const street=E.UNREPORTED.find(x=>x.id==='street');
   for(const [g,st,want] of [['8899 E 56TH STREET','8899 E 56TH ST',true],['123 MAIN AVE.','123 MAIN AVENUE',true],['12 OAK COURT','12 OAK CT',true],

@@ -148,7 +148,7 @@ function tsHtml(fi, caseId){
   var h='<fieldset class="itsn"><legend>TS Notes checklist</legend><p class="ilead2">TaxSlayer does not print TS Notes. Open the return in TaxSlayer and mark each one.</p>';
   list.forEach(function(t,k){ var nm='its-'+fi+'-'+k;
     h+='<div class="itsrow" data-case="'+esc(caseId)+'" data-step="'+esc(t.step)+'" data-example="'+esc(t.example)+'"><span class="itsname">Step '+esc(t.step)+' TS Note</span>'+
-      '<label><input type="radio" name="'+nm+'" value="found"> Found</label><label><input type="radio" name="'+nm+'" value="missing"> Missing</label></div>'; });
+      '<label><input type="radio" name="'+nm+'" value="found"> Found</label><label><input type="radio" name="'+nm+'" value="improve"> Needs improvement</label><label><input type="radio" name="'+nm+'" value="missing"> Missing</label></div>'; });
   return h+'</fieldset>';
 }
 /* everything the instructor chose, for the letter */
@@ -159,9 +159,11 @@ function letterPicks(){
   Array.prototype.forEach.call(instrReport.querySelectorAll('.icustom'),function(d){
     var t=d.querySelector('textarea').value.trim(), s=d.querySelector('select'); if(t) out.push({caseName:caseShort(s.dataset.case), step:s.value, stepName:stepName(s.dataset.case,s.value), text:t}); });
   Array.prototype.forEach.call(instrReport.querySelectorAll('.itsrow'),function(r){
-    var m=r.querySelector('input[value="missing"]'); if(!m.checked) return;
+    var m=r.querySelector('input[value="missing"]'), w=r.querySelector('input[value="improve"]'); if(!m.checked && !w.checked) return;
+    /* the answer sheet's example note shows what the note should say */
+    var ex=r.dataset.example ? ' The example on the answer sheet shows what is needed: '+r.dataset.example : ' See the example note on the answer sheet.';
     out.push({caseName:caseShort(r.dataset.case), step:r.dataset.step, stepName:stepName(r.dataset.case,r.dataset.step),
-      text:'The TS Note for this step is missing.'+(r.dataset.example?' An example of what is needed: '+r.dataset.example:'')}); });
+      text:(m.checked ? 'The TS Note for this step is missing.' : 'The TS Note for this step needs improvement: it should say why and how the entry was made, so next year\'s counselor understands it.')+ex}); });
   return out;
 }
 function copyLetter(){
@@ -173,7 +175,9 @@ function copyLetter(){
 
 /* ----- the report ----- */
 function caseShort(id){ var c=CASES.filter(function(x){ return x.id===id; })[0]; return c ? c.short : id; }
-function ruleName(id){ if(id==='mixed') return 'More than one kind on the unreported list'; var r=UNREPORTED.filter(function(x){ return x.id===id; })[0]; return r ? r.name : id; }
+function ruleName(id){ if(id==='mixed') return 'More than one kind on the unreported list'; var r=UNREPORTED.concat(UNREPORTED_PAIRS).filter(function(x){ return x.id===id; })[0]; return r ? r.name : id; }
+/* a case's review notes (Graham's Step R2 itemized list) for this result */
+function caseReview(f){ return reviewFlags(f.result, (caseOf(f.caseId)||{}).review); }
 /* cases in alphabetical order by name; files Audit Pup could not read come last */
 function reportOrder(){
   return instrFiles.slice().sort(function(a,b){ var na=a.caseId?caseShort(a.caseId):'~'+a.name, nb=b.caseId?caseShort(b.caseId):'~'+b.name; return na<nb?-1:na>nb?1:0; });
@@ -201,13 +205,14 @@ function renderInstructor(){
     if(f.err){ h+='<h3>'+esc(f.name)+'</h3><p class="ierr">'+esc(f.err)+'</p></section>'; return; }
     var r=f.result, forms={};
     h+='<h3>'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3><div class="ifile">'+esc(f.name)+'</div>';
+    caseReview(f).forEach(function(v){ h+='<div class="ireview" role="note"><b>'+esc(v.title)+'</b> '+esc(v.text)+'</div>'; });
     if(r.missingPages.length||r.extraPages.length||r.rows.length){
       h+='<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th><th scope="col">The spot</th></tr></thead><tbody>';
       var sug=function(row,value){ forms[row.name]=1; return '<tr class="isugrow"><td colspan="5">'+suggestionHtml(f.caseId,row,value)+'</td></tr>'; };
       r.missingPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (golden p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>printed</td><td class="ibad">missing</td><td></td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
       r.extraPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td><td></td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
       r.rows.forEach(function(d,di){
-        h+='<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td>'+
+        h+='<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td>'+
            '<td><img class="ispot" alt="The spot on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student); });
       h+='</tbody></table></div>';
     }
@@ -243,9 +248,10 @@ function reportText(){
   reportOrder().forEach(function(f){
     if(f.err){ out.push(f.name+': '+f.err,''); return; }
     var r=f.result; out.push(caseShort(f.caseId)+': '+caseHeadline(r));
+    caseReview(f).forEach(function(v){ out.push('  '+v.title+' '+v.text); });
     r.missingPages.forEach(function(p){ out.push('  Missing page: '+p.name); });
     r.extraPages.forEach(function(p){ out.push('  Extra page: '+p.name+' (p. '+[p.page].concat(p.also).join(', ')+')'); });
-    r.rows.forEach(function(d){ out.push('  '+d.name+' (p. '+d.page+(d.also.length?'; also p. '+d.also.join(', '):'')+')'+(d.label?', '+d.label:'')+': golden '+(d.golden||'blank')+'; counselor '+(d.student||'blank')); });
+    r.rows.forEach(function(d){ out.push('  '+d.name+' (p. '+d.page+(d.also.length?'; also p. '+d.also.join(', '):'')+')'+(d.label?', '+d.label:'')+': golden '+(d.golden||'blank')+'; counselor '+(d.student||'blank')+(d.mayVary?' (placement may vary)':'')); });
     if(r.unreported.length) out.push('  ('+r.unreported.length+' unreported differences not listed)');
     out.push('');
   });
