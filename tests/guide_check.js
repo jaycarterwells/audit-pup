@@ -1,4 +1,5 @@
-// Rule 3: the counselor guide must match the page. Every phrase the guide puts in bold is either
+// Rule 3: the guides must match the page (the Users Guide, docs/users-guide.md, and the Instructor Guide,
+// docs/instructor-guide.md). Every phrase the guide puts in bold is either
 //  (1) something on Audit Pup's screen (a message, button, status, label, or dog), which must exist in the built page, or
 //  (2) listed below as not Audit Pup's text (Chrome, TaxSlayer, the keyboard, or the guide's own emphasis).
 // A new bold phrase that is in neither group fails, so each one gets a decision. Text that the page builds around a
@@ -8,7 +9,22 @@
 const fs=require('fs'), path=require('path');
 const { expect }=require('./expect');
 const ROOT=path.join(__dirname,'..');
-const guide=fs.readFileSync(path.join(ROOT,'docs','chromebook-guide.md'),'utf8');
+const GUIDES=['users-guide.md','instructor-guide.md'];
+const guide=GUIDES.map(f=>fs.readFileSync(path.join(ROOT,'docs',f),'utf8')).join('\n');
+// each guide says which version of Audit Pup it is for, and that is the version being built (so a guide never lags)
+const VERSION=fs.readFileSync(path.join(ROOT,'source','VERSION'),'utf8').trim();
+for(const f of GUIDES){ const m=fs.readFileSync(path.join(ROOT,'docs',f),'utf8').match(/This guide is for Audit Pup (\d+\.\d+\.\d+)\./);
+  expect(`${f} says it is for Audit Pup ${VERSION}`, !!m && m[1]===VERSION, m?m[1]:'no "This guide is for Audit Pup" line'); }
+// headings capitalize every word (Carter's writing rule, November 29): "Turning In Your Five Cases"
+for(const f of GUIDES) for(const m of fs.readFileSync(path.join(ROOT,'docs',f),'utf8').matchAll(/^#{1,4} (.+)$/gm)){
+  const low=m[1].split(/\s+/).filter(w=>/^[a-z]/.test(w));
+  expect(`${f}: every word of the heading "${m[1]}" starts with a capital`, !low.length, low.join(' '));
+}
+// every picture a guide shows is in docs/guide/ and says what it shows (its alt text), for screen readers
+for(const m of guide.matchAll(/^!\[([^\]]*)\]\(([^)]+)\)$/gm)){
+  expect(`the guide's picture ${m[2]} is in docs/`, fs.existsSync(path.join(ROOT,'docs',m[2])));
+  expect(`the guide's picture ${m[2]} says what it shows`, m[1].trim().split(/\s+/).length>=5, m[1]);
+}
 // Only text the page can show counts: not the built-in PDF engine, not comments, and not the release notes (the
 // What's new list keeps old wording on purpose, so a renamed button must not be found there).
 const page=fs.readFileSync(path.join(ROOT,'source','tax-aide-quinn-checker.html'),'utf8')
@@ -22,12 +38,12 @@ const page=fs.readFileSync(path.join(ROOT,'source','tax-aide-quinn-checker.html'
 if(/"version":"\d+\.\d+\.\d+"/.test(page)) throw new Error('the release notes were not removed before the check');
 const lines=page.split('\n');
 const NOT_PAGE_TEXT={
-  'Chrome or TaxSlayer': ['Downloads','Download','Destination','Save as PDF','Save','Open'],
-  'keyboard keys': ['Ctrl + R','Ctrl + D','Ctrl + Tab','Ctrl +','Ctrl -','Ctrl 0','Alt + Shift + M','Ctrl + Show windows'],
+  'Chrome or TaxSlayer': ['Downloads','Download','Save','Open','QUALITY REVIEW','PRINT','Date modified','Rename'],
+  'keyboard keys': ['Ctrl + R','Ctrl + D','Ctrl + Tab','Ctrl +','Ctrl -','Ctrl 0','Ctrl + Show windows'],
   'colors the guide names': ['red','yellow','green'],
   "the guide's headings and labels": ['Open it here:','Worksheet entries:','Items you confirm yourself:','Notes Audit Pup checks for you:',
     'Lines that should be blank:','Notes from earlier steps:','No-change steps:','Your reward:','No dog photo',
-    'How to report a problem:','Most important to report:'],
+    'Most important to report:'],
   "the guide's emphasis": ['case','step','new','next step','no change','only in Chrome on this Chromebook',
     'In Guest mode or an Incognito window, your progress is erased when you close the window'],
 };

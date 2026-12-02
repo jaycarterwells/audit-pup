@@ -2,7 +2,7 @@
 // For every case: a PDF from it, dropped while another case is showing, switches to its case, keeps the chosen file,
 // and Zeke says so; checking it then grades against the new case. A step letter the counselor picked is kept when the
 // new case has it; otherwise the new case opens on its first unfinished step. A PDF for the case already showing
-// changes nothing. Also: the Guide button opens the counselor guide, and Esc closes it.
+// changes nothing. Also: the Users Guide button opens the Users Guide, and Esc closes it.
 const { chromium } = require('playwright');
 const { expect } = require('./expect');
 const { loadCases, PAGE } = require('./cases');
@@ -39,7 +39,7 @@ const { started, offline, ready } = require('./page');
   expect('a last name no case has picks no case', none===null, String(none));
   // the Guide window
   await p.click('#guidebtn');
-  expect('the Guide button opens the counselor guide', await p.isVisible('#gd') && (await p.textContent('#gdbody')).includes('Save the PDF from TaxSlayer'));
+  expect('the Users Guide button opens the Users Guide', await p.isVisible('#gd') && (await p.textContent('#gdbody')).includes('Make The PDF In TaxSlayer') && (await p.textContent('#gdbody')).includes('Quick Start'));
   await p.keyboard.press('Escape'); expect('Esc closes the guide', !(await p.isVisible('#gd')));
   console.log(`checked ${cases.length} cases`);
   expect('no page errors',!errs.length,errs.join(';'));

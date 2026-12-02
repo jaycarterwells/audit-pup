@@ -160,7 +160,7 @@ var K_NOTES = {
     deps:[{first:'JANE', name:'Jane', box:'ctc', months:12}],
     key:"Filing status = HOH. Using the 'Qualifying Child or Relative Resource Tool', Jane = Box 35, CTC. Kendra and Susan = Chart 2 Box 12, not a dependent, no EIC, but medical and dependent care allowed. The CTC ODC Chart shows these two are not entered on the tax return in the dependents area.",
     coach:"Start the 'Qualifying Child or Relative Resource Tool' with Karl and Kendra, then Jane and Susan. Only Jane is listed, for the child tax credit, and she lived with Karl all 12 months. Kendra and Susan are not entered as dependents at all, even as 'not a dependent'. Check the filing status and the dependents area."},
-  /* The Capital Loss Carryover Worksheet, read from the PDF (Mary Ryan's review, November 2026: line 7a stops at
+  /* The Capital Loss Carryover Worksheet, read from the PDF (the instructors' hint review, November 2026: line 7a stops at
      -$3,000, so it cannot show these). One-time: the worksheet changes at later steps. */
   N9:{form:'fed', kind:'carryws', carry:false, name:'Capital Loss Carryover Worksheet', lines:{'8':0, '13':2783},
     key:'Capital Loss Carryover Worksheet line 8 = 0 and line 13 = 2,783',

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- What the page may load or contact (1.0 security review): its own inline code, styles, fonts and pictures; the random dog picture; version.json on the live site. Nothing else, so text read from a PDF can never load a script or send data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.dog.ceo; font-src data:; connect-src https://dog.ceo https://jaycarterwells.github.io; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Audit Pup</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,__ASSET_favicon.png__">
 <style>
@@ -56,7 +58,6 @@
   body{background:var(--bg); color:var(--text); font-family:"Atkinson",Verdana,"Segoe UI",Arial,sans-serif;
     font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased}
   .wrap{max-width:940px; margin:0 auto; padding:20px 16px 72px}
-  .hd{font-family:"Bitter",Georgia,serif; font-weight:800}
   button{font-family:inherit}
   :focus-visible{outline:3px solid var(--gold); outline-offset:2px}
   .hidden{display:none !important}
@@ -333,6 +334,9 @@
   .gd-body{font-size:17px; line-height:1.5}
   .gd-body h3{margin:18px 0 6px; font-family:"Bitter",Georgia,serif; font-weight:800; font-size:20px}
   .gd-body h4{margin:12px 0 4px; font-size:17px}
+  .gd-body .gpic{margin:10px 0 14px}
+  .gd-body .gpic img{display:block; max-width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#fff}
+  .ilinks{display:flex; gap:18px; flex-wrap:wrap}
   .gd-body p{margin:8px 0} .gd-body ul,.gd-body ol{margin:6px 0; padding-left:24px} .gd-body li{margin:4px 0}
   .gd-body table{border-collapse:collapse; margin:8px 0; font-size:16px; width:100%}
   .gd-body th,.gd-body td{border:1px solid var(--border); padding:6px 9px; text-align:left; vertical-align:top}
@@ -401,10 +405,8 @@
   </header>
 
   <div class="card student-only">
-    <div class="startup" id="startup" role="alert"><b>Audit Pup did not start.</b> This usually means the file is being shown in a preview
-      (from email, Google Drive, or the Mac's Quick Look) instead of opened in a web browser. Save the file to your computer first, then open it
-      in Chrome or Safari. On a Mac: right-click the file, choose <b>Open With</b>, then <b>Google Chrome</b> or <b>Safari</b>.
-      If this message stays, download a fresh copy.</div>
+    <div class="startup" id="startup" role="alert"><b>Audit Pup did not start.</b> This usually means the page is being shown in a preview instead of opened in Chrome.
+      Open https://jaycarterwells.github.io/audit-pup/ in Chrome.</div>
     <div class="stepwarn updatebox hidden" id="updatebox" role="alert"></div>
     <div class="guide" id="guide">
       <span class="avatar dog-zeke" role="img" aria-label="Zeke"></span>
@@ -465,7 +467,7 @@
 
   <!-- Instructor mode (instructor.js): a counselor's final PDFs compared with the golden files -->
   <div class="card hidden" id="instructor">
-    <div class="ihead-row"><h2 id="ihead" tabindex="-1">Instructor mode</h2><button type="button" class="linkbtn" id="ileave">Leave instructor mode</button></div>
+    <div class="ihead-row"><h2 id="ihead" tabindex="-1">Instructor mode</h2><span class="ilinks"><a class="linkbtn" href="https://github.com/jaycarterwells/audit-pup/blob/main/docs/instructor-guide.md" target="_blank" rel="noopener">Instructor Guide</a> <button type="button" class="linkbtn" id="ileave">Leave instructor mode</button></span></div>
     <p class="ilead">Drop one counselor's Quality Review PDFs, up to 5 (one per case). Each one is compared with that case's golden file.</p>
     <div class="drop" id="idrop">
       <div class="big">Drop the counselor's PDFs here</div>
@@ -649,8 +651,18 @@ function pickCaseFrom(pages){
 function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function showErr(m){ errEl.textContent=m; errEl.classList.remove('hidden'); }
 /* the whole zone is clickable with a mouse; the Choose PDF button inside it is the keyboard and screen reader way in */
-drop.addEventListener('click',function(){ fileInput.click(); });
-document.getElementById('choose').addEventListener('click',function(e){ e.stopPropagation(); fileInput.click(); });
+/* Choose PDF opens the file window in Downloads, where Chrome saves the PDF from TaxSlayer. After that, Chrome opens it
+   in the folder used last time (it remembers that for Audit Pup). A browser without this (Safari) opens its usual file
+   window. Cancelling does nothing. */
+function pickPdfs(input,multiple,use){
+  if(!(window.showOpenFilePicker && window.isSecureContext)){ input.click(); return; }
+  window.showOpenFilePicker({id:'auditpup-pdf', startIn:'downloads', multiple:!!multiple, types:[{description:'PDF files', accept:{'application/pdf':['.pdf']}}]})
+    .then(function(hs){ return Promise.all(hs.map(function(h){ return h.getFile(); })); })
+    .then(function(files){ if(files.length) use(files); }, function(e){ if(!e || e.name!=='AbortError') input.click(); });
+}
+function choosePdf(){ pickPdfs(fileInput,false,function(files){ setFile(files[0]); }); }
+drop.addEventListener('click',choosePdf);
+document.getElementById('choose').addEventListener('click',function(e){ e.stopPropagation(); choosePdf(); });
 /* The picker is emptied right after each choice. A browser fires no "change" when the same file name is chosen again, so
    without this a corrected PDF saved under the same name after a failed check was never read, and Check graded the old one. */
 fileInput.addEventListener('change',function(e){ var f=e.target.files[0]; try{ e.target.value=''; }catch(x){} if(f) setFile(f); });
@@ -822,11 +834,11 @@ function noteRow(step,id,got,present,pages){
     var extra=have.filter(function(x){ return !N.deps.some(function(d){ return x.name.toUpperCase().indexOf(d.first)===0; }); });
     var okf=noteOk(N,pages);   /* the engine's rule, the same one the later-step row and the tests use */
     setStatus(r, okf?'pass':'fail', {nochange:nochange});
-    var parts2=['filing status <b>'+(fs2||'not found')+'</b>', 'taxpayer <b>'+(tp?cap(tp.split(' ')[0]):'not found')+'</b>'];
+    var parts2=['filing status <b>'+esc(fs2||'not found')+'</b>', 'taxpayer <b>'+esc(tp?cap(tp.split(' ')[0]):'not found')+'</b>'];
     checks.forEach(function(c){ var mi=c.d.months!=null?dependentInfo(pages,c.d.first):null;
       parts2.push(esc(c.d.name)+': <b>'+(c.box===null?'not listed as a dependent':(c.box==='none'?'no credit box checked':(c.box==='both'?'both credit boxes checked':boxName[c.box])))+'</b>'+
         (c.box!==null && c.d.months!=null ? ', <b>'+(mi&&mi.months!=null?mi.months+' months':'months not found')+'</b> in the home' : '')); });
-    extra.forEach(function(x){ parts2.push('also listed: <b>'+cap(x.name)+'</b>'); });
+    extra.forEach(function(x){ parts2.push('also listed: <b>'+esc(cap(x.name))+'</b>'); });
     r.body.appendChild(el('div','yours','Your return shows '+parts2.join('; ')+'.'));
     if(!okf) addHint(r,null,function(box){ box.appendChild(answerLine(N.key)); box.appendChild(el('div',null,N.coach)); });
     return r;
@@ -837,8 +849,8 @@ function noteRow(step,id,got,present,pages){
     var ok=noteOk(N,pages);
     setStatus(r, ok?'pass':'fail', {nochange:nochange});
     var parts=[];
-    parts.push('filing status <b>'+(fs||'not found')+'</b>');
-    if(dep) parts.push('dependent <b>'+cap(dep.name)+'</b>'+(dep.rel?' ('+cap(dep.rel)+')':'')+', <b>'+(dep.months!=null?dep.months+' months':'months not found')+'</b> in the home');
+    parts.push('filing status <b>'+esc(fs||'not found')+'</b>');
+    if(dep) parts.push('dependent <b>'+esc(cap(dep.name))+'</b>'+(dep.rel?' ('+esc(cap(dep.rel))+')':'')+', <b>'+(dep.months!=null?dep.months+' months':'months not found')+'</b> in the home');
     else parts.push('<b>no dependent named '+esc(N.dependentName)+'</b>');
     if(N.ctc) parts.push('child tax credit box <b>'+(ctc?'checked':'not checked')+'</b>');
     r.body.appendChild(el('div','yours','Your return shows '+parts.join('; ')+'.'));
@@ -1117,6 +1129,8 @@ function fetchDog(){
     if(!j || j.status!=='success' || !CTX || !CTX.celebrated) return;
     img.onload=function(){ if(CTX && CTX.celebrated){ rw.classList.add('hasdog'); cap.textContent='Meet your '+breedFrom(j.message)+'!'; img.alt='A random '+breedFrom(j.message); } };
     img.onerror=function(){ rw.classList.remove('hasdog'); };
+    /* only a picture from the Dog API's own image server is shown */
+    if(typeof j.message!=='string' || !/^https:\/\/images\.dog\.ceo\/breeds\/[\w./-]+$/.test(j.message)) return;
     img.src=j.message;
   }).catch(function(){ clearTimeout(timer); /* offline or blocked: the check mark stays */ });
 }
@@ -1285,7 +1299,7 @@ function updateGuide(){
   else if(st==='fix') msg='Step '+id+' had lines to fix. Correct them in TaxSlayer, print a new PDF, and drop it below.';
   else if(st==='todo') msg='Step '+id+' still has items to finish.'+(shown?' They are marked To do in the results below.':' Check your PDF again to see them.');
   else if(st==='done') msg='Step '+id+' is already done. You can check it again, or tap another step.';
-  else msg=(anyChecked?'':'Hi, I\'m Zeke! ')+'Finish Step '+id+' in TaxSlayer, print the full return as a PDF, and drop it below.';
+  else msg=(anyChecked?'':'Hi, I\'m Zeke! ')+'Finish Step '+id+' in TaxSlayer, click Preview Return, download the PDF, and drop it below.';
   document.getElementById('guidesay').textContent=msg;
 }
 /* open on the first step that is not done yet */

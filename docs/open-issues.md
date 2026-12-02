@@ -4,11 +4,11 @@ Items that must be settled before the next release. Each one says what is known,
 
 ## Must resolve before the next release
 
-Nothing open. 0.17.0 was released on November 18, 2026.
+Nothing open for 1.0.0.
 
 ## Also pending (not blocking a release)
 
-* Expert review of every hint (the review sheet "Audit Pup hint review" and the PDF in Carter's Drive, numbered like Q-1 and B-12). Mary Ryan's first findings (November 20) are fixed in 0.19.1; her full review is due after Thanksgiving weekend.
+* Expert review of every hint (the review sheet "Audit Pup hint review" and the PDF in Carter's Drive, numbered like Q-1 and B-12). The instructors' first findings (November 20) are fixed in 0.19.1; her full review is due after Thanksgiving weekend.
 * Possible next check: California Form 3532 line 5 (days the qualifying person lived with the taxpayer; Quinn prints 214). Not on the answer sheet, so not checked yet.
 * Real Chromebook and Mac checks for 0.17.0.
 
@@ -29,4 +29,4 @@ The case author confirmed all three findings. No corrected files will be sent, s
 ### 3. Notes checked again at later steps, November 17, 2026
 
 * Carter chose: notes Audit Pup reads from the PDF and that stay in the return are checked again at every later step, in one row, "Notes from earlier steps", that fails when one is missing. TS Note boxes and worksheets are one-time checks and are never asked again. Every note in every case says which it is (`carry`), and the tests enforce it.
-* Continuous: Quinn N1; Baylor N1, N2, NP; Graham N1 (after the reader learned the "Child tax" label printed as one piece, as on Iris's Step H printout). One-time: everything the student ticks or enters, and Baylor N4 (later printouts do not show that W-2 address).
+* Continuous: Quinn N1; Baylor N1, N2, NP; Graham N1 (after the reader learned the "Child tax" label printed as one piece, as on a counselor's Step H printout). One-time: everything the student ticks or enters, and Baylor N4 (later printouts do not show that W-2 address).

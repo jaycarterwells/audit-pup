@@ -143,7 +143,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write        # attach the PDF guides to the release
       pages: write           # publish to GitHub Pages
       id-token: write        # required by the Pages deployment
     environment:
@@ -170,6 +170,21 @@ jobs:
           cp tax-aide-quinn-checker.html ../index.html
           # the version the page asks for to know whether it is out of date (see LIVE_URL in the template)
           printf '{"version":"%s"}\n' "$(tr -d '[:space:]' < VERSION)" > ../version.json
+
+      - name: Make the PDF guides (for emails), put them on the site, and attach them to the release
+        working-directory: site/source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          # releases before 1.0.0 have no PDF guides
+          if [ ! -f tools/guide_pdf.js ]; then echo "This release has no PDF guides."; rm -rf node_modules dist tax-aide-quinn-checker.html; exit 0; fi
+          npx playwright install --with-deps chromium
+          node tools/guide_pdf.js ..
+          v=$(tr -d '[:space:]' < VERSION)
+          cp ../users-guide.pdf "/tmp/Audit-Pup-Users-Guide-$v.pdf"
+          cp ../instructor-guide.pdf "/tmp/Audit-Pup-Instructor-Guide-$v.pdf"
+          gh release upload "$TAG" "/tmp/Audit-Pup-Users-Guide-$v.pdf" "/tmp/Audit-Pup-Instructor-Guide-$v.pdf" --clobber --repo "${{ github.repository }}"
           rm -rf node_modules dist tax-aide-quinn-checker.html
 
       - uses: actions/configure-pages@v6

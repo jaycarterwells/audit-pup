@@ -22,6 +22,7 @@ run style_check node tests/style_check.js
 run build bash -c 'cd source && node build_html.js'
 run html_check node tests/html_check.js
 run guide_check node tests/guide_check.js
+run security_check node tests/security_check.js
 run release_notes_check node tests/release_notes_check.js
 run hints_doc node tests/hints_doc.js
 run unit_engine node tests/unit_engine.js
@@ -39,6 +40,6 @@ run engine_sweep node tests/engine_sweep.js $CASEARGS
 run cases_steps node tests/cases_steps.js $CASEARGS
 run golden_data node tests/golden_data.js
 run compare_golden node tests/compare_golden.js
-run compare_dh node tests/compare_dh.js
+run compare_counselor node tests/compare_counselor.js
 echo; [ $bad -eq 0 ] && echo "DEVELOPER TEST PASSED" || echo "DEVELOPER TEST FAILED"
 exit $bad

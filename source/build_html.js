@@ -29,9 +29,10 @@ const engineAndCases=[fs.readFileSync('engine.js','utf8'), fs.readFileSync('unre
   ...caseFiles.map(f=>fs.readFileSync(path.join('cases',f),'utf8'))].join('\n');
 if(!tplA.includes('/*__ENGINE_AND_CASES__*/')) throw new Error('The template has no /*__ENGINE_AND_CASES__*/ marker');
 const tplB0=tplA.replace(/\/\*__ENGINE_AND_CASES__\*\/[^\n]*/,()=>engineAndCases);
-// The counselor guide, shown by the Guide button: made from docs/chromebook-guide.md, so it always matches this version
+// The Users Guide, shown by the Users Guide button: made from docs/users-guide.md, so it always matches this version
 if(!tplB0.includes('__GUIDE_HTML__')) throw new Error('The template has no __GUIDE_HTML__ marker');
-const tplB=tplB0.replace('__GUIDE_HTML__',()=>require('./guide_html.js').guideHtml(fs.readFileSync(path.join('..','docs','chromebook-guide.md'),'utf8')));
+const tplB=tplB0.replace('__GUIDE_HTML__',()=>require('./guide_html.js').guideHtml(fs.readFileSync(path.join('..','docs','users-guide.md'),'utf8'),
+  p=>fs.readFileSync(path.join('..','docs',p))));   // the guide's pictures, from docs/guide/
 // one release per line, so tests can find the list (and its closing "\n];")
 if(!tplB.includes('/*__CHANGELOG__*/[]') || !tplB.includes("/*__CHANGELOG_EARLIER__*/''")) throw new Error('The template has no /*__CHANGELOG__*/ markers');
 const tplC=tplB.replace('/*__CHANGELOG__*/[]',()=>'[\n'+notes.list.map(r=>JSON.stringify(r)).join(',\n')+'\n]')
