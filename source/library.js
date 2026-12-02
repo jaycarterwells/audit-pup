@@ -52,21 +52,64 @@ function readLibrary(commentsCsv, versionCsv, caseNames){
   return out;
 }
 
-/* Words that tie a comment to a report row: numbers, and words of 4 or more letters, from its line or box and its text */
-function libWords(s){ return (String(s||'').toUpperCase().match(/[A-Z]{4,}|\d[\d,.]*\d|\d/g)||[]).map(function(w){ return w.replace(/,/g,''); }); }
+/* How a comment is matched to a report row (December 2, from MP's and JD's reviews). Words are numbers and words of
+   4 or more letters; dates become one word (09-08-1951 and 9/8/1951 are the same), and so do SSNs. A comment's word that is in the
+   difference itself (in one value and not the other) counts 3; a topic word counts 2 (ROUTING, ACCOUNT and DIRECT for a
+   bank number, SSN, BIRTH, DATE, ADDRESS, STATE for a CA that differs, CHECKED for a box that is ticked on one side); a
+   word elsewhere in the row counts 1. Same form: 1 more, 3 more when the comment's line or box is the row's line, 2 more
+   for a comment on the whole form. A comment on another form counts only when it names the difference or its topic. */
 var LIB_SKIP={FORM:1,LINE:1,LINES:1,BOXES:1,ENTER:1,ENTERED:1,SHOULD:1,THIS:1,THAT:1,WITH:1,FROM:1,WAS:1,NOT:1,THE:1,TAXSLAYER:1,
-  RETURN:1,PAPER:1,AMOUNT:1,CHECKED:1,FORGOT:1,BECAUSE:1,SINCE:1,THERE:1,WHICH:1,THEY:1,THEIR:1,HAVE:1,WHOLE:1,PAGE:1};
-/* The library's comments for one report row: same case and form, the ones sharing the most words with the row first,
-   then in step order. row: {name, label, golden, student} as compare.js makes it. */
+  RETURN:1,PAPER:1,AMOUNT:1,FORGOT:1,BECAUSE:1,SINCE:1,THERE:1,WHICH:1,THEY:1,THEIR:1,HAVE:1,WHOLE:1,PAGE:1,WERE:1,BEEN:1,
+  INTO:1,ALSO:1,ONLY:1,WHEN:1,WHAT:1,EVEN:1,SAYS:1,NOTE:1,NOTES:1,ANSWER:1,SHEET:1,STEP:1,PROBLEM:1,INTERVIEW:1,CORRECT:1,
+  INCORRECT:1,WRONG:1,TYPO:1,BOX:1,NUMBER:1};
+function libWords(s){
+  s=String(s||'').toUpperCase().replace(/(\d),(\d)/g,'$1$2')
+    .replace(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/g,function(m,a,b,y){ return 'D'+(+a)+'X'+(+b)+'X'+y; })
+    .replace(/\b(\d{3})-(\d{2})-(\d{4})\b/g,'$1$2$3');
+  return s.split(/[^A-Z0-9]+/).filter(Boolean);
+}
+function libTopics(words){
+  var s=' '+words.join(' ')+' ', out=[];
+  if(/ RTN | ROUTING | ACCOUNT /.test(s) || / \d{9} \d{5,} /.test(s)) out.push('ROUTING','ACCOUNT','DIRECT');
+  else if(/ \d{9} /.test(s)) out.push('SSN');
+  if(/BIRTH/.test(s)) out.push('BIRTH');
+  if(/ D\d+X\d+X\d{4} /.test(s)) out.push('DATE');
+  if(/ADDRESS| CITY /.test(s)) out.push('ADDRESS');
+  return out;
+}
+function libScore(c, row, form){
+  var g=libWords(row.golden), st=libWords(row.student), label=libWords(row.label), inG={}, inS={}, diff={}, topic={}, near={};
+  g.forEach(function(w){ inG[w]=1; }); st.forEach(function(w){ inS[w]=1; });
+  g.forEach(function(w){ if(!inS[w]) diff[w]=1; }); st.forEach(function(w){ if(!inG[w]) diff[w]=1; });
+  [label,g,st].forEach(function(ws){ libTopics(ws).forEach(function(t){ topic[t]=1; }); ws.forEach(function(w){ near[w]=1; }); });
+  if(diff.CA) topic.STATE=1;
+  var gv=String(row.golden||'').trim(), sv=String(row.student||'').trim();
+  if((gv==='X' && !sv) || (sv==='X' && !gv)){ topic.CHECKED=1; topic.CHECK=1; }
+  var same=!!c.form && c.form.toLowerCase()===form, score=0, hit=false, seen={};
+  libWords(c.line+' '+c.comment).forEach(function(w){
+    if(seen[w] || LIB_SKIP[w]) return; seen[w]=1;
+    var num=/^\d+$/.test(w); if(num ? w.length<3 : (w.length<4 && w!=='SSN')) return;
+    if(diff[w]){ score+=3; hit=true; } else if(topic[w]){ score+=2; hit=true; } else if(near[w]) score+=1;
+  });
+  var n=lineNumberOf(row.label), cl=(/^(?:Lines?|Box(?:es)?)\s+(\d{1,2}[a-z]?)/i.exec(c.line)||[])[1];
+  if(same){ score+=1; if(n && cl && cl.toLowerCase()===n.toLowerCase()) score+=3; if(!c.line || /^whole page$/i.test(c.line)) score+=2; }
+  else if(c.form && (' '+gv+' '+sv+' ').toUpperCase().indexOf(c.form.toUpperCase())>=0){ score+=3; hit=true; }
+  return {c:c, score:(same||hit) ? score : 0, same:same};
+}
+/* The library's comments for one report row. row: {name, label, golden, student} as compare.js makes it.
+   top: the best match (two when they tie), only when a comment really matches: 2 or more on the row's form (1 when the
+   form has only one comment), 4 or more on another form. more: the other matches, then the form's other comments. */
 function suggestionsFor(lib, caseName, row){
-  var text=' '+[row.label,row.golden,row.student].join(' ').toUpperCase().replace(/,/g,'')+' ';
   var form=String(row.name||'').toLowerCase();
-  return lib.comments.filter(function(c){ return c.caseName===caseName && c.form && c.form.toLowerCase()===form; })
-    .map(function(c){ var seen={}, score=0;
-      libWords(c.line+' '+c.comment).forEach(function(w){ if(seen[w] || LIB_SKIP[w]) return; seen[w]=1; if(text.indexOf(' '+w+' ')>=0 || (w.length>=4 && text.indexOf(w)>=0)) score++; });
-      return {c:c, score:score}; })
-    .sort(function(a,b){ return b.score-a.score || stepOrder(a.c.step)-stepOrder(b.c.step) || a.c.id-b.c.id; })
-    .map(function(x){ return x.c; });
+  var mine=lib.comments.filter(function(c){ return c.caseName===caseName; });
+  var onForm=mine.filter(function(c){ return c.form && c.form.toLowerCase()===form; });
+  var order=function(a,b){ return b.score-a.score || stepOrder(a.c.step)-stepOrder(b.c.step) || a.c.id-b.c.id; };
+  var scored=mine.map(function(c){ return libScore(c,row,form); }).sort(order);
+  var good=scored.filter(function(x){ return x.score>=(x.same ? (onForm.length<=1 ? 1 : 2) : 4); });
+  var top=good.filter(function(x){ return x.score===good[0].score; }).slice(0,2);
+  var used={}; top.forEach(function(x){ used[x.c.id]=1; });
+  var more=good.filter(function(x){ return !used[x.c.id]; }).concat(scored.filter(function(x){ return x.same && x.score<(onForm.length<=1 ? 1 : 2); }));
+  return {top:top.map(function(x){ return x.c; }), more:more.map(function(x){ return x.c; })};
 }
 /* The case's comments that are not tied to any form in this report: the PDF cannot show them, or nothing on that form differs */
 function otherComments(lib, caseName, formsInReport){

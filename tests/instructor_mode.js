@@ -41,9 +41,11 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   expect('Copy report puts the report on the clipboard as text', /^Audit Pup Instructor report\nCounselor: JD/.test(text) && /Parks: /.test(text) && await p.isVisible('#icopied'), text.slice(0,80));
   // ----- comments from the library, the TS Notes checklist, and the feedback letter -----
   expect('the header names the comment library in use, the copy built into this version, with no warning',
-    /^Comment library version 2 \(November 29, 2026\), built into this version of Audit Pup\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
+    /^Comment library version 3 \(December 2, 2026\), built into this version of Audit Pup\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
   const n7=p.locator('.ipick',{hasText:'Line 7 should be $921'}).first();
   expect('the Parks Schedule A row suggests answer sheet Note N7 with the counselor\'s $970 filled in', /your return has \$970\./.test(await n7.textContent()));
+  expect('each row shows its best comment only (two when they tie), the rest under More comments',
+    await p.evaluate(()=>[...document.querySelectorAll('.isug')].every(s=>s.querySelectorAll(':scope > .ipick').length<=2)) && await n7.isVisible());
   await n7.locator('input').check();
   expect('ticking a comment opens its words for editing', await n7.locator('textarea').isVisible() && await n7.locator('.itext').isHidden());
   await n7.locator('textarea').fill('Line 7 should be $921; your return has $970. Please look at the MAGI adjustment.');
@@ -77,7 +79,7 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
   expect('when the library cannot be reached, a yellow warning says which copy is used',
-    /could not be reached\. Using version 2 \(November 29, 2026\), built into this version of Audit Pup, which may be out of date\./.test(await p.textContent('.iwarn')));
+    /could not be reached\. Using version 3 \(December 2, 2026\), built into this version of Audit Pup, which may be out of date\./.test(await p.textContent('.iwarn')));
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments=''; instrLibLoading=null; });
   // a file named any other way gives Unknown initials
   await p.setInputFiles('#ifile',[{name:'final return.pdf', mimeType:'application/pdf', buffer:fs.readFileSync(files[0])}]); await reportReady(p);

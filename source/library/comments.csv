@@ -36,11 +36,11 @@ Baylor,S,,Direct debit,"The Interview Notes say that if he owes, the amount shou
 Baylor,S,Return summary,Direct debit,The wrong routing number and bank account number were entered for the direct debit of the amount owed.,Active
 Graham,,Form 2106,Whole page,"Extra form: the return has a form in TaxSlayer titled 'Expenses for Reservists and Performing Artists', which makes a blank IRS Form 2106 in the return. Unused forms should always be deleted.",Active
 Graham,A,Form 1040,Name,"The Interview Notes say, in bold, to read the Duck Book under 'Social Security Number' in 'Starting a New Return' before starting this return. It explains that Stacey should be the taxpayer and Sean the spouse.",Active
-Graham,A,Return summary,Birth date,"Typo in Sean's birth date: it should be 9/8/1951, not 8/9/1951.",Active
+Graham,A,Return summary,Birth date,"Typo in Sean's birth date: it should be 9/8/1951.",Active
 Graham,A,Form 1040,Dependents,"Gail's last name is Forsyth, as on her Social Security card. TaxSlayer's default of Graham was not corrected.",Active
 Graham,A,Form 1040,Spouse died,Did not check 'Spouse is Deceased' and enter the date of death for Sean in Basic Information.,Active
 Graham,A,Form 1040,Middle initial,"Middle initials are not a required field, since not everyone has one. If there is one on the Social Security card, it should be entered.",Active
-Graham,A,Form 1040,First name,Stacey's first name was misspelled as Stacy. I fixed this to reduce the number of PDF compare mismatches.,Active
+Graham,A,Form 1040,First name,Stacey's first name was misspelled as Stacy.,Active
 Graham,B,Schedule C (Form 1040),Line E,"If the business address is the home address, don't enter it.",Active
 Graham,B,Schedule C (Form 1040),Line H,Did not check the box for first year in business. The IRS wants to know if it is the first year of a business. The only time we use the Schedule C menu option 'Questions About the Operation of Your Business' is to check this box.,Active
 Graham,B,Schedule C (Form 1040),Line 33,The box 'Method of Closing Inventory = Cost' was not checked. It is set by TaxSlayer: the only thing to do under 'Questions about the operation of your Business' is check 'first year in business'. The other options are already set for what is in scope for AARP Tax-Aide; don't check or uncheck them.,Active
@@ -60,7 +60,7 @@ Graham,F,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099
 Graham,G,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
 Graham,H,Form 1099-R,Payer name,Always correct what TaxSlayer fills in from the payer's TIN if it does not match the paper form. Here 'OF' was added at the end of the name OFFICE OF PERSONNEL MANAGEMENT on the 1099-R.,Active
 Graham,H,Form 1099-R,Box 5,Forgot to enter the amount in Box 5.,Active
-Graham,H,Form 1099-R,Box 5,Entered the wrong amount in Box 5. The correct amount is $xxxx.,Active
+Graham,H,Form 1099-R,Box 5,Entered the wrong amount in Box 5: $xxxx.,Active
 Graham,H,Form 1099-R,Recipient,"This 1099-R was for Sean, not Stacey.",Active
 Graham,H,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
 Graham,I,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active

@@ -115,14 +115,13 @@ function pickHtml(caseId, c, value){
     '<span class="istep">'+esc(c.step?'Step '+c.step:'Any step')+'</span>'+(/^check before use$/i.test(c.status)?' <span class="itag">Check before use</span>':'')+' <span class="itext">'+esc(t)+'</span></label>'+
     '<textarea class="iedit hidden" rows="3" aria-label="Edit this comment for the letter">'+esc(t)+'</textarea></div>';
 }
-/* the comments under one report row (or a missing or extra page): the 3 best first, the rest folded */
+/* the comments under one report row (or a missing or extra page): the best match only, the rest folded */
 function suggestionHtml(caseId, row, value){
-  var cn=caseShort(caseId), list=instrLib ? suggestionsFor(instrLib.lib, cn, row) : [];
+  var cn=caseShort(caseId), s=instrLib ? suggestionsFor(instrLib.lib, cn, row) : {top:[], more:[]};
   var h='<div class="isug">';
-
-  list.slice(0,3).forEach(function(c){ h+=pickHtml(caseId,c,value); });
-  if(list.length>3) h+='<details class="imore"><summary>More comments for '+esc(row.name)+' ('+(list.length-3)+')</summary>'+list.slice(3).map(function(c){ return pickHtml(caseId,c,value); }).join('')+'</details>';
-  h+='<div class="iacts">'+(list.length?'':'<span class="inone">No library comments for '+esc(row.name)+'.</span> ')+'<button type="button" class="ilink iwrite" data-case="'+esc(caseId)+'">Write a comment</button>';
+  s.top.forEach(function(c){ h+=pickHtml(caseId,c,value); });
+  if(s.more.length) h+='<details class="imore"><summary>More comments ('+s.more.length+')</summary>'+s.more.map(function(c){ return pickHtml(caseId,c,value); }).join('')+'</details>';
+  h+='<div class="iacts">'+(s.top.length?'':'<span class="inone">'+(s.more.length?'No library comment matches this difference.':'No library comments for '+esc(row.name)+'.')+'</span> ')+'<button type="button" class="ilink iwrite" data-case="'+esc(caseId)+'">Write a comment</button>';
   var link=libraryFormLink({caseName:cn, form:row.name, line:row.label||''});
   if(link) h+=' <a class="ilink" href="'+esc(link)+'" target="_blank" rel="noopener">Add to library</a>';
   return h+'</div></div>';

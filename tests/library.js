@@ -2,7 +2,9 @@
 //   * reading the CSV as Google Sheets writes it (quotes, commas and line breaks in a cell, Windows line ends, a BOM);
 //   * columns found by name in any order, a missing column refused, rows it cannot use listed with the reason, Retired left out;
 //   * the copy built into the release (source/library/comments.csv) reads with no bad rows, for the five cases;
-//   * suggestions for counselor JD's report rows: the matching 2026 comment is among the first three, with $xxxx filled in;
+//   * suggestions for counselor JD's report rows: the matching 2026 comment is the one shown, with $xxxx filled in;
+//   * suggestions for counselor AB's Baylor and Graham (December 2): for each instructor comment the PDF can show, that
+//     comment is the one shown, and few comments that do not apply are shown;
 //   * every fallback with the network off: no Sheet set, Sheet unreachable with and without a copy saved in this browser,
 //     a Sheet that shrinks by a lot, and a good read saved for next time;
 //   * the Add to library link, and the feedback letter grouped by case and step.
@@ -50,10 +52,10 @@ expect('the letter groups comments by case (alphabetical) and step (in order)', 
 expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') && E.stepOrder('R2')<E.stepOrder('S'));
 
 (async()=>{
-  // ----- suggestions for counselor JD's report: the 2026 comment for the mistake is among the first three -----
+  // ----- suggestions for counselor JD's report: the 2026 comment for the mistake is the one shown -----
   const reports={};
   for(const c of ['baylor','graham','kent','parks']) reports[c]=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c),E));
-  const top3=(c,cn,pick,find)=>{ const row=reports[c].rows.find(pick)||null; if(!row) return null; return {row, list:E.suggestionsFor(built,cn,row).slice(0,3), find}; };
+  const shown=(cn,row)=>E.suggestionsFor(built,cn,row).top;
   const want=[
     ['baylor','Baylor','Willie for William on Form 1040', d=>d.name==='Form 1040' && d.golden==='WILLIAM', /Willie instead of/],
     ['kent','Kent','the Box E sale on Schedule D', d=>/Schedule D/.test(d.name) && /27403/.test(d.golden), /\$27,403 cost basis/],
@@ -65,14 +67,56 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
     ['parks','Parks','the 365 days on Schedule E', d=>/^Schedule E/.test(d.name), /LAND/],
   ];
   for(const [c,cn,what,pick,find] of want){
-    const t=top3(c,cn,pick,find);
-    expect(`JD ${cn}: the report has the row for ${what}`, !!t);
-    if(t) expect(`JD ${cn}: the 2026 comment for ${what} is among the first three suggestions`, t.list.some(x=>find.test(x.comment)), t.list.map(x=>x.comment.slice(0,40)).join(' | '));
+    const row=reports[c].rows.find(pick);
+    expect(`JD ${cn}: the report has the row for ${what}`, !!row);
+    if(row){ const t=shown(cn,row); expect(`JD ${cn}: the 2026 comment for ${what} is the one shown`, t.some(x=>find.test(x.comment)), t.map(x=>x.comment.slice(0,40)).join(' | ')); }
   }
+
+  // ----- counselor AB (Baylor and Graham, the instructors' December 2 review): each comment they made that the PDF can show
+  // is the one shown for its row; rows they did not comment on show few comments -----
+  const ab={};
+  for(const c of ['baylor','graham']) ab[c]=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c,'AB'),E));
+  const abWant=[
+    ['baylor','Baylor','the SSN typo', d=>d.name==='Return summary, page 2' && /031-00-0025/.test(d.student), /The SSN was entered incorrectly/],
+    ['baylor','Baylor','the SSN typo on the W-2', d=>d.name==='Schedule W-2', /The SSN was entered incorrectly/],
+    ['baylor','Baylor','the missing Preparer Notes line', d=>d.name==='Return summary' && /PREPARER NOTES/.test(d.golden), /Note NP/],
+    ['baylor','Baylor','the direct debit bank numbers', d=>/RTN:/.test(d.golden), /direct debit of the amount owed/],
+    ['baylor','Baylor','the direct debit routing number on FTB 8455', d=>d.name==='FTB 8455' && /Routing/.test(d.label), /direct debit of the amount owed/],
+    ['baylor','Baylor','itemizing on Schedule A', d=>d.name==='Schedule A' && /17$/.test(d.label), /no benefit to itemizing/],
+    ['baylor','Baylor','the Archer MSA contribution on Form 8889', d=>d.name==='Form 8889' && d.student==='1000', /Archer MSA/],
+    ['graham','Graham','Stacy on the 1099-NEC', d=>d.name==='Form 1099-NEC' && /STACY/.test(d.student), /first name was misspelled/],
+    ['graham','Graham','Stacy on the CA 540', d=>d.name==='CA Form 540' && /STACY/.test(d.student), /first name was misspelled/],
+    ['graham','Graham',"Sean's birth date", d=>d.name==='Return summary' && /BIRTH/.test(d.label), /birth date/],
+    ['graham','Graham',"Sean's birth date on the CA 540", d=>d.name==='CA Form 540' && /1951/.test(d.golden), /birth date/],
+    ['graham','Graham','the business address on Schedule C', d=>/^Schedule C/.test(d.name) && /Business address/.test(d.label), /business address is the home address/],
+    ['graham','Graham','other income on Schedule C line 6', d=>/^Schedule C/.test(d.name) && /6$/.test(d.label) && !d.golden, /Gross Receipts/],
+    ['graham','Graham','the Total Distribution box', d=>d.name==='Form 1099-R' && /distribution/.test(d.label), /Total Distribution|Box 2b/],
+    ['graham','Graham','Box 5 of $650 left out', d=>d.name==='Form 1099-R' && d.golden==='650', /\$650/],
+    ['graham','Graham','the RRB payer name', d=>d.name==='Form 1099-R' && /UNITED STATES RAILROAD/.test(d.golden), /payer's name/],
+    ['graham','Graham','Form 5329 line 1', d=>d.name==='Form 5329' && d.golden==='1825', /\$1,825/],
+    ['graham','Graham','Form 5329 line 2', d=>d.name==='Form 5329' && d.golden==='825', /line 2|emergency personal expense/i],
+    ['graham','Graham','the divorce year on Schedule 1', d=>d.name==='Schedule 1' && /1918/.test(d.student), /date of divorce/],
+    ['graham','Graham','the divorce year on Schedule CA', d=>/^Schedule CA/.test(d.name) && /1918/.test(d.student), /date of divorce/],
+    ['graham','Graham','the alimony last name', d=>/^Schedule CA/.test(d.name) && d.label==='Last Name', /last name/i],
+    ['graham','Graham','Schedule A line 1 medical', d=>d.name==='Schedule A' && d.golden==='1517', /Note N15/],
+    ['graham','Graham','the direct deposit routing number on Form 1040', d=>d.name==='Form 1040' && /Routing/.test(d.label), /direct deposit/],
+    ['graham','Graham','the direct deposit numbers on the CA 540', d=>d.name==='CA Form 540' && /062005690/.test(d.golden), /direct deposit/],
+  ];
+  for(const [c,cn,what,pick,find,where] of abWant){
+    const row=ab[c].rows.find(pick);
+    expect(`AB ${cn}: the report has the row for ${what}`, !!row);
+    if(!row) continue;
+    const s=E.suggestionsFor(built,cn,row), list=where==='more' ? s.top.concat(s.more) : s.top;
+    expect(`AB ${cn}: the instructors' comment for ${what} is ${where==='more'?'offered':'the one shown'}`, list.some(x=>find.test(x.comment)), s.top.map(x=>x.comment.slice(0,40)).join(' | '));
+  }
+  let abShown=0; ['baylor','graham'].forEach(c=>ab[c].rows.forEach(r=>{ abShown+=shown(c[0].toUpperCase()+c.slice(1),r).length; }));
+  const abRows=ab.baylor.rows.length+ab.graham.rows.length;
+  expect('AB: at most one comment is shown per row on average, never three', abShown<=abRows && ['baylor','graham'].every(c=>ab[c].rows.every(r=>shown(c[0].toUpperCase()+c.slice(1),r).length<=2)), `${abShown} comments on ${abRows} rows`);
+
   const p7=reports.parks.rows.find(d=>d.name==='Schedule A' && d.golden==='921');
   const n7=built.comments.find(x=>/Line 7 should be \$921/.test(x.comment));
   expect('JD Parks: the Schedule A comment shows the counselor\'s $970', p7 && n7 && /your return has \$970\./.test(E.fillValue(n7.comment,p7.student)));
-  const pn=E.suggestionsFor(built,'Baylor',{name:'Preparer Notes', label:'Whole page', golden:'', student:''});
+  const pn=E.suggestionsFor(built,'Baylor',{name:'Preparer Notes', label:'Whole page', golden:'', student:''}).top;
   expect('JD Baylor: the missing Preparer Notes page suggests the Note NP comment', pn.length && /Note NP/.test(pn[0].comment));
   const other=E.otherComments(built,'Baylor',['Form 1040','Form W-2']);
   expect('comments for forms not in the report are offered separately, in step order', other.length && other.every(c=>c.form!=='Form 1040' && c.form!=='Form W-2') && other.every((c,i)=>!i || E.stepOrder(other[i-1].step)<=E.stepOrder(c.step)));
@@ -84,7 +128,7 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   expect('no Sheet set: the built-in copy, no warning, no network call', r.from==='built-in' && !r.warning);
   E.LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; E.LIBRARY_SOURCE.version='https://example.invalid/version.csv';
   r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
-  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 2 \(November 29, 2026\), built into this version/.test(r.warning||''), r.warning);
+  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 3 \(December 2, 2026\), built into this version/.test(r.warning||''), r.warning);
   const sheet=global.LIBRARY_SNAPSHOT.comments+'Kent,A,Form 1040,First name,A new comment from the Sheet.,Active\n';
   r=await E.loadLibrary(u=>Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':sheet),s,global.LIBRARY_SNAPSHOT,NAMES,1000);
   expect('Sheet read: its comments are used, no warning, and a copy is saved in this browser', r.from==='sheet' && !r.warning && r.lib.version==='8' && r.lib.comments.length===built.comments.length+1 && !!s.m['auditpup.library.v1']);
