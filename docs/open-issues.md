@@ -11,6 +11,9 @@ Nothing open for 1.0.0.
 * Expert review of every hint (the review sheet "Audit Pup hint review" and the PDF in Carter's Drive, numbered like Q-1 and B-12). The instructors' first findings (November 20) are fixed in 0.19.1; her full review is due after Thanksgiving weekend.
 * Possible next check: California Form 3532 line 5 (days the qualifying person lived with the taxpayer; Quinn prints 214). Not on the answer sheet, so not checked yet.
 * Real Chromebook and Mac checks for 0.17.0.
+* Comment library rows the format check flags (Instructor mode phase 2, December 4; `node source/tools/check_library.js` lists them, and `tests/library.js` fails on any new one). Waiting on Carter and the instructors:
+  * To fix: Baylor rows 35 and 36 are Step S, a step Audit Pup does not have for Baylor (add a Step S name, or move them to Step R); Graham row 37 is Form 2106, which the golden file does not have (it is the extra blank form, so it is only suggested when a counselor prints that page; blank the Form if it should be an Other comment); Kent rows 94 and 96 are Form 1099-INT and Form 1099-DIV, which the Quality Review printout does not include (the payer shows on Schedule B (Form 1040)); Kent rows 130 to 132 are Form 8962, which the Kent golden file does not have.
+  * To check: Graham rows 48 and 50 (Form 1040 line 4c) and Kent rows 115 to 117 (Sales tax worksheet lines 3, 7 and 8): Audit Pup cannot read those line numbers in the golden file, so these comments are matched by their words only.
 
 ## Resolved
 

@@ -111,6 +111,63 @@ function suggestionsFor(lib, caseName, row){
   var more=good.filter(function(x){ return !used[x.c.id]; }).concat(scored.filter(function(x){ return x.same && x.score<(onForm.length<=1 ? 1 : 2); }));
   return {top:top.map(function(x){ return x.c; }), more:more.map(function(x){ return x.c; })};
 }
+/* The format check (Carter, December 4: a comment entered the wrong way must never go silent). Every library row that
+   Audit Pup could use, checked against what the reports can show. known: per case name, {steps:[step ids],
+   forms:{report form name: {line or box number: true}}}, made by libraryKnown() from the golden files.
+   Returns [{row, caseName, level, problem}] in row order; a row can have several. level 'fix': the comment is used the
+   wrong way or never matches; 'note': it works, but by its words only. */
+var LIB_STATUSES={active:1,'check before use':1,retired:1};
+function checkLibrary(lib, known){
+  var out=[], seen={};
+  var add=function(c,why,level){ out.push({row:c.id, caseName:c.caseName, level:level||'fix', problem:why}); };
+  lib.comments.forEach(function(c){
+    var k=known[c.caseName]||{steps:[], forms:{}};
+    if(c.status && !LIB_STATUSES[c.status.toLowerCase()]) add(c,'Status "'+c.status+'" is not Active, Check before use or Retired, so it is used as Active.');
+    if(c.step && k.steps.indexOf(c.step)<0) add(c,'Step "'+c.step+'" is not one of the steps Audit Pup knows for '+c.caseName+' ('+k.steps.join(', ')+'), so the letter shows it as "Step '+c.step+'" with no step name, after the known steps.');
+    var lines=null;
+    if(c.form){
+      var names=Object.keys(k.forms), hit=names.filter(function(n){ return n.toLowerCase()===c.form.toLowerCase(); })[0];
+      if(hit) lines=k.forms[hit];
+      else{
+        var near=names.filter(function(n){ return libNearName(n,c.form); });
+        add(c,'Form "'+c.form+'" is not a form in the '+c.caseName+' golden file, so it is suggested only if a counselor prints an extra page with exactly that name'+
+          (near.length ? '. Did you mean '+near.map(function(n){ return '"'+n+'"'; }).join(' or ')+'?' : '. Leave Form blank for a mistake the PDF cannot show.'));
+      }
+    }
+    var lb=String(c.line||'');
+    if(/^\d{1,2}[a-z]?$/i.test(lb)) add(c,'Line or box "'+lb+'" has no word in front: write "Line '+lb+'" or "Box '+lb+'", so it can match the report line.');
+    var m=/^(?:Lines?|Box(?:es)?)\s+(\d{1,2}[a-z]?)\b/i.exec(lb);
+    if(m && lines && !lines[m[1].toLowerCase()]) add(c,'"'+lb+'": Audit Pup cannot read a line or box '+m[1]+' on '+c.form+' in the golden file, so this comment is matched by its words only. If the line is right, nothing needs to change.','note');
+    if(/\$\s*x{1,2}(?!x)|(^|[^$])\bx{3,}\b/i.test(c.comment)) add(c,'The counselor\'s value is written as $xxxx (a dollar sign and at least three x\'s); this comment has a different spelling, so it is not filled in.');
+    var key=[c.caseName,c.step,c.form,lb,c.comment].join('|').toLowerCase();
+    if(seen[key]) add(c,'Same as row '+seen[key]+': the comment would be suggested twice.'); else seen[key]=c.id;
+  });
+  return out;
+}
+/* A form name that is probably what was meant: one name inside the other, each word an abbreviation of the other's
+   ("Sched A" for "Schedule A"), or at most two letters different with the same numbers ("Shedule A" for "Schedule A") */
+function libNearName(known, typed){
+  var a=known.toLowerCase(), b=typed.toLowerCase(), sa=a.replace(/[^a-z0-9]/g,''), sb=b.replace(/[^a-z0-9]/g,'');
+  if(a.indexOf(b)>=0 || b.indexOf(a)>=0 || sa===sb) return true;
+  var wa=a.split(/[^a-z0-9]+/).filter(Boolean), wb=b.split(/[^a-z0-9]+/).filter(Boolean);
+  if(wa.length===wb.length && wb.every(function(w,i){ return wa[i].indexOf(w)===0 || w.indexOf(wa[i])===0; })) return true;
+  if(Math.abs(sa.length-sb.length)>2 || sa.replace(/\D/g,'')!==sb.replace(/\D/g,'')) return false;   /* never guess another form number */
+  var d=[]; for(var i=0;i<=sa.length;i++){ d[i]=[i]; for(var j=1;j<=sb.length;j++) d[i][j]=i ? Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(sa[i-1]===sb[j-1]?0:1)) : j; }
+  return d[sa.length][sb.length]<=2;
+}
+/* What the format check knows about each case: its steps, and each form the golden file prints with the line and box
+   numbers on it. cases: [{short, steps:[{id}]}]; pagesOf(case): the golden file's pages ({form, items}), or null. */
+function libraryKnown(cases, pagesOf){
+  var known={};
+  cases.forEach(function(c){
+    var k={steps:(c.steps||[]).map(function(s){ return s.id; }), forms:{}};
+    (pagesOf(c)||[]).forEach(function(p){ var n=pageName(p), f=k.forms[n]||(k.forms[n]={});
+      p.items.forEach(function(i){ String(i.s).split(/\s+/).forEach(function(w){ w=w.replace(/[.:)]+$/,''); if(/^\d{1,2}[a-z]?$/i.test(w)) f[w.toLowerCase()]=true; }); }); });
+    known[c.short]=k;
+  });
+  return known;
+}
+
 /* The case's comments that are not tied to any form in this report: the PDF cannot show them, or nothing on that form differs */
 function otherComments(lib, caseName, formsInReport){
   var on={}; formsInReport.forEach(function(f){ on[String(f).toLowerCase()]=1; });
