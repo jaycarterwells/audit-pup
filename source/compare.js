@@ -42,17 +42,23 @@ var LEAD_NAMES=[[/^TAX YEAR/,'Return summary'],[/^CLIENT\b/,'Return summary, pag
   [/^Preparer Notes/,'Preparer Notes'],[/^Supporting Statements/,'Supporting statements'],
   [/FILE COPY ONLY.*SUPPORTING NOTES/,'TaxSlayer notes (file copy)'],[/^Estimated Tax/,'Form 1040-ES voucher'],
   [/refund is taxable/,'State and local income tax refund worksheet'],[/^TIP QNA/,'Sales tax worksheet']];
-function pageName(pg){
-  if(FORM_NAMES[pg.form]) return FORM_NAMES[pg.form];
+/* A page's name and whether Audit Pup is sure of it: sure when it comes from the form header or a known first line;
+   otherwise it is a guess (a Worksheet line, the first words, or "Page with no readable title") */
+function pageNaming(pg){
+  if(FORM_NAMES[pg.form]) return {name:FORM_NAMES[pg.form], sure:true};
   var lead=pageItems(pg).slice(0,8).map(function(i){ return i.s; }).join(' ').replace(/\s+/g,' ').trim();
   var m=lead.match(/\b(Form|FORM|Schedule|SCHEDULE|FTB)\s+(?!\(|Department|DEPARTMENT)[0-9A-Z][\w-]*(\s*\(Form 1040\)|\s*\(540\))?/);
-  if(m && lead.indexOf(m[0])<48) return m[0].replace(/^FORM/,'Form').replace(/^SCHEDULE/,'Schedule');
-  for(var k=0;k<LEAD_NAMES.length;k++){ if(LEAD_NAMES[k][0].test(lead)) return LEAD_NAMES[k][1]; }
+  if(m && lead.indexOf(m[0])<48) return {name:m[0].replace(/^FORM/,'Form').replace(/^SCHEDULE/,'Schedule'), sure:true};
+  for(var k=0;k<LEAD_NAMES.length;k++){ if(LEAD_NAMES[k][0].test(lead)) return {name:LEAD_NAMES[k][1], sure:true}; }
   var ws=pageItems(pg).filter(function(i){ return /Worksheet/i.test(i.s) && i.s.length<70; })[0];
-  if(ws) return ws.s.replace(/[*_=]+/g,' ').replace(/\s+/g,' ').trim();
-  if(!/\b[a-z]{3,}\b/.test(lead) && !/\b(FORM|SCHEDULE|WORKSHEET|STATEMENT)\b/.test(lead)) return 'Page with no readable title';
-  return lead.replace(/\d[\d/-]*/g,' ').replace(/[*_:]+/g,' ').replace(/\s+/g,' ').trim().slice(0,48) || 'Page';
+  if(ws) return {name:ws.s.replace(/[*_=]+/g,' ').replace(/\s+/g,' ').trim(), sure:false};
+  if(!/\b[a-z]{3,}\b/.test(lead) && !/\b(FORM|SCHEDULE|WORKSHEET|STATEMENT)\b/.test(lead)) return {name:'Page with no readable title', sure:false};
+  return {name:lead.replace(/\d[\d/-]*/g,' ').replace(/[*_:]+/g,' ').replace(/\s+/g,' ').trim().slice(0,48) || 'Page', sure:false};
 }
+/* The name pages pair by (the same on both PDFs, as read) */
+function pageName(pg){ return pageNaming(pg).name; }
+/* The name the report shows: a golden page's hand-given name (the case's goldenPageNames) when it has one */
+function shownName(pg){ return pg.title || pageName(pg); }
 
 function itemsOf(pg){ return pageItems(pg); }
 function sameSpot(a,b,tol){ return Math.abs(a.x-b.x)<=tol && Math.abs(a.y-b.y)<=tol; }
@@ -162,16 +168,17 @@ function printDateOf(pages){
 }
 
 /* The whole comparison of one student PDF with its golden file:
-   {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y}], unreported:[...same, rule]} */
+   {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y}], unreported:[...same, rule],
+    unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]} */
 function compareReturn(golden,student){
-  var taxYear=taxYearOf(golden)||taxYearOf(student)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], printed:printDateOf(student)};
+  var taxYear=taxYearOf(golden)||taxYearOf(student)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], unidentified:[], printed:printDateOf(student)};
   // pages of the same name (four estimate vouchers) are one row that names each page
-  function addPage(list,i,pages){ var name=pageName(pages[i]), same=list.filter(function(x){ return x.name===name; })[0];
+  function addPage(list,i,pages){ var name=shownName(pages[i]), same=list.filter(function(x){ return x.name===name; })[0];
     if(same) same.also.push(i+1); else list.push({page:i+1, name:name, also:[]}); }
   p.missing.forEach(function(i){ addPage(out.missingPages,i,golden); });
-  p.extra.forEach(function(i){ addPage(out.extraPages,i,student); });
+  p.extra.forEach(function(i){ addPage(out.extraPages,i,student); if(!pageNaming(student[i]).sure) out.unidentified.push(i+1); });
   var seen={};
-  p.pairs.forEach(function(pr){ var name=pageName(golden[pr.g]), diffs=comparePage(golden[pr.g],student[pr.s],taxYear);
+  p.pairs.forEach(function(pr){ var name=shownName(golden[pr.g]), diffs=comparePage(golden[pr.g],student[pr.s],taxYear);
     // TaxSlayer's notes page holds each counselor's own wording: it is one row, the two sets of notes side by side
     if(name===NOTES_PAGE){ var rep=diffs.filter(function(d){ return !d.unreported; });
       if(rep.length) diffs=[{y:rep[0].y, x:rep[0].x, label:'', unreported:null,

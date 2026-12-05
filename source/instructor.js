@@ -17,7 +17,8 @@ function showInstructor(on){
 function goldenPages(caseId){
   if(instrGolden[caseId]) return instrGolden[caseId];
   var g=GOLDEN_DATA[caseId]; if(!g) return null;
-  instrGolden[caseId]=g.pages.map(function(p,i){ var items=p.map(function(a){ return {x:a[0], y:a[1], s:a[2]}; }); return {page:i+1, form:classifyPage(items), items:items}; });
+  var names=(caseOf(caseId)||{}).goldenPageNames||{};
+  instrGolden[caseId]=g.pages.map(function(p,i){ var items=p.map(function(a){ return {x:a[0], y:a[1], s:a[2]}; }); return {page:i+1, form:classifyPage(items), items:items, title:names[i+1]}; });
   return instrGolden[caseId];
 }
 
@@ -181,6 +182,11 @@ function copyLetter(){
 function caseShort(id){ var c=CASES.filter(function(x){ return x.id===id; })[0]; return c ? c.short : id; }
 function ruleName(id){ if(id==='mixed') return 'More than one kind on the unreported list'; var r=UNREPORTED.concat(UNREPORTED_PAIRS).filter(function(x){ return x.id===id; })[0]; return r ? r.name : id; }
 /* a case's review notes (Graham's Step R2 itemized list) for this result */
+/* extra pages Audit Pup cannot name for sure: the instructor checks them by hand and tells Carter (December 5) */
+function unknownTitle(r){ return r.unidentified.length===1 ? 'A page Audit Pup cannot identify' : r.unidentified.length+' pages Audit Pup cannot identify'; }
+function unknownText(r){ var one=r.unidentified.length===1;
+  return 'Page'+(one?' ':'s ')+r.unidentified.join(', ')+' of this PDF '+(one?'is':'are')+' not in the golden file, and Audit Pup cannot tell which form '+(one?'it is':'they are')+
+    ', so '+(one?'it is':'they are')+' listed as extra and not compared line by line. Check '+(one?'it':'them')+' by hand, and send Carter Wells the case and page number so Audit Pup can name '+(one?'it':'them')+'.'; }
 function caseReview(f){ return reviewFlags(f.result, (caseOf(f.caseId)||{}).review); }
 /* cases in alphabetical order by name; files Audit Pup could not read come last */
 function reportOrder(){
@@ -210,6 +216,7 @@ function renderInstructor(){
     var r=f.result, forms={};
     h+='<h3>'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3><div class="ifile">'+esc(f.name)+'</div>';
     caseReview(f).forEach(function(v){ h+='<div class="ireview" role="note"><b>'+esc(v.title)+'</b> '+esc(v.text)+'</div>'; });
+    if(r.unidentified.length) h+='<div class="ireview iunknown" role="note"><b>'+unknownTitle(r)+'</b> '+esc(unknownText(r))+'</div>';
     if(r.missingPages.length||r.extraPages.length||r.rows.length){
       h+='<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th><th scope="col">The spot</th></tr></thead><tbody>';
       var sug=function(row,value){ forms[row.name]=1; return '<tr class="isugrow"><td colspan="5">'+suggestionHtml(f.caseId,row,value)+'</td></tr>'; };
@@ -255,6 +262,7 @@ function reportText(){
     caseReview(f).forEach(function(v){ out.push('  '+v.title+' '+v.text); });
     r.missingPages.forEach(function(p){ out.push('  Missing page: '+p.name); });
     r.extraPages.forEach(function(p){ out.push('  Extra page: '+p.name+' (p. '+[p.page].concat(p.also).join(', ')+')'); });
+    if(r.unidentified.length) out.push('  '+unknownTitle(r)+': '+unknownText(r));
     r.rows.forEach(function(d){ out.push('  '+d.name+' (p. '+d.page+(d.also.length?'; also p. '+d.also.join(', '):'')+')'+(d.label?', '+d.label:'')+': golden '+(d.golden||'blank')+'; counselor '+(d.student||'blank')+(d.mayVary?' (placement may vary)':'')); });
     if(r.unreported.length) out.push('  ('+r.unreported.length+' unreported differences not listed)');
     out.push('');

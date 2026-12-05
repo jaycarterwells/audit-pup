@@ -97,5 +97,19 @@ const COMMENTS={
   expect('CD graham: the missing Simplified Method Worksheet is a missing page', cd.graham.missingPages.length===1);
   expect('CD parks: the apartment number left out is a row on the return summary', row(/Return summary/,/APT 101/,/WHAT WAY$/)(cd.parks));
   expect('CD kent: Jane\'s middle initial left out is unreported today (the instructors are asked about names, December 5)', cd.kent.unreported.filter(u=>u.rule==='initial').length===2);
+  // page names (Carter, December 5): every golden page has a name Audit Pup is sure of, or one given by hand in the case
+  // file, never both; a counselor's extra page it cannot name for sure is listed for the instructor to check by hand
+  for(const c of ['quinn','baylor','graham','parks','kent']){
+    const g=goldenPages(c,E), unsure=g.filter(p=>!E.pageNaming(p).sure).map(p=>p.page), named=g.filter(p=>p.title).map(p=>p.page);
+    expect(`${c}: every golden page Audit Pup cannot name for sure is named by hand, and only those`, JSON.stringify(unsure)===JSON.stringify(named), `unsure ${unsure} named ${named}`);
+  }
+  const kentG=goldenPages('kent',E), asRead=kentG.map(p=>Object.assign({},p,{title:undefined}));   // a counselor's pages carry no hand-given names
+  expect('a hand-given name is the one the report shows (Kent Form 8962, page 28)', E.compareReturn(kentG.filter(p=>p.page!==28),asRead).extraPages.some(p=>p.name==='Page with no readable title') &&
+    E.compareReturn(kentG,kentG.filter(p=>p.page!==28)).missingPages.some(p=>p.name==='Form 8962'));
+  const ex=E.compareReturn(kentG.filter(p=>p.page!==28 && p.page!==3),asRead);
+  expect('an extra page Audit Pup cannot name for sure is listed to check by hand; an extra page it can name is not', JSON.stringify(ex.unidentified)==='[28]', JSON.stringify(ex.unidentified));
+  expect('CD graham: the missing page is named Simplified Method Worksheet', cd.graham.missingPages.length===1 && cd.graham.missingPages[0].name==='Simplified Method Worksheet', JSON.stringify(cd.graham.missingPages));
+  const abG=E.compareReturn(goldenPages('graham',E), await readPdf(studentFile('graham','AB'),E));
+  expect('AB graham: the blank Form 2106, in a font Audit Pup cannot read, is the one page to check by hand', JSON.stringify(abG.unidentified)==='[34]', JSON.stringify(abG.unidentified));
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });

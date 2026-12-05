@@ -193,6 +193,10 @@ var G_NOTES = {
 };
 
 CASES.push({id:'graham', label:'Case: Graham (Stacey and Sean Graham, 2025)', short:'Graham', lastName:'GRAHAM',
+  /* Instructor mode: the golden file's pages whose title Audit Pup cannot read (a font it cannot read, or a sentence
+     instead of a form name), named by hand from the page itself (Carter, December 5). The counselor's page paired with
+     one of them takes this name. */
+  goldenPageNames:{36:'Credit Limit Worksheet A (Schedule 8812)', 37:'Form 8863 Credit Limit Worksheet', 38:'Simplified Method Worksheet', 39:'Simplified Method Worksheet'},
   lines:G_LINES, steps:G_STEPS, order:G_ORDER, notes:G_NOTES, worksheet:null, extract:function(pages){ return extractByLines(G_LINES,pages); },
   /* Instructor mode: the golden file has no itemized list from Step R2, which is optional here (Note N15), so a return
      that has one gets this box until the instructors add a golden file with it (Carter, December 2) */

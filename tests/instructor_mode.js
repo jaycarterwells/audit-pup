@@ -77,6 +77,13 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   const rv=await p.locator('.icase',{hasText:'JD Graham.pdf'}).locator('.ireview').textContent();
   expect('a Graham return with the Step R2 itemized list shows the review box with both amounts and Note N15', /^Itemized deductions entered at Step R2\? Schedule A line 17 is \$9,525 on this return; the golden file has \$3,475\..*Note N15.*check Schedule A by hand/.test(rv), rv);
   await p.evaluate(()=>{ const f=instrFiles.find(x=>x.caseId==='graham'); f.result.rows.pop(); renderInstructor(); });
+  // counselor AB's Graham has an extra page Audit Pup cannot identify (a blank Form 2106 in a font it cannot read): a yellow
+  // box tells the instructor to check it by hand and send Carter the case and page (December 5)
+  await p.setInputFiles('#ifile',[path.join(JD,'AB Graham.pdf')]); await reportReady(p);
+  const unk=(await p.textContent('.iunknown')||'').trim();
+  expect('an extra page Audit Pup cannot identify gets a yellow box naming the page, to check by hand and send to Carter',
+    /^A page Audit Pup cannot identify Page 34 of this PDF is not in the golden file.*Check it by hand, and send Carter Wells the case and page number/.test(unk), unk);
+  expect('Copy report includes the page Audit Pup cannot identify', /A page Audit Pup cannot identify: Page 34/.test(await p.evaluate(()=>reportText())));
   // the Sheet cannot be reached (the network is off in this test): the built-in copy, with the yellow warning
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);

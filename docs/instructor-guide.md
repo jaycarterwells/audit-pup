@@ -35,6 +35,7 @@ The instructors own this list. To add or change an item, tell Carter.
 * A difference printed on several pages (an address on every form) is one row that names its other pages. Pages of the same name, such as four estimate vouchers, are one row.
 * TaxSlayer's notes page is one row with both sets of notes, since every counselor words notes differently.
 * TS Notes are not printed in any PDF. Check them in TaxSlayer.
+* Some TaxSlayer pages print their title in a font Audit Pup cannot read. Every such page in the golden files has been named by hand (for example Form 8962 in Kent), so the report shows its real name. When a counselor's return has an extra page like this that is not in the golden file, a yellow box at the top of the case says "A page Audit Pup cannot identify" and gives the page number. Audit Pup cannot compare that page line by line, so check it by hand, and send Carter the case and page number so it can be named.
 * Graham: Stacey's itemized deductions at Step R2 do not exceed the California standard deduction (answer sheet Note N15), so entering them is not needed but is allowed, and the golden file does not have them. When a counselor entered them, a yellow box at the top of the Graham section says so: check Schedule A by hand. Its rows are still listed.
 * When a golden file changes, send the new PDF to Carter so Audit Pup compares against it.
 * Questions or problems: Carter Wells, jcwells74@yahoo.com.

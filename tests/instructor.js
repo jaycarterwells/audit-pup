@@ -9,7 +9,8 @@ function loadCompare(){ const E=loadEngine(); if(!global.compareReturn){ for(con
 const CASE_FILES={quinn:'Quinn',baylor:'Baylor',graham:'Graham',parks:'Parks',kent:'Kent'};
 function goldenJson(c){ return JSON.parse(fs.readFileSync(path.join(ROOT,'cases',c,'golden.json'),'utf8')); }
 // the golden pages exactly as the page builds them from golden.json (instructor.js goldenPages)
-function goldenPages(c,E){ return goldenJson(c).pages.map((p,i)=>{ const items=p.map(a=>({x:a[0],y:a[1],s:a[2]})); return {page:i+1, form:E.classifyPage(items), items}; }); }
+function goldenPages(c,E){ const names=((E.CASES||global.CASES).find(x=>x.id===c)||{}).goldenPageNames||{};
+  return goldenJson(c).pages.map((p,i)=>{ const items=p.map(a=>({x:a[0],y:a[1],s:a[2]})); return {page:i+1, form:E.classifyPage(items), items, title:names[i+1]}; }); }
 const studentFile=(c,who='JD')=>path.join(__dirname,'fixtures','instructor',`${who} ${CASE_FILES[c]}.pdf`);
 const goldenPdf=c=>path.join(ROOT,'cases',c,`${CASE_FILES[c]}_Golden.pdf`);
 module.exports={ loadCompare, goldenPages, goldenJson, studentFile, goldenPdf, readPdf, CASES:Object.keys(CASE_FILES) };

@@ -158,4 +158,8 @@ var B_NOTES = {
 };
 
 CASES.push({id:'baylor', label:'Case: Baylor (Michael Baylor, 2025)', short:'Baylor', lastName:'BAYLOR',
+  /* Instructor mode: the golden file's pages whose title Audit Pup cannot read (a font it cannot read, or a sentence
+     instead of a form name), named by hand from the page itself (Carter, December 5). The counselor's page paired with
+     one of them takes this name. */
+  goldenPageNames:{22:'Form 2441 Credit Limit Worksheet', 23:'Credit Limit Worksheet A (Schedule 8812)', 24:'Form 8863 Credit Limit Worksheet', 49:'CA 540 AGI Limitation Worksheet', 50:'CA Use Tax Worksheet'},
   lines:B_LINES, steps:B_STEPS, order:B_ORDER, notes:B_NOTES, worksheet:null, extract:function(pages){ return extractByLines(B_LINES,pages); }});

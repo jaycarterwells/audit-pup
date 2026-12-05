@@ -160,7 +160,7 @@ function libraryKnown(cases, pagesOf){
   var known={};
   cases.forEach(function(c){
     var k={steps:(c.steps||[]).map(function(s){ return s.id; }), forms:{}};
-    (pagesOf(c)||[]).forEach(function(p){ var n=pageName(p), f=k.forms[n]||(k.forms[n]={});
+    (pagesOf(c)||[]).forEach(function(p){ var n=shownName(p), f=k.forms[n]||(k.forms[n]={});
       p.items.forEach(function(i){ String(i.s).split(/\s+/).forEach(function(w){ w=w.replace(/[.:)]+$/,''); if(/^\d{1,2}[a-z]?$/i.test(w)) f[w.toLowerCase()]=true; }); }); });
     known[c.short]=k;
   });
