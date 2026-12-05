@@ -99,17 +99,31 @@ function libScore(c, row, form){
 /* The library's comments for one report row. row: {name, label, golden, student} as compare.js makes it.
    top: the best match (two when they tie), only when a comment really matches: 2 or more on the row's form (1 when the
    form has only one comment), 4 or more on another form. more: the other matches, then the form's other comments. */
+/* The same comment written for several steps (the 1099-R state boxes, once per 1099-R step) is offered once, with all its
+   steps: each copy keeps its step so the letter can say where the mistake was (Carter, December 5: coaching needs the
+   step). Returns the list with later copies left out and, on the first, the steps of every copy in all (default list). */
+function sameOnce(list, all){
+  var key=function(c){ return String(c.comment).trim().toLowerCase(); }, steps={}, seen={};
+  (all||list).forEach(function(c){ var k=key(c); (steps[k]=steps[k]||[]).indexOf(c.step)<0 && steps[k].push(c.step); });
+  return list.filter(function(c){ var k=key(c); if(seen[k]) return false; seen[k]=1; return true; }).map(function(c){
+    var st=steps[key(c)].slice().sort(function(a,b){ return stepOrder(a)-stepOrder(b); });
+    if(st.length<2) return c;
+    var o={}; for(var p in c) o[p]=c[p]; o.steps=st; return o; });
+}
 function suggestionsFor(lib, caseName, row){
   var form=String(row.name||'').toLowerCase();
   var mine=lib.comments.filter(function(c){ return c.caseName===caseName; });
   var onForm=mine.filter(function(c){ return c.form && c.form.toLowerCase()===form; });
   var order=function(a,b){ return b.score-a.score || stepOrder(a.c.step)-stepOrder(b.c.step) || a.c.id-b.c.id; };
   var scored=mine.map(function(c){ return libScore(c,row,form); }).sort(order);
-  var good=scored.filter(function(x){ return x.score>=(x.same ? (onForm.length<=1 ? 1 : 2) : 4); });
+  var once={}, firsts=scored.filter(function(x){ var k=String(x.c.comment).trim().toLowerCase(); if(once[k]) return false; once[k]=1; return true; });
+  var good=firsts.filter(function(x){ return x.score>=(x.same ? (onForm.length<=1 ? 1 : 2) : 4); });
   var top=good.filter(function(x){ return x.score===good[0].score; }).slice(0,2);
   var used={}; top.forEach(function(x){ used[x.c.id]=1; });
-  var more=good.filter(function(x){ return !used[x.c.id]; }).concat(scored.filter(function(x){ return x.same && x.score<(onForm.length<=1 ? 1 : 2); }));
-  return {top:top.map(function(x){ return x.c; }), more:more.map(function(x){ return x.c; })};
+  var more=good.filter(function(x){ return !used[x.c.id]; }).concat(firsts.filter(function(x){ return x.same && x.score<(onForm.length<=1 ? 1 : 2); }));
+  var topList=sameOnce(top.map(function(x){ return x.c; }),mine), shown={};
+  topList.forEach(function(c){ shown[String(c.comment).trim().toLowerCase()]=1; });
+  return {top:topList, more:sameOnce(more.map(function(x){ return x.c; }),mine).filter(function(c){ return !shown[String(c.comment).trim().toLowerCase()]; })};
 }
 /* The format check (Carter, December 4: a comment entered the wrong way must never go silent). Every library row that
    Audit Pup could use, checked against what the reports can show. known: per case name, {steps:[step ids],
@@ -143,16 +157,26 @@ function checkLibrary(lib, known){
   });
   return out;
 }
-/* A form name that is probably what was meant: one name inside the other, each word an abbreviation of the other's
-   ("Sched A" for "Schedule A"), or at most two letters different with the same numbers ("Shedule A" for "Schedule A") */
+/* A form name that is probably what was meant. Both names are compared without "Form", "(Form 1040)" and "(540)", with Sch
+   and Sched read as Schedule and hyphens dropped ("Sch E" and "Schedule E (Form 1040)", "CA 540" and "CA Form 540", "W2"
+   and "Form W-2"); then word by word, where a word of letters only may be an abbreviation of three letters or more
+   ("Sched A") or, from four letters, at most two letters off ("Shedule A"). A word with a digit, and a short word such as
+   the A in Schedule A, must be the same: never another form ("1040" is not "Schedule 8812 (Form 1040)" or "Form 1040-V"). */
+function libFormWords(n){
+  return String(n).toLowerCase().replace(/\((form 1040|540)\)/g,' ').replace(/-/g,'').split(/[^a-z0-9%]+/).filter(function(w){ return w && w!=='form'; })
+    .map(function(w){ return w==='sch'||w==='sched' ? 'schedule' : w; });
+}
+function libWordNear(k, w){
+  if(k===w) return true;
+  if(/\d/.test(k) || /\d/.test(w) || Math.min(k.length,w.length)<3) return false;
+  if(k.indexOf(w)===0 || w.indexOf(k)===0) return true;
+  if(Math.min(k.length,w.length)<4 || Math.abs(k.length-w.length)>2) return false;
+  var d=[]; for(var i=0;i<=k.length;i++){ d[i]=[i]; for(var j=1;j<=w.length;j++) d[i][j]=i ? Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(k[i-1]===w[j-1]?0:1)) : j; }
+  return d[k.length][w.length]<=2;
+}
 function libNearName(known, typed){
-  var a=known.toLowerCase(), b=typed.toLowerCase(), sa=a.replace(/[^a-z0-9]/g,''), sb=b.replace(/[^a-z0-9]/g,'');
-  if(a.indexOf(b)>=0 || b.indexOf(a)>=0 || sa===sb) return true;
-  var wa=a.split(/[^a-z0-9]+/).filter(Boolean), wb=b.split(/[^a-z0-9]+/).filter(Boolean);
-  if(wa.length===wb.length && wb.every(function(w,i){ return wa[i].indexOf(w)===0 || w.indexOf(wa[i])===0; })) return true;
-  if(Math.abs(sa.length-sb.length)>2 || sa.replace(/\D/g,'')!==sb.replace(/\D/g,'')) return false;   /* never guess another form number */
-  var d=[]; for(var i=0;i<=sa.length;i++){ d[i]=[i]; for(var j=1;j<=sb.length;j++) d[i][j]=i ? Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(sa[i-1]===sb[j-1]?0:1)) : j; }
-  return d[sa.length][sb.length]<=2;
+  var wa=libFormWords(known), wb=libFormWords(typed);
+  return wa.length>0 && wa.length===wb.length && wb.every(function(w,i){ return libWordNear(wa[i],w); });
 }
 /* What the format check knows about each case: its steps, and each form the golden file prints with the line and box
    numbers on it. cases: [{short, steps:[{id}]}]; pagesOf(case): the golden file's pages ({form, items}), or null. */
@@ -170,8 +194,9 @@ function libraryKnown(cases, pagesOf){
 /* The case's comments that are not tied to any form in this report: the PDF cannot show them, or nothing on that form differs */
 function otherComments(lib, caseName, formsInReport){
   var on={}; formsInReport.forEach(function(f){ on[String(f).toLowerCase()]=1; });
-  return lib.comments.filter(function(c){ return c.caseName===caseName && !(c.form && on[c.form.toLowerCase()]); })
-    .sort(function(a,b){ return stepOrder(a.step)-stepOrder(b.step) || a.id-b.id; });
+  var mine=lib.comments.filter(function(c){ return c.caseName===caseName; });
+  return sameOnce(mine.filter(function(c){ return !(c.form && on[c.form.toLowerCase()]); })
+    .sort(function(a,b){ return stepOrder(a.step)-stepOrder(b.step) || a.id-b.id; }), mine);
 }
 /* Step letters in order: A, B, ..., R, R2, S */
 function stepOrder(s){ var m=/^([A-Z])(\d*)$/.exec(s||''); return m ? (m[1].charCodeAt(0)-64)*10+(+m[2]||0) : 999; }
@@ -188,7 +213,9 @@ function fillValue(text, value){
 function libraryFormLink(what){
   if(!LIBRARY_FORM.url) return null;
   var f=LIBRARY_FORM.fields, q=[];
-  [['caseName',what.caseName],['step',what.step],['form',what.form],['line',what.line]].forEach(function(p){
+  /* the row's printed label becomes "Line 19" (its line number), the form the line matching reads; else left for the instructor */
+  var n=lineNumberOf(what.line), line=n ? 'Line '+n : '';
+  [['caseName',what.caseName],['step',what.step],['form',what.form],['line',line]].forEach(function(p){
     if(f[p[0]] && p[1]) q.push(encodeURIComponent(f[p[0]])+'='+encodeURIComponent(p[1])); });
   return LIBRARY_FORM.url+(LIBRARY_FORM.url.indexOf('?')<0?'?':'&')+'usp=pp_url'+(q.length?'&'+q.join('&'):'');
 }

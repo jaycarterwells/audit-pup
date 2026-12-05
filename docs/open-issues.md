@@ -18,6 +18,8 @@ Nothing open for 1.0.0.
   * Kent rows 130 to 132 (Form 8962) are right: the Kent golden file has Form 8962 (page 28, family size 2), but its title prints in a font Audit Pup cannot read, so the page is named "Page with no readable title" and these comments are never suggested on its rows, only listed under Other Kent comments. Fixed December 5: every golden page whose title Audit Pup cannot read is named by hand in its case file (`goldenPageNames`), so this page is Form 8962. Checked December 5: every other comment in the library fits its case.
   * Since December 5 a form the golden file does not print (Graham row 37, Kent rows 94, 96, 130 to 132) is not flagged: the comment is listed under Other comments, as intended. Only a probable misspelling of a golden form is. A line number the golden form does not show as text (Graham rows 48 and 50, Kent rows 115 to 117) is not flagged either: the comment matches by its words.
 
+* Instructor mode phase 2 release (waiting on the instructors' answers to the December 4 and 5 emails). Carter approved (December 5): the Add to library Google Form (Carter makes it; then `LIBRARY_FORM` gets its link and field ids) and reading the comment library Sheet live (the Sheet published as CSV, `LIBRARY_SOURCE`, and its address added to the page's Content Security Policy after a security review, tested against the real published links). Until then the built-in copy is used.
+
 ## Resolved
 
 ### 1. Baylor Step I: the Preparer Note (NP), November 18, 2026

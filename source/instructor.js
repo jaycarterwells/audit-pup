@@ -117,8 +117,9 @@ function stepName(caseId, step){ var c=caseOf(caseId), s=c && c.steps.filter(fun
 /* one library comment the instructor can tick and then edit; the text is plain text, never HTML */
 function pickHtml(caseId, c, value){
   var t=fillValue(c.comment, value);
-  return '<div class="ipick"><label><input type="checkbox" class="ipickbox" data-case="'+esc(caseId)+'" data-step="'+esc(c.step)+'"> '+
-    '<span class="istep">'+esc(c.step?'Step '+c.step:'Any step')+'</span>'+(/^check before use$/i.test(c.status)?' <span class="itag">Check before use</span>':'')+' <span class="itext">'+esc(t)+'</span></label>'+
+  return '<div class="ipick"><label><input type="checkbox" class="ipickbox" data-case="'+esc(caseId)+'" data-step="'+esc(c.steps?c.steps[0]:c.step)+'"> '+
+    (c.steps ? '<select class="istepsel" aria-label="The step this comment goes under in the letter">'+c.steps.map(function(st){ return '<option value="'+esc(st)+'">Step '+esc(st)+'</option>'; }).join('')+'</select>'
+      : '<span class="istep">'+esc(c.step?'Step '+c.step:'Any step')+'</span>')+(/^check before use$/i.test(c.status)?' <span class="itag">Check before use</span>':'')+' <span class="itext">'+esc(t)+'</span></label>'+
     '<textarea class="iedit hidden" rows="3" aria-label="Edit this comment for the letter">'+esc(t)+'</textarea></div>';
 }
 /* the comments under one report row (or a missing or extra page): the best match only, the rest folded */
@@ -248,6 +249,8 @@ function renderInstructor(){
 /* ticking a comment opens its words for editing; Write a comment adds a box under the button */
 instrReport.addEventListener('change',function(e){
   if(e.target.classList && e.target.classList.contains('ipickbox')){ var pk=e.target.closest('.ipick'); pk.classList.toggle('on',e.target.checked); pk.querySelector('textarea').classList.toggle('hidden',!e.target.checked); }
+  /* a comment written for several steps: the step chosen here is the one the letter uses */
+  if(e.target.classList && e.target.classList.contains('istepsel')) e.target.closest('.ipick').querySelector('.ipickbox').dataset.step=e.target.value;
 });
 instrReport.addEventListener('click',function(e){
   var b=e.target.closest ? e.target.closest('.iwrite') : null; if(!b) return;

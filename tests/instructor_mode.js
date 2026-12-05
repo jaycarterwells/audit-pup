@@ -41,7 +41,7 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   expect('Copy report puts the report on the clipboard as text', /^Audit Pup Instructor report\nCounselor: JD/.test(text) && /Parks: /.test(text) && await p.isVisible('#icopied'), text.slice(0,80));
   // ----- comments from the library, the TS Notes checklist, and the feedback letter -----
   expect('the header names the comment library in use, the copy built into this version, with no warning',
-    /^Comment library version 3 \(December 2, 2026\), built into this version of Audit Pup\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
+    /^Comment library version 4 \(December 5, 2026\), built into this version of Audit Pup\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
   expect('the format check lists the library rows to fix and to check, with their row numbers',
     /^2 library rows to fix$/.test((await p.textContent('.ichk summary')).trim()) && /Row 35 \(Baylor\): Step "S"/.test(await p.textContent('.ichk')), await p.textContent('.ichk summary'));
   const n7=p.locator('.ipick',{hasText:'Line 7 should be $921'}).first();
@@ -67,6 +67,18 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
     /\nParks:\nStep L: [^\n]+\n\tLine 7 should be \$921; your return has \$970\. Please look at the MAGI adjustment\.\n$/.test(letter) && await p.isVisible('#iletter'), letter);
   // Graham (JD): Schedule C lines whose place can vary are tagged; benefits on one line with the same totals are not rows
   const grahamSec=p.locator('.icase',{hasText:'JD Graham.pdf'});
+  // a comment written for several steps is offered once with a step menu; the step chosen there is the one in the letter
+  const multi=grahamSec.locator('.ipick',{has:p.locator('select.istepsel')}).first();
+  await multi.evaluate(el=>{ const d=el.closest('details'); if(d) d.open=true; });   // it may be under More comments
+  const stepsOffered=await multi.locator('select.istepsel option').evaluateAll(o=>o.map(x=>x.value));
+  const last=stepsOffered[stepsOffered.length-1], said=(await multi.locator('.itext').textContent()).trim();
+  await multi.locator('select.istepsel').selectOption(last); await multi.locator('input.ipickbox').check();
+  await p.click('#iletterbtn');
+  const letter2=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');
+  const at=letter2.indexOf('\nGraham:\n'), under=letter2.slice(at), head=under.indexOf('Step '+last+':');
+  expect('a comment written for several steps shows a step menu, and the letter puts it under the step chosen',
+    stepsOffered.length>1 && at>=0 && head>=0 && under.indexOf(said)>head, stepsOffered.join(',')+' | '+under.slice(0,300));
+  await multi.locator('input.ipickbox').uncheck(); await multi.evaluate(el=>{ const d=el.closest('details'); if(d) d.open=false; });
   expect('Schedule C lines 10 and 23 show Placement may vary, and no other row does', await grahamSec.locator('.ivary').count()===2 && await p.locator('.ivary').count()===2 &&
     await grahamSec.locator('tr.idiff',{hasText:'Commissions and fees'}).locator('.ivary').count()===1);
   expect('Social Security and railroad retirement entered on one line with the same totals is not a row, and is in the unreported list',
@@ -88,7 +100,7 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
   expect('when the library cannot be reached, a yellow warning says which copy is used',
-    /could not be reached\. Using version 3 \(December 2, 2026\), built into this version of Audit Pup, which may be out of date\./.test(await p.textContent('.iwarn')));
+    /could not be reached\. Using version 4 \(December 5, 2026\), built into this version of Audit Pup, which may be out of date\./.test(await p.textContent('.iwarn')));
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments=''; instrLibLoading=null; });
   // a file named any other way gives Unknown initials
   await p.setInputFiles('#ifile',[{name:'final return.pdf', mimeType:'application/pdf', buffer:fs.readFileSync(files[0])}]); await reportReady(p);

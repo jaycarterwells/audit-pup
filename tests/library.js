@@ -62,6 +62,33 @@ expect('format check: a line number with no word in front is flagged', /write "L
 expect('format check: a misspelled $xxxx is flagged', /\$xxxx/.test((on(8)[0]||{}).problem));
 expect('format check: a repeated row is flagged, naming the first', /Same as row 2/.test((on(9)[0]||{}).problem));
 expect('format check: the likely name never guesses another form number', !E.libNearName('Form 8949','Form 8962') && E.libNearName('Schedule A','Shedule A'));
+// every form in the five golden files, written the short ways people type them (an instructor wrote Sch E and CA 540,
+// December 5): each is recognized as that form and as no other (Schedule A is never Schedule B, 1040 never Form 1040-V)
+{
+  const forms=new Set(); E.CASES.forEach(c=>goldenPages(c.id,E).forEach(p=>forms.add(E.shownName(p))));
+  const lower=new Set([...forms].map(n=>n.toLowerCase())), canon=n=>E.libFormWords(n).join(' ');
+  const shortWays=n=>{ const a=n.replace(/\s*\((Form 1040|540)\)/,'');
+    return [a, a.replace(/^Schedule /,'Sch '), a.replace(/^Schedule /,'Sched '), n.replace(/^Schedule /,'Sch '), n.replace(/^Form /,''),
+      n.replace(/^CA Form 540/,'CA 540'), n.replace(/-/g,''), a.replace(/^Schedule /,'Shedule ')].filter(x=>!lower.has(x.toLowerCase())); };
+  const missed=[], wrong=[];
+  forms.forEach(n=>shortWays(n).forEach(v=>{ if(!E.libNearName(n,v)) missed.push(v+' for '+n);
+    forms.forEach(m=>{ if(canon(m)!==canon(n) && E.libNearName(m,v)) wrong.push(v+' taken for '+m); }); }));
+  expect('format check: every golden form written the short way (Sch E, CA 540, W2, 8962) is recognized', !missed.length, missed.join(' | '));
+  expect('format check: a short form name is never taken for another form', !wrong.length, wrong.join(' | '));
+  const near=E.checkLibrary(E.readLibrary('Case,Step,Form,Line or box,Comment,Status\nKent,N,CA 540,Line 19,Union dues.,Active\nParks,E,Sch E,Line 2,Fair rental days.,Active\nGraham,O,Form SSA-1099,Premium,Not printed.,Active\n','',NAMES),known);
+  expect('format check: "CA 540" and "Sch E" are flagged with the exact name to use; a form the return does not print is not',
+    /Did you mean "CA Form 540"/.test((near.find(x=>x.row===2)||{}).problem) && /Did you mean "Schedule E \(Form 1040\)"/.test((near.find(x=>x.row===3)||{}).problem) && !near.some(x=>x.row===4), JSON.stringify(near));
+}
+// the same comment written for several steps (Graham's 1099-R state boxes, Steps C to J) is offered once, with every step,
+// so the instructor picks the step for the letter (Carter, December 5: keep the step for coaching)
+{
+  const row={name:'Form 1099-R', label:'Boxes 14 to 16', golden:'500', student:''};
+  const all=E.suggestionsFor(built,'Graham',row), list=all.top.concat(all.more), state=list.filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
+  expect('the 1099-R state boxes comment is offered once, with Steps C to J', state.length===1 && JSON.stringify(state[0].steps)==='["C","D","E","F","G","H","I","J"]', JSON.stringify(state.map(c=>c.steps||c.step)));
+  const other=E.otherComments(built,'Graham',[]).filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
+  expect('Other comments lists it once too, with its steps', other.length===1 && other[0].steps.length===8);
+  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===8);
+}
 expect('format check: every problem is found', found.length===6 && found.every(x=>x.level==='fix'), JSON.stringify(found));
 // the built-in copy: these are known and listed in docs/open-issues.md; any other row with a problem fails here
 const KNOWN_ISSUES=['35 fix','36 fix'];
@@ -72,6 +99,8 @@ expect('format check: the built-in copy has only its known issues (see docs/open
 expect('no Add to library link until the Google Form exists', E.libraryFormLink({caseName:'Kent', form:'Form 1040', line:'1a'})===null);
 E.LIBRARY_FORM.url='https://docs.google.com/forms/d/e/TEST/viewform'; Object.assign(E.LIBRARY_FORM.fields,{caseName:'entry.1', step:'entry.2', form:'entry.3', line:'entry.4'});
 expect('the Add to library link fills in the case, form and line', E.libraryFormLink({caseName:'Kent', form:'Schedule D (Form 1040)', line:'Line 6'})==='https://docs.google.com/forms/d/e/TEST/viewform?usp=pp_url&entry.1=Kent&entry.3=Schedule%20D%20(Form%201040)&entry.4=Line%206');
+expect('the Add to library link turns the printed row label into its line number', /&entry\.4=Line%2019$/.test(E.libraryFormLink({caseName:'Kent', form:'Schedule CA (540)', line:'Form 2106 if required. See instructions 19'})) &&
+  !/entry\.4/.test(E.libraryFormLink({caseName:'Parks', form:'FTB 3853', line:'MARY'})));
 E.LIBRARY_FORM.url='';
 
 // ----- the feedback letter -----
@@ -157,7 +186,7 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   expect('no Sheet set: the built-in copy, no warning, no network call', r.from==='built-in' && !r.warning);
   E.LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; E.LIBRARY_SOURCE.version='https://example.invalid/version.csv';
   r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
-  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 3 \(December 2, 2026\), built into this version/.test(r.warning||''), r.warning);
+  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 4 \(December 5, 2026\), built into this version/.test(r.warning||''), r.warning);
   const sheet=global.LIBRARY_SNAPSHOT.comments+'Kent,A,Form 1040,First name,A new comment from the Sheet.,Active\n';
   r=await E.loadLibrary(u=>Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':sheet),s,global.LIBRARY_SNAPSHOT,NAMES,1000);
   expect('Sheet read: its comments are used, no warning, and a copy is saved in this browser', r.from==='sheet' && !r.warning && r.lib.version==='8' && r.lib.comments.length===built.comments.length+1 && !!s.m['auditpup.library.v1']);
