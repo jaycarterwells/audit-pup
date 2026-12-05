@@ -43,7 +43,7 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   expect('the header names the comment library in use, the copy built into this version, with no warning',
     /^Comment library version 3 \(December 2, 2026\), built into this version of Audit Pup\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
   expect('the format check lists the library rows to fix and to check, with their row numbers',
-    /^8 library rows to fix, 5 to check$/.test((await p.textContent('.ichk summary')).trim()) && /Row 130 \(Kent\): Form "Form 8962"/.test(await p.textContent('.ichk')), await p.textContent('.ichk summary'));
+    /^2 library rows to fix$/.test((await p.textContent('.ichk summary')).trim()) && /Row 35 \(Baylor\): Step "S"/.test(await p.textContent('.ichk')), await p.textContent('.ichk summary'));
   const n7=p.locator('.ipick',{hasText:'Line 7 should be $921'}).first();
   expect('the Parks Schedule A row suggests answer sheet Note N7 with the counselor\'s $970 filled in', /your return has \$970\./.test(await n7.textContent()));
   expect('each row shows its best comment only (two when they tie), the rest under More comments',

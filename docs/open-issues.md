@@ -13,9 +13,10 @@ Nothing open for 1.0.0.
 * Real Chromebook and Mac checks for 0.17.0.
 * Baylor and Quinn note N1 read the credit box of the first dependent listed (`firstDependentCTC`), not the named one. Safe today (one dependent each); Carter, December 4: fix it with the Instructor mode phase 2 release, matching by name as Graham, Kent and Parks do.
 * Instructor mode: match repeated forms and lists by who they are, not where they print (Mary's review of a counselor's Graham, December 4). Waiting on the instructors' answer to the email of December 4 and on that counselor's PDFs.
-* Comment library rows the format check flags (Instructor mode phase 2, December 4; `node source/tools/check_library.js` lists them, and `tests/library.js` fails on any new one). Waiting on Carter and the instructors:
-  * To fix: Baylor rows 35 and 36 are Step S, a step Audit Pup does not have for Baylor (add a Step S name, or move them to Step R); Graham row 37 is Form 2106, which the golden file does not have (it is the extra blank form, so it is only suggested when a counselor prints that page; blank the Form if it should be an Other comment); Kent rows 94 and 96 are Form 1099-INT and Form 1099-DIV, which the Quality Review printout does not include (the payer shows on Schedule B (Form 1040)); Kent rows 130 to 132 are Form 8962, which the Kent golden file does not have.
-  * To check: Graham rows 48 and 50 (Form 1040 line 4c) and Kent rows 115 to 117 (Sales tax worksheet lines 3, 7 and 8): Audit Pup cannot read those line numbers in the golden file, so these comments are matched by their words only.
+* Comment library rows the format check flags (Instructor mode phase 2; `node source/tools/check_library.js` lists them, and `tests/library.js` fails on any new one). Waiting on the instructors (email of December 5):
+  * To fix: Baylor rows 35 and 36 are Step S, a step Audit Pup does not have for Baylor (add a Step S name, or move them to another step).
+  * Content question, not flagged: Kent rows 130 to 132 are about Form 8962 and the 1095-A, but the Kent golden file has no Form 8962. They are listed under Other Kent comments; the instructors are asked whether Kent should have Marketplace coverage.
+  * Since December 5 a form the golden file does not print (Graham row 37, Kent rows 94, 96, 130 to 132) is not flagged: the comment is listed under Other comments, as intended. Only a probable misspelling of a golden form is. A line number the golden form does not show as text (Graham rows 48 and 50, Kent rows 115 to 117) is not flagged either: the comment matches by its words.
 
 ## Resolved
 

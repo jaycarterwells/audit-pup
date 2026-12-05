@@ -115,7 +115,8 @@ function suggestionsFor(lib, caseName, row){
    Audit Pup could use, checked against what the reports can show. known: per case name, {steps:[step ids],
    forms:{report form name: {line or box number: true}}}, made by libraryKnown() from the golden files.
    Returns [{row, caseName, level, problem}] in row order; a row can have several. level 'fix': the comment is used the
-   wrong way or never matches; 'note': it works, but by its words only. */
+   wrong way or never matches. A line number the golden form does not show as text is not flagged: some forms print
+   their numbers in a font Audit Pup cannot read, and the comment still matches by its words (Carter, December 5). */
 var LIB_STATUSES={active:1,'check before use':1,retired:1};
 function checkLibrary(lib, known){
   var out=[], seen={};
@@ -124,20 +125,18 @@ function checkLibrary(lib, known){
     var k=known[c.caseName]||{steps:[], forms:{}};
     if(c.status && !LIB_STATUSES[c.status.toLowerCase()]) add(c,'Status "'+c.status+'" is not Active, Check before use or Retired, so it is used as Active.');
     if(c.step && k.steps.indexOf(c.step)<0) add(c,'Step "'+c.step+'" is not one of the steps Audit Pup knows for '+c.caseName+' ('+k.steps.join(', ')+'), so the letter shows it as "Step '+c.step+'" with no step name, after the known steps.');
-    var lines=null;
     if(c.form){
       var names=Object.keys(k.forms), hit=names.filter(function(n){ return n.toLowerCase()===c.form.toLowerCase(); })[0];
-      if(hit) lines=k.forms[hit];
-      else{
+      if(!hit){
+        /* a form the golden file does not print is normal (an extra form, or a mistake the PDF cannot show): the comment
+           is listed under Other comments. Only a name that is probably a misspelled golden form is a problem. */
         var near=names.filter(function(n){ return libNearName(n,c.form); });
-        add(c,'Form "'+c.form+'" is not a form in the '+c.caseName+' golden file, so it is suggested only if a counselor prints an extra page with exactly that name'+
-          (near.length ? '. Did you mean '+near.map(function(n){ return '"'+n+'"'; }).join(' or ')+'?' : '. Leave Form blank for a mistake the PDF cannot show.'));
+        if(near.length) add(c,'Form "'+c.form+'" is not a form in the '+c.caseName+' golden file, so it is never suggested on a report row, only listed under Other comments. Did you mean '+
+          near.map(function(n){ return '"'+n+'"'; }).join(' or ')+'?');
       }
     }
     var lb=String(c.line||'');
     if(/^\d{1,2}[a-z]?$/i.test(lb)) add(c,'Line or box "'+lb+'" has no word in front: write "Line '+lb+'" or "Box '+lb+'", so it can match the report line.');
-    var m=/^(?:Lines?|Box(?:es)?)\s+(\d{1,2}[a-z]?)\b/i.exec(lb);
-    if(m && lines && !lines[m[1].toLowerCase()]) add(c,'"'+lb+'": Audit Pup cannot read a line or box '+m[1]+' on '+c.form+' in the golden file, so this comment is matched by its words only. If the line is right, nothing needs to change.','note');
     if(/\$\s*x{1,2}(?!x)|(^|[^$])\bx{3,}\b/i.test(c.comment)) add(c,'The counselor\'s value is written as $xxxx (a dollar sign and at least three x\'s); this comment has a different spelling, so it is not filled in.');
     var key=[c.caseName,c.step,c.form,lb,c.comment].join('|').toLowerCase();
     if(seen[key]) add(c,'Same as row '+seen[key]+': the comment would be suggested twice.'); else seen[key]=c.id;

@@ -47,23 +47,24 @@ const planted=E.readLibrary('Case,Step,Form,Line or box,Comment,Status\n'+
   'Kent,F,Schedule A,Line 5b,Kent has no Step F.,Active\n'+       // row 4
   'Kent,N,Sched A,Line 5b,Form misspelled.,Active\n'+             // row 5
   'Kent,N,Schedule A,5b,No word before the line.,Active\n'+       // row 6
-  'Kent,N,Schedule A,Line 99,No line 99 on the form.,Active\n'+   // row 7
+  'Kent,N,Schedule A,Line 99,No line 99 as text on the form.,Active\n'+   // row 7: no problem (matched by its words)
   'Kent,N,Schedule A,Line 5b,The value was $xx.,Active\n'+        // row 8
   'Kent,N,Schedule A,Line 5b,Fine as it is.,Active\n'+            // row 9: same as row 2
-  'Kent,,,,A mistake the PDF cannot show.,\n','',NAMES);         // row 10: no problem
+  'Kent,,,,A mistake the PDF cannot show.,\n'+                    // row 10: no problem
+  'Kent,R,Form 8962,Line 1,A form the golden file does not print.,Active\n','',NAMES);   // row 11: no problem (Other comments)
 const found=E.checkLibrary(planted,known), on=r=>found.filter(x=>x.row===r);
-expect('format check: a correct row and a row with no form are not flagged', !on(2).length && !on(10).length, JSON.stringify(found));
+expect('format check: a correct row, a row with no form, a line not printed as text, and a form the golden file does not print are not flagged',
+  !on(2).length && !on(7).length && !on(10).length && !on(11).length, JSON.stringify(found));
 expect('format check: a misspelled status is flagged', /Status "Actve"/.test((on(3)[0]||{}).problem));
 expect('format check: a step the case does not have is flagged', /Step "F" is not one of the steps/.test((on(4)[0]||{}).problem));
 expect('format check: a form the golden file does not have is flagged, with the likely name', /Form "Sched A".*Did you mean "Schedule A/.test((on(5)[0]||{}).problem), (on(5)[0]||{}).problem);
 expect('format check: a line number with no word in front is flagged', /write "Line 5b"/.test((on(6)[0]||{}).problem));
-expect('format check: a line the form does not print is a note to check', on(7).length===1 && on(7)[0].level==='note');
 expect('format check: a misspelled $xxxx is flagged', /\$xxxx/.test((on(8)[0]||{}).problem));
 expect('format check: a repeated row is flagged, naming the first', /Same as row 2/.test((on(9)[0]||{}).problem));
 expect('format check: the likely name never guesses another form number', !E.libNearName('Form 8949','Form 8962') && E.libNearName('Schedule A','Shedule A'));
-expect('format check: every problem is found', found.filter(x=>x.level==='fix').length===6, JSON.stringify(found));
+expect('format check: every problem is found', found.length===6 && found.every(x=>x.level==='fix'), JSON.stringify(found));
 // the built-in copy: these are known and listed in docs/open-issues.md; any other row with a problem fails here
-const KNOWN_ISSUES=['35 fix','36 fix','37 fix','48 note','50 note','94 fix','96 fix','115 note','116 note','117 note','130 fix','131 fix','132 fix'];
+const KNOWN_ISSUES=['35 fix','36 fix'];
 const builtIssues=E.checkLibrary(built,known).map(x=>x.row+' '+x.level);
 expect('format check: the built-in copy has only its known issues (see docs/open-issues.md)', JSON.stringify(builtIssues)===JSON.stringify(KNOWN_ISSUES), JSON.stringify(builtIssues));
 
