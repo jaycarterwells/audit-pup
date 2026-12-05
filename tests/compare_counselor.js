@@ -87,5 +87,15 @@ const COMMENTS={
     expect(`the street rule ${want?'covers':'does not cover'} "${g}" and "${st}"`, !!street.test(g,st,2025,{})===want);
   expect('the student initials come from the file names', E.studentInitials(['JD Quinn.pdf','JD Kent.pdf'],['Quinn','Kent'])==='JD' &&
     E.studentInitials(['JD Quinn.pdf','AB Kent.pdf'],['Quinn','Kent'])==='Unknown' && E.studentInitials(['final.pdf'],['Quinn'])==='Unknown');
+  // counselor CD (five Quality Review PDFs, December 5): real mistakes must stay rows, even among forms entered in a
+  // different order (never hide a real difference)
+  const cd={};
+  for(const c of ['graham','kent','parks','quinn']) cd[c]=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c,'CD'),E));
+  expect('CD quinn: no rows or page changes', !cd.quinn.rows.length && !cd.quinn.missingPages.length && !cd.quinn.extraPages.length);
+  expect('CD graham: 1099-R box 5 of $550 for $650 is a row', row(/Form 1099-R/,/^650$/,/^550$/)(cd.graham));
+  expect('CD graham: benefits under the spouse with a $345 total instead of $534 stay reported', row(/Return summary/,/534$/,/^$/)(cd.graham) && row(/Return summary/,/^$/,/345$/)(cd.graham));
+  expect('CD graham: the missing Simplified Method Worksheet is a missing page', cd.graham.missingPages.length===1);
+  expect('CD parks: the apartment number left out is a row on the return summary', row(/Return summary/,/APT 101/,/WHAT WAY$/)(cd.parks));
+  expect('CD kent: Jane\'s middle initial left out is unreported today (the instructors are asked about names, December 5)', cd.kent.unreported.filter(u=>u.rule==='initial').length===2);
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });
