@@ -130,7 +130,7 @@ function suggestionHtml(caseId, row, value){
   if(s.more.length) h+='<details class="imore"><summary>More comments ('+s.more.length+')</summary>'+s.more.map(function(c){ return pickHtml(caseId,c,value); }).join('')+'</details>';
   h+='<div class="iacts">'+(s.top.length?'':'<span class="inone">'+(s.more.length?'No library comment matches this difference.':'No library comments for '+esc(row.name)+'.')+'</span> ')+'<button type="button" class="ilink iwrite" data-case="'+esc(caseId)+'">Write a comment</button>';
   var link=libraryFormLink({caseName:cn, form:row.name, line:row.label||''});
-  if(link) h+=' <a class="ilink" href="'+esc(link)+'" target="_blank" rel="noopener">Add to library</a>';
+  if(link) h+=' <a class="ilink iaddlib" data-case="'+esc(caseId)+'" href="'+esc(link)+'" target="_blank" rel="noopener" data-form="'+esc(row.name)+'" data-line="'+esc(row.label||'')+'">Add to library</a>';
   return h+'</div></div>';
 }
 /* a comment the instructor writes, with the step it goes under in the letter */
@@ -253,9 +253,23 @@ instrReport.addEventListener('change',function(e){
   if(e.target.classList && e.target.classList.contains('istepsel')) e.target.closest('.ipick').querySelector('.ipickbox').dataset.step=e.target.value;
 });
 instrReport.addEventListener('click',function(e){
+  var a=e.target.closest ? e.target.closest('.iaddlib') : null; if(a){ addLibLink(a); return; }
   var b=e.target.closest ? e.target.closest('.iwrite') : null; if(!b) return;
   var box=writeBox(b.dataset.case); b.parentNode.parentNode.insertBefore(box,b.parentNode.nextSibling); box.querySelector('textarea').focus();
 });
+/* Add to library takes the comment written for its row, and that comment's step, into the form (the last box with
+   words). Kept current as the instructor types, so the link is right however it is opened. */
+function addLibLink(a){
+  var mine=Array.prototype.filter.call(a.closest('.isug').querySelectorAll('.icustom'),function(d){ return d.querySelector('textarea').value.trim(); }).pop();
+  a.href=libraryFormLink({caseName:caseShort(a.dataset.case), form:a.dataset.form, line:a.dataset.line,
+    step:mine ? mine.querySelector('select').value : '', comment:mine ? mine.querySelector('textarea').value.trim() : ''});
+}
+function refreshAddLib(e){
+  var box=e.target.closest ? e.target.closest('.icustom') : null, sug=box && box.closest('.isug');
+  if(sug) Array.prototype.forEach.call(sug.querySelectorAll('.iaddlib'),addLibLink);
+}
+instrReport.addEventListener('input',refreshAddLib);
+instrReport.addEventListener('change',refreshAddLib);
 /* the report as plain text, for notes or an email */
 function reportText(){
   var s=studentLine(), out=['Audit Pup Instructor report','Counselor: '+s.who+(s.printed.length?' (printed '+s.printed.join(', ')+')':''),''];

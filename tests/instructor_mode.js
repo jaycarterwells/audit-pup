@@ -45,6 +45,17 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   const add=await p.getAttribute('a.ilink[href*="docs.google.com/forms"]','href').catch(()=>null);
   expect('each row offers Add to library: the instructors\' Google Form with the case and form filled in',
     !!add && /^https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQLSdqwl0hc71BeBxXIcpGFGduwUnL6k_nwxBfpW81ws_qratAEQ\/viewform\?usp=pp_url&entry\.229447433=\w+&entry\.979135167=/.test(add), add);
+  // a comment written for a row goes into the form with its step (Carter, December 6)
+  const sug=p.locator('.isug',{has:p.locator('a.iaddlib')}).first();
+  await sug.locator('.iwrite').click();
+  await sug.locator('.icustom select').selectOption({index:2});
+  await sug.locator('.icustom textarea').fill('Check this line again, $xxxx & more.');
+  const step=await sug.locator('.icustom select').inputValue();
+  const withText=await sug.locator('a.iaddlib').getAttribute('href');
+  expect('Add to library carries the comment written for the row, and its step, into the form',
+    withText.indexOf('&entry.406680667='+step+'&')>0 && /&entry\.2071637180=Check%20this%20line%20again%2C%20%24xxxx%20%26%20more\.$/.test(withText), withText);
+  await sug.locator('.icustom textarea').fill('');
+  expect('with the comment box empty again, the link has no comment or step', !/entry\.2071637180|entry\.406680667/.test(await sug.locator('a.iaddlib').getAttribute('href')));
   expect('the format check lists the library rows to fix and to check, with their row numbers',
     /^2 library rows to fix$/.test((await p.textContent('.ichk summary')).trim()) && /Row 35 \(Baylor\): Step "S"/.test(await p.textContent('.ichk')), await p.textContent('.ichk summary'));
   const n7=p.locator('.ipick',{hasText:'Line 7 should be $921'}).first();

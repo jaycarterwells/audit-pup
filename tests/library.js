@@ -111,8 +111,9 @@ expect('format check: the built-in copy has only its known issues (see docs/open
 expect('the library is read from the instructors\' published Sheet: its Comments, Version and Form Responses tabs',
   ['comments','version','added'].every(k=>E.LIBRARY_SOURCE[k].indexOf('https://docs.google.com/spreadsheets/d/e/')===0 && /&output=csv$/.test(E.LIBRARY_SOURCE[k])) &&
   new Set(Object.values(E.LIBRARY_SOURCE)).size===3);
-expect('the Add to library form is the instructors\' Google Form, with all four answers filled in',
-  /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(E.LIBRARY_FORM.url) && Object.values(E.LIBRARY_FORM.fields).every(f=>/^entry\.\d+$/.test(f)));
+expect('the Add to library form is the instructors\' Google Form, with all five answers it can fill in',
+  /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(E.LIBRARY_FORM.url) && Object.values(E.LIBRARY_FORM.fields).length===5 && Object.values(E.LIBRARY_FORM.fields).every(f=>/^entry\.\d+$/.test(f)));
+expect('the Add to library link fills in a written comment and its step', /&entry\.406680667=B&entry\.979135167=Form%201040&entry\.551876375=Line%201&entry\.2071637180=Say%20%24xxxx\.$/.test(E.libraryFormLink({caseName:'Kent', step:'B', form:'Form 1040', line:'Line 1', comment:'Say $xxxx.'})||''));
 expect('the Add to library link opens the form with the case, form and line', /^https:\/\/docs\.google\.com\/forms\/.*\?usp=pp_url&entry\.229447433=Kent&entry\.979135167=Form%201040&entry\.551876375=Line%201$/.test(E.libraryFormLink({caseName:'Kent', form:'Form 1040', line:'Line 1'})||''), E.libraryFormLink({caseName:'Kent', form:'Form 1040', line:'Line 1'}));
 
 // ----- the Add to library link -----

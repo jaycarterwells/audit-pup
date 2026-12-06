@@ -15,7 +15,7 @@ var LIBRARY_SOURCE={ comments:LIBRARY_SHEET+'?gid=225978384&single=true&output=c
 /* The Google Form "Add to library" that adds a comment (to the Form Responses tab). Set url to '' and Add to library is
    not shown. fields: the form's entry ids for the answers Audit Pup fills in, from the form's pre-filled link. */
 var LIBRARY_FORM={ url:'https://docs.google.com/forms/d/e/1FAIpQLSdqwl0hc71BeBxXIcpGFGduwUnL6k_nwxBfpW81ws_qratAEQ/viewform',
-  fields:{ caseName:'entry.229447433', step:'entry.406680667', form:'entry.979135167', line:'entry.551876375' } };
+  fields:{ caseName:'entry.229447433', step:'entry.406680667', form:'entry.979135167', line:'entry.551876375', comment:'entry.2071637180' } };
 var LIBRARY_KEY='auditpup.library.v1';   /* the last copy read from the Sheet, kept in this browser */
 var LIBRARY_COLUMNS=['Case','Step','Form','Line or box','Comment','Status'];
 
@@ -228,13 +228,14 @@ function fillValue(text, value){
   return text.replace(/\$x{3,}/ig, shown);
 }
 
-/* The Add to library link: the Google Form with the case, step, form and line already filled in; null until the form exists */
+/* The Add to library link: the Google Form with the case, form and line already filled in, and the step and comment
+   when the instructor wrote one for that row (Carter, December 6); null when the form is not set */
 function libraryFormLink(what){
   if(!LIBRARY_FORM.url) return null;
   var f=LIBRARY_FORM.fields, q=[];
   /* the row's printed label becomes "Line 19" (its line number), the form the line matching reads; else left for the instructor */
   var n=lineNumberOf(what.line), line=n ? 'Line '+n : '';
-  [['caseName',what.caseName],['step',what.step],['form',what.form],['line',line]].forEach(function(p){
+  [['caseName',what.caseName],['step',what.step],['form',what.form],['line',line],['comment',what.comment]].forEach(function(p){
     if(f[p[0]] && p[1]) q.push(encodeURIComponent(f[p[0]])+'='+encodeURIComponent(p[1])); });
   return LIBRARY_FORM.url+(LIBRARY_FORM.url.indexOf('?')<0?'?':'&')+'usp=pp_url'+(q.length?'&'+q.join('&'):'');
 }
