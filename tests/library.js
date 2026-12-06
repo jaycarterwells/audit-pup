@@ -95,13 +95,35 @@ const KNOWN_ISSUES=['35 fix','36 fix'];
 const builtIssues=E.checkLibrary(built,known).map(x=>x.row+' '+x.level);
 expect('format check: the built-in copy has only its known issues (see docs/open-issues.md)', JSON.stringify(builtIssues)===JSON.stringify(KNOWN_ISSUES), JSON.stringify(builtIssues));
 
+// ----- the Form Responses tab: comments added with the Add to library form -----
+{ const ADDED='Timestamp,Case,Step,Form,Line or box,Comment\n12/6/2026 10:15:00,Kent,B,Form 1040,Line 1a,"A comment added with the form, $xxxx."\n12/6/2026 10:20:00,Kenty,A,,,Bad case.\n12/6/2026 10:21:00,Kent,A,Form 1040,Line 1a,\n';
+  const lib=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, ADDED), c=lib.comments[lib.comments.length-1];
+  expect('a comment added with the form is used at once, Active, after the Comments tab\'s rows', lib.comments.length===built.comments.length+1 && c.comment==='A comment added with the form, $xxxx.' && c.status==='Active' && c.tab==='Form Responses' && c.row===2 && c.id>built.comments[built.comments.length-1].id, JSON.stringify(c));
+  expect('a Form Responses row Audit Pup cannot use is listed by its tab and row', JSON.stringify(lib.bad.map(E.libRowName))==='["Form Responses row 3","Form Responses row 4"]', JSON.stringify(lib.bad));
+  expect('a Form Responses tab with only its header adds nothing', E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Step,Form,Line or box,Comment\n').comments.length===built.comments.length);
+  expect('the built-in copy of the Form Responses tab reads (header only today)', /^Timestamp,Case,Step,Form,Line or box,Comment\s*$/.test(global.LIBRARY_SNAPSHOT.added));
+  const broken=E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Comment\nx,Kent,y\n');
+  expect('a Form Responses tab missing a column is an error, so the whole Sheet is not used', /Form Responses tab has no column named Step, Form, Line or box/.test(broken.error||'') && !broken.comments.length, broken.error);
+  const dup=E.checkLibrary(E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Step,Form,Line or box,Comment\nx,'+[built.comments[0].caseName,built.comments[0].step,built.comments[0].form,built.comments[0].line,'"'+built.comments[0].comment+'"'].join(',')+'\n'),known).filter(x=>x.tab);
+  expect('the format check names a form comment that repeats a Comments tab row by both rows', dup.length===1 && E.libRowName(dup[0])==='Form Responses row 2' && /^Same as row 2:/.test(dup[0].problem), JSON.stringify(dup)); }
+
+// ----- where the library lives (Carter, December 6): the instructors' published Sheet and their Google Form -----
+expect('the library is read from the instructors\' published Sheet: its Comments, Version and Form Responses tabs',
+  ['comments','version','added'].every(k=>E.LIBRARY_SOURCE[k].indexOf('https://docs.google.com/spreadsheets/d/e/')===0 && /&output=csv$/.test(E.LIBRARY_SOURCE[k])) &&
+  new Set(Object.values(E.LIBRARY_SOURCE)).size===3);
+expect('the Add to library form is the instructors\' Google Form, with all four answers filled in',
+  /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(E.LIBRARY_FORM.url) && Object.values(E.LIBRARY_FORM.fields).every(f=>/^entry\.\d+$/.test(f)));
+expect('the Add to library link opens the form with the case, form and line', /^https:\/\/docs\.google\.com\/forms\/.*\?usp=pp_url&entry\.229447433=Kent&entry\.979135167=Form%201040&entry\.551876375=Line%201$/.test(E.libraryFormLink({caseName:'Kent', form:'Form 1040', line:'Line 1'})||''), E.libraryFormLink({caseName:'Kent', form:'Form 1040', line:'Line 1'}));
+
 // ----- the Add to library link -----
-expect('no Add to library link until the Google Form exists', E.libraryFormLink({caseName:'Kent', form:'Form 1040', line:'1a'})===null);
+const FORM=JSON.parse(JSON.stringify(E.LIBRARY_FORM));
+E.LIBRARY_FORM.url='';
+expect('no Add to library link when the form is not set', E.libraryFormLink({caseName:'Kent', form:'Form 1040', line:'1a'})===null);
 E.LIBRARY_FORM.url='https://docs.google.com/forms/d/e/TEST/viewform'; Object.assign(E.LIBRARY_FORM.fields,{caseName:'entry.1', step:'entry.2', form:'entry.3', line:'entry.4'});
 expect('the Add to library link fills in the case, form and line', E.libraryFormLink({caseName:'Kent', form:'Schedule D (Form 1040)', line:'Line 6'})==='https://docs.google.com/forms/d/e/TEST/viewform?usp=pp_url&entry.1=Kent&entry.3=Schedule%20D%20(Form%201040)&entry.4=Line%206');
 expect('the Add to library link turns the printed row label into its line number', /&entry\.4=Line%2019$/.test(E.libraryFormLink({caseName:'Kent', form:'Schedule CA (540)', line:'Form 2106 if required. See instructions 19'})) &&
   !/entry\.4/.test(E.libraryFormLink({caseName:'Parks', form:'FTB 3853', line:'MARY'})));
-E.LIBRARY_FORM.url='';
+Object.assign(E.LIBRARY_FORM, FORM);
 
 // ----- the feedback letter -----
 const letter=E.feedbackLetter('JD',[{caseName:'Parks', step:'L', stepName:'Step L: Itemized deductions', text:'Two.'},{caseName:'Baylor', step:'I', stepName:'Step I: Election worker pay', text:'Three.'},
@@ -182,24 +204,29 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   // ----- loading, with every fallback (no network: getText is a stand-in) -----
   const store=()=>{ const m={}; return { getItem:k=>k in m?m[k]:null, setItem:(k,v)=>{ m[k]=String(v); }, m }; };
   const fail=()=>Promise.reject(new Error('offline'));
-  let s=store(), r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
-  expect('no Sheet set: the built-in copy, no warning, no network call', r.from==='built-in' && !r.warning);
-  E.LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; E.LIBRARY_SOURCE.version='https://example.invalid/version.csv';
+  const SOURCE=Object.assign({},E.LIBRARY_SOURCE); let asked=0;
+  E.LIBRARY_SOURCE.comments=''; E.LIBRARY_SOURCE.version=''; E.LIBRARY_SOURCE.added='';
+  let s=store(), r=await E.loadLibrary(()=>{ asked++; return fail(); },s,global.LIBRARY_SNAPSHOT,NAMES);
+  expect('no Sheet set: the built-in copy, no warning, no network call', r.from==='built-in' && !r.warning && !asked);
+  E.LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; E.LIBRARY_SOURCE.version='https://example.invalid/version.csv'; E.LIBRARY_SOURCE.added='https://example.invalid/added.csv';
   r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
   expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 4 \(December 5, 2026\), built into this version/.test(r.warning||''), r.warning);
   const sheet=global.LIBRARY_SNAPSHOT.comments+'Kent,A,Form 1040,First name,A new comment from the Sheet.,Active\n';
-  r=await E.loadLibrary(u=>Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':sheet),s,global.LIBRARY_SNAPSHOT,NAMES,1000);
-  expect('Sheet read: its comments are used, no warning, and a copy is saved in this browser', r.from==='sheet' && !r.warning && r.lib.version==='8' && r.lib.comments.length===built.comments.length+1 && !!s.m['auditpup.library.v1']);
+  const formTab='Timestamp,Case,Step,Form,Line or box,Comment\n12/9/2026 9:00:00,Kent,B,,,Added with the form.\n';
+  r=await E.loadLibrary(u=>Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':/added/.test(u)?formTab:sheet),s,global.LIBRARY_SNAPSHOT,NAMES,1000);
+  expect('Sheet read: its comments and the form\'s are used, no warning, and a copy is saved in this browser', r.from==='sheet' && !r.warning && r.lib.version==='8' && r.lib.comments.length===built.comments.length+2 && !!s.m['auditpup.library.v1']);
   r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
-  expect('Sheet unreachable later: the saved copy (version 8) with a yellow warning', r.from==='saved' && r.lib.version==='8' && /Using version 8 \(December 9, 2026\), saved in this browser/.test(r.warning||''), r.warning);
-  r=await E.loadLibrary(()=>Promise.resolve('Case,Step,Form,Line or box,Comment,Status\nKent,A,,,Only one.,Active\n'),store(),global.LIBRARY_SNAPSHOT,NAMES);
+  expect('Sheet unreachable later: the saved copy (version 8, with the form\'s comment) with a yellow warning', r.from==='saved' && r.lib.version==='8' && r.lib.comments.length===built.comments.length+2 && /Using version 8 \(December 9, 2026\), saved in this browser/.test(r.warning||''), r.warning);
+  r=await E.loadLibrary(u=>/added/.test(u)?fail():Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':sheet),store(),global.LIBRARY_SNAPSHOT,NAMES);
+  expect('a Form Responses tab that cannot be reached means the Sheet is not used (never half a library): the built-in copy with a warning', r.from==='built-in' && !!r.warning);
+  r=await E.loadLibrary(u=>Promise.resolve(/added/.test(u)?'':'Case,Step,Form,Line or box,Comment,Status\nKent,A,,,Only one.,Active\n'),store(),global.LIBRARY_SNAPSHOT,NAMES);
   expect('a Sheet that suddenly has far fewer comments is flagged', r.from==='sheet' && /far fewer comments than before \(1, was \d+\)/.test(r.warning||''), r.warning);
   r=await E.loadLibrary(()=>Promise.resolve('Case,Comment\nKent,x\n'),store(),global.LIBRARY_SNAPSHOT,NAMES);
   expect('a Sheet with a missing column is not used: the built-in copy with a warning', r.from==='built-in' && !!r.warning);
   const bad=store(); bad.setItem('auditpup.library.v1','not json');
   r=await E.loadLibrary(fail,bad,global.LIBRARY_SNAPSHOT,NAMES);
   expect('a damaged saved copy is ignored: the built-in copy', r.from==='built-in');
-  E.LIBRARY_SOURCE.comments=''; E.LIBRARY_SOURCE.version='';
+  Object.assign(E.LIBRARY_SOURCE, SOURCE);
 
   console.log(`comment library checked (${built.comments.length} built-in comments)`);
 })().catch(e=>{ console.error(e); process.exit(1); });

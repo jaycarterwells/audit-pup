@@ -23,8 +23,10 @@ const caseFiles=fs.readdirSync('cases').filter(f=>f.endsWith('.js')).sort((a,b)=
 // the golden files (cases/<case>/golden.json, made by tools/golden_data.js) that Instructor mode compares against
 const golden={};
 fs.readdirSync(path.join('..','cases')).forEach(c=>{ const f=path.join('..','cases',c,'golden.json'); if(fs.existsSync(f)) golden[c]=JSON.parse(fs.readFileSync(f,'utf8')); });
-// the comment library snapshot built into each release (library/comments.csv and version.csv, copies of the Sheet's tabs)
-const snapshot={ comments:fs.readFileSync(path.join('library','comments.csv'),'utf8'), version:fs.readFileSync(path.join('library','version.csv'),'utf8') };
+// the comment library snapshot built into each release (library/comments.csv, version.csv and added.csv, copies of the
+// Sheet's Comments, Version and Form Responses tabs)
+const snapshot={ comments:fs.readFileSync(path.join('library','comments.csv'),'utf8'), version:fs.readFileSync(path.join('library','version.csv'),'utf8'),
+  added:fs.readFileSync(path.join('library','added.csv'),'utf8') };
 const engineAndCases=[fs.readFileSync('engine.js','utf8'), fs.readFileSync('unreported.js','utf8'), fs.readFileSync('compare.js','utf8'), fs.readFileSync('library.js','utf8'),
   '/* the comment library built into this release, for Instructor mode */\nvar LIBRARY_SNAPSHOT = '+JSON.stringify(snapshot)+';',
   '/* answer keys made from each case\'s answer sheet by tools/import_answer_sheet.js */\nvar ANSWER_KEYS = '+JSON.stringify(keys)+';',

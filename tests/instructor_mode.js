@@ -6,7 +6,7 @@ const { expect }=require('./expect');
 const { chromium }=require('playwright'); const path=require('path'), fs=require('fs');
 const PAGE=path.join(__dirname,'..','source','tax-aide-quinn-checker.html'), OUT=path.join(__dirname,'output'); fs.mkdirSync(OUT,{recursive:true});
 const JD=path.join(__dirname,'fixtures','instructor');
-const { open, reload, offline }=require('./page');
+const { open, reload, offline, sheetStandIn, noUpdateCheck }=require('./page');
 const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ready',null,{timeout:180000});
 (async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1366,height:768}}); await offline(ctx);
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -40,8 +40,11 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   const text=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');
   expect('Copy report puts the report on the clipboard as text', /^Audit Pup Instructor report\nCounselor: JD/.test(text) && /Parks: /.test(text) && await p.isVisible('#icopied'), text.slice(0,80));
   // ----- comments from the library, the TS Notes checklist, and the feedback letter -----
-  expect('the header names the comment library in use, the copy built into this version, with no warning',
-    /^Comment library version 4 \(December 5, 2026\), built into this version of Audit Pup\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
+  expect('the header names the comment library in use, read just now from the Sheet (a stand-in), with no warning',
+    /^Comment library version 4 \(December 5, 2026\), read just now\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
+  const add=await p.getAttribute('a.ilink[href*="docs.google.com/forms"]','href').catch(()=>null);
+  expect('each row offers Add to library: the instructors\' Google Form with the case and form filled in',
+    !!add && /^https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQLSdqwl0hc71BeBxXIcpGFGduwUnL6k_nwxBfpW81ws_qratAEQ\/viewform\?usp=pp_url&entry\.229447433=\w+&entry\.979135167=/.test(add), add);
   expect('the format check lists the library rows to fix and to check, with their row numbers',
     /^2 library rows to fix$/.test((await p.textContent('.ichk summary')).trim()) && /Row 35 \(Baylor\): Step "S"/.test(await p.textContent('.ichk')), await p.textContent('.ichk summary'));
   const n7=p.locator('.ipick',{hasText:'Line 7 should be $921'}).first();
@@ -99,9 +102,13 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   // the Sheet cannot be reached (the network is off in this test): the built-in copy, with the yellow warning
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
-  expect('when the library cannot be reached, a yellow warning says which copy is used',
+  expect('when the library cannot be reached, a yellow warning says which copy is used: the one saved in this browser',
+    /could not be reached\. Using version 4 \(December 5, 2026\), saved in this browser, which may be out of date\./.test(await p.textContent('.iwarn')), await p.textContent('.iwarn'));
+  await p.evaluate(()=>{ localStorage.removeItem(LIBRARY_KEY); instrLibLoading=null; });
+  await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
+  expect('with nothing saved in this browser, the warning names the copy built into this version',
     /could not be reached\. Using version 4 \(December 5, 2026\), built into this version of Audit Pup, which may be out of date\./.test(await p.textContent('.iwarn')));
-  await p.evaluate(()=>{ LIBRARY_SOURCE.comments=''; instrLibLoading=null; });
+  await p.evaluate(()=>{ LIBRARY_SOURCE.comments=LIBRARY_SHEET+'?gid=225978384&single=true&output=csv'; instrLibLoading=null; });
   // a file named any other way gives Unknown initials
   await p.setInputFiles('#ifile',[{name:'final return.pdf', mimeType:'application/pdf', buffer:fs.readFileSync(files[0])}]); await reportReady(p);
   expect('initials that cannot be read from the file names show as Unknown', (await p.textContent('.iwho'))==='Counselor: Unknown');
@@ -112,6 +119,23 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   await reload(p);
   expect('after leaving, a reload opens the student screen', await p.isHidden('#instructor'));
   expect('no page errors', !errs.length, errs.join(' | '));
+
+  // anyone with the form can add a comment, so the Sheet's text is shown only as text: markup in a comment, or in a
+  // row Audit Pup cannot use, never becomes part of the page (December 6 security review)
+  const ctx2=await b.newContext({viewport:{width:1366,height:768}}); await ctx2.route('https://dog.ceo/**',r=>r.abort()); await noUpdateCheck(ctx2);
+  const bait='<img src=x onerror="window.__x=1">';
+  await sheetStandIn(ctx2,{'added.csv':'Timestamp,Case,Step,Form,Line or box,Comment\n'+
+    `x,Parks,M,Schedule A (Form 1040),Line 7,"${bait.replace(/"/g,'""')} Check line 7, $xxxx."\nx,"<b>Parks</b>",M,,,"${bait.replace(/"/g,'""')}"\n`});
+  const p2=await ctx2.newPage(); p2.on('pageerror',e=>errs.push(e.message));
+  await open(p2,'file://'+PAGE); await p2.click('#instrlink'); await p2.fill('#pcinput','aarp'); await p2.click('#pcform button[type=submit]');
+  await p2.setInputFiles('#ifile',[files[3]]); await reportReady(p2);
+  await p2.evaluate(()=>document.querySelectorAll('#ireport details').forEach(d=>{ d.open=true; }));
+  const shown=await p2.evaluate(()=>({imgs:[...document.querySelectorAll('#ireport img')].filter(i=>/\/x$/.test(i.src)).length, bolds:[...document.querySelectorAll('#ireport b')].filter(e=>e.textContent==='Parks').length,
+    ran:!!window.__x, text:document.getElementById('ireport').textContent}));
+  expect('a comment added with the form is offered at once on its row', /Check line 7, (\$[\d,]+|blank)\./.test(shown.text));
+  expect('markup typed into a library comment is shown as text, never run', !shown.imgs && !shown.ran && shown.text.indexOf(bait+' Check line 7')>=0, JSON.stringify({imgs:shown.imgs, ran:shown.ran}));
+  expect('markup in a library row Audit Pup cannot use is shown as text', !shown.bolds && /Form Responses row 3: unknown case "<b>Parks<\/b>"/.test(shown.text));
+  expect('no page errors with the stand-in Sheet', !errs.length, errs.join(' | '));
   await b.close();
   console.log('instructor mode checked');
 })().catch(e=>{ console.error(e); process.exit(1); });

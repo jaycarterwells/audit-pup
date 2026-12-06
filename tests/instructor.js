@@ -4,7 +4,8 @@ const fs=require('fs'), path=require('path'), vm=require('vm');
 const { loadEngine, readPdf, ROOT }=require('./engine');
 function loadCompare(){ const E=loadEngine(); if(!global.compareReturn){ for(const f of ['unreported.js','compare.js','library.js']) vm.runInThisContext(fs.readFileSync(path.join(ROOT,'source',f),'utf8'),{filename:'source/'+f});
   // the comment library built into the release, as build_html.js makes it
-  global.LIBRARY_SNAPSHOT={ comments:fs.readFileSync(path.join(ROOT,'source','library','comments.csv'),'utf8'), version:fs.readFileSync(path.join(ROOT,'source','library','version.csv'),'utf8') }; }
+  global.LIBRARY_SNAPSHOT={ comments:fs.readFileSync(path.join(ROOT,'source','library','comments.csv'),'utf8'), version:fs.readFileSync(path.join(ROOT,'source','library','version.csv'),'utf8'),
+    added:fs.readFileSync(path.join(ROOT,'source','library','added.csv'),'utf8') }; }
   return E; }
 const CASE_FILES={quinn:'Quinn',baylor:'Baylor',graham:'Graham',parks:'Parks',kent:'Kent'};
 function goldenJson(c){ return JSON.parse(fs.readFileSync(path.join(ROOT,'cases',c,'golden.json'),'utf8')); }

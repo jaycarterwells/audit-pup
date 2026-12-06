@@ -104,12 +104,12 @@ function libraryLine(){
   var h='<div class="ilib">Comment library '+esc(libraryName(L.lib))+', '+esc(when)+'. '+L.lib.comments.length+' comments.</div>';
   if(L.warning) h+='<div class="iwarn" role="status">'+esc(L.warning)+'</div>';
   if(L.lib.bad.length) h+='<details class="ibadrows"><summary>'+L.lib.bad.length+' library row'+(L.lib.bad.length===1?'':'s')+' Audit Pup could not use</summary><ul>'+
-    L.lib.bad.map(function(b){ return '<li>Row '+b.row+': '+esc(b.why)+'</li>'; }).join('')+'</ul></details>';
+    L.lib.bad.map(function(b){ return '<li>'+esc(libRowName(b))+': '+esc(b.why)+'</li>'; }).join('')+'</ul></details>';
   /* the format check: rows Audit Pup uses, but the wrong way or never (Carter, December 4: nothing goes silent) */
   var chk=checkLibrary(L.lib, libraryKnown(CASES, function(c){ return goldenPages(c.id); })), fix=chk.filter(function(x){ return x.level==='fix'; });
   if(chk.length) h+='<details class="ibadrows ichk"><summary>'+(fix.length ? fix.length+' library row'+(fix.length===1?'':'s')+' to fix' : '')+
     (fix.length && chk.length>fix.length ? ', ' : '')+(chk.length>fix.length ? (chk.length-fix.length)+' to check' : '')+'</summary><ul>'+
-    chk.map(function(x){ return '<li>Row '+x.row+' ('+esc(x.caseName)+(x.level==='note'?', check':'')+'): '+esc(x.problem)+'</li>'; }).join('')+'</ul></details>';
+    chk.map(function(x){ return '<li>'+esc(libRowName(x))+' ('+esc(x.caseName)+(x.level==='note'?', check':'')+'): '+esc(x.problem)+'</li>'; }).join('')+'</ul></details>';
   return h;
 }
 function caseOf(id){ return CASES.filter(function(c){ return c.id===id; })[0]; }
