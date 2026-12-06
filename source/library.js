@@ -241,16 +241,21 @@ function libraryFormLink(what){
 
 /* The library to use, and what the report header says about it. Tries the Sheet (when LIBRARY_SOURCE is set), then the
    last copy saved in this browser, then the copy built into the release. getText(url) returns a Promise of the text;
-   store is localStorage or a stand-in; snapshot is LIBRARY_SNAPSHOT. Never fails: the built-in copy is always there. */
-function loadLibrary(getText, store, snapshot, caseNames, now){
+   store is localStorage or a stand-in; snapshot is LIBRARY_SNAPSHOT. Never fails: the built-in copy is always there.
+   fromFile: the page was opened from a file (a downloaded copy). Google answers the Sheet's links for a website, never
+   for a file, so a downloaded copy does not ask and says why (Carter, December 6). */
+function loadLibrary(getText, store, snapshot, caseNames, now, fromFile){
   var built=readLibrary(snapshot.comments, snapshot.version, caseNames, snapshot.added);
   var saved=null; try{ saved=JSON.parse(store.getItem(LIBRARY_KEY)||'null'); }catch(e){ saved=null; }
   var savedLib=saved && saved.comments ? readLibrary(saved.comments, saved.version, caseNames, saved.added) : null;
   var fallback=function(why){
     var use=savedLib && !savedLib.error ? {lib:savedLib, from:'saved', readAt:saved.readAt} : {lib:built, from:'built-in', readAt:null};
-    use.warning=why ? 'The comment library could not be reached. Using '+libraryName(use.lib)+(use.from==='saved' ? ', saved in this browser,' : ', built into this version of Audit Pup,')+' which may be out of date.' : null;
+    var copy=libraryName(use.lib)+(use.from==='saved' ? ', saved in this browser,' : ', built into this version of Audit Pup,')+' which may be out of date.';
+    use.warning=why==='file' ? 'This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library. Using '+copy+' Open Instructor mode on the website for the latest comments.' :
+      why ? 'The comment library could not be reached. Using '+copy : null;
     return use; };
   if(!LIBRARY_SOURCE.comments) return Promise.resolve(fallback(null));
+  if(fromFile) return Promise.resolve(fallback('file'));
   var opt=function(u){ return u ? getText(u) : Promise.resolve(''); };
   return Promise.all([getText(LIBRARY_SOURCE.comments), opt(LIBRARY_SOURCE.version), opt(LIBRARY_SOURCE.added)])
     .then(function(t){

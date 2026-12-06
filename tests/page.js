@@ -43,5 +43,12 @@ async function sheetStandIn(ctx, tabs){
     return r.fulfill({status:200, contentType:'text/csv; charset=utf-8', headers:{'access-control-allow-origin':'*'}, body}); });
   await ctx.route('https://*.googleusercontent.com/**',r=>r.abort());
 }
+// The page as the website serves it, at a stand-in address (Google lets only a website read the comment library: a page
+// opened from a file says so instead). Returns the address to open.
+const SITE='https://auditpup.test/';
+async function servePage(ctx, file){
+  await ctx.route(SITE+'**',r=>r.fulfill({status:200, contentType:'text/html; charset=utf-8', body:fs.readFileSync(file)}));
+  return SITE+'index.html';
+}
 async function offline(ctx){ await ctx.route('https://dog.ceo/**',r=>r.abort()); await noUpdateCheck(ctx); await sheetStandIn(ctx); }
-module.exports={ started, open, reload, settled, ready, dogShown, noUpdateCheck, offline, sheetStandIn, SHEET_TABS };
+module.exports={ started, open, reload, settled, ready, dogShown, noUpdateCheck, offline, sheetStandIn, servePage, SHEET_TABS };

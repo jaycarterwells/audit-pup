@@ -6,11 +6,11 @@ const { expect }=require('./expect');
 const { chromium }=require('playwright'); const path=require('path'), fs=require('fs');
 const PAGE=path.join(__dirname,'..','source','tax-aide-quinn-checker.html'), OUT=path.join(__dirname,'output'); fs.mkdirSync(OUT,{recursive:true});
 const JD=path.join(__dirname,'fixtures','instructor');
-const { open, reload, offline, sheetStandIn, noUpdateCheck }=require('./page');
+const { open, reload, offline, sheetStandIn, noUpdateCheck, servePage }=require('./page');
 const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ready',null,{timeout:180000});
 (async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1366,height:768}}); await offline(ctx);
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await open(p,'file://'+PAGE);
+  const SITE=await servePage(ctx,PAGE); await open(p,SITE);
   expect('the student page opens with Instructor mode off', await p.isHidden('#instructor') && await p.isVisible('#drop'));
   await p.click('#instrlink');
   expect('the Instructor link asks for the passcode', await p.isVisible('#pcinput'));
@@ -127,7 +127,7 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   await sheetStandIn(ctx2,{'added.csv':'Timestamp,Case,Step,Form,Line or box,Comment\n'+
     `x,Parks,M,Schedule A (Form 1040),Line 7,"${bait.replace(/"/g,'""')} Check line 7, $xxxx."\nx,"<b>Parks</b>",M,,,"${bait.replace(/"/g,'""')}"\n`});
   const p2=await ctx2.newPage(); p2.on('pageerror',e=>errs.push(e.message));
-  await open(p2,'file://'+PAGE); await p2.click('#instrlink'); await p2.fill('#pcinput','aarp'); await p2.click('#pcform button[type=submit]');
+  await open(p2,await servePage(ctx2,PAGE)); await p2.click('#instrlink'); await p2.fill('#pcinput','aarp'); await p2.click('#pcform button[type=submit]');
   await p2.setInputFiles('#ifile',[files[3]]); await reportReady(p2);
   await p2.evaluate(()=>document.querySelectorAll('#ireport details').forEach(d=>{ d.open=true; }));
   const shown=await p2.evaluate(()=>({imgs:[...document.querySelectorAll('#ireport img')].filter(i=>/\/x$/.test(i.src)).length, bolds:[...document.querySelectorAll('#ireport b')].filter(e=>e.textContent==='Parks').length,
@@ -136,6 +136,13 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   expect('markup typed into a library comment is shown as text, never run', !shown.imgs && !shown.ran && shown.text.indexOf(bait+' Check line 7')>=0, JSON.stringify({imgs:shown.imgs, ran:shown.ran}));
   expect('markup in a library row Audit Pup cannot use is shown as text', !shown.bolds && /Form Responses row 3: unknown case "<b>Parks<\/b>"/.test(shown.text));
   expect('no page errors with the stand-in Sheet', !errs.length, errs.join(' | '));
+  // a copy of the page opened from a file: Google does not answer it, so it does not ask, and says why
+  const p3=await ctx2.newPage(); p3.on('pageerror',e=>errs.push(e.message));
+  let asked=0; p3.on('request',r=>{ if(/docs\.google\.com\/spreadsheets/.test(r.url())) asked++; });
+  await open(p3,'file://'+PAGE); if(await p3.isHidden('#instructor')){ await p3.click('#instrlink'); await p3.fill('#pcinput','aarp'); await p3.click('#pcform button[type=submit]'); }
+  await p3.setInputFiles('#ifile',[files[3]]); await reportReady(p3);
+  expect('a copy opened from a file does not ask Google, and its yellow box says to use the website',
+    !asked && /^This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library\. Using version 4 \(December 5, 2026\), (saved in this browser|built into this version of Audit Pup), which may be out of date\. Open Instructor mode on the website for the latest comments\.$/.test((await p3.textContent('.iwarn')).trim()), await p3.textContent('.iwarn'));
   await b.close();
   console.log('instructor mode checked');
 })().catch(e=>{ console.error(e); process.exit(1); });

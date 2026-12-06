@@ -94,7 +94,7 @@ function fetchText(url){
 }
 function libStore(){ try{ var s=window.localStorage; s.getItem(LIBRARY_KEY); return s; }catch(e){ return {getItem:function(){ return null; }, setItem:function(){}}; } }
 function ensureLibrary(){
-  if(!instrLibLoading) instrLibLoading=loadLibrary(fetchText, libStore(), LIBRARY_SNAPSHOT, CASES.map(function(c){ return c.short; }))
+  if(!instrLibLoading) instrLibLoading=loadLibrary(fetchText, libStore(), LIBRARY_SNAPSHOT, CASES.map(function(c){ return c.short; }), undefined, location.protocol==='file:')
     .then(function(r){ instrLib=r; return r; });
   return instrLibLoading;
 }
