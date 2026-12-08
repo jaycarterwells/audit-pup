@@ -6,6 +6,8 @@ Items that must be settled before the next release. Each one says what is known,
 
 Nothing open for 1.1.0.
 
+* For the next release notes (on `dev/instructor-update`, For Instructors, Changed): Instructor mode checks for a new version before each report and shows the update box on the Instructor screen; on the website it makes no new report until Update.
+
 ## Also pending (not blocking a release)
 
 * Possible next check: California Form 3532 line 5 (days the qualifying person lived with the taxpayer; Quinn prints 214). Not on the answer sheet, so not checked yet.

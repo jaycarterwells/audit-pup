@@ -48,7 +48,26 @@ document.getElementById('ileave').addEventListener('click',function(){ showInstr
 
 /* ----- choosing files: the Choose PDFs button, or dropping files anywhere on the page while Instructor mode is on ----- */
 var idrop=document.getElementById('idrop');
-function chooseInstructorPdfs(){ pickPdfs(instrInput,true,addInstructorFiles); }   /* opens in Downloads, like Choose PDF */
+function chooseInstructorPdfs(){ if(updateBlocks()){ blockedForUpdate(); return; } pickPdfs(instrInput,true,addInstructorFiles); }   /* opens in Downloads, like Choose PDF */
+
+/* ----- a newer version (Carter, December 8): on the website, Instructor mode makes no new report until the instructor
+   clicks Update, as counselors cannot check; the report on screen stays until then. A downloaded copy is told it is out
+   of date and sent to the website, and still works. showUpdate (the page) calls this when the version check finds one. ----- */
+var iupdate=document.getElementById('iupdate');
+function showInstructorUpdate(){
+  if(ON_LIVE){
+    iupdate.innerHTML='<span class="ic">!</span><div><b>Please update Audit Pup before you make a report.</b> Version '+esc(NEWER)+' is out, and Instructor mode cannot read new PDFs'+
+      ' until you update. Click Update: it takes a few seconds. Updating clears the report on screen, so copy it first if you still need it.<div class="btns"><button type="button" id="iupdatebtn">Update</button></div></div>';
+    document.getElementById('iupdatebtn').addEventListener('click',function(){ location.replace(LIVE_URL+'?v='+encodeURIComponent(NEWER)); });
+    document.getElementById('ichoose').disabled=true; idrop.classList.add('off');
+  } else {
+    iupdate.innerHTML='<span class="ic">!</span><div><b>This copy of Audit Pup is out of date.</b> It is version '+esc(APP_VERSION)+'; version '+esc(NEWER)+
+      ' is on the Audit Pup website, with the newest golden files and rules.<div class="btns"><button type="button" id="iupdatebtn">Open the Audit Pup website</button></div></div>';
+    document.getElementById('iupdatebtn').addEventListener('click',function(){ location.href=LIVE_URL; });
+  }
+  iupdate.classList.remove('hidden');
+}
+function blockedForUpdate(){ idrop.classList.remove('over'); var b=document.getElementById('iupdatebtn'); if(b) b.focus(); }
 idrop.addEventListener('click',chooseInstructorPdfs);
 document.getElementById('ichoose').addEventListener('click',function(e){ e.stopPropagation(); chooseInstructorPdfs(); });
 instrInput.addEventListener('change',function(e){ var fs=Array.prototype.slice.call(e.target.files||[]); try{ e.target.value=''; }catch(x){} if(fs.length) addInstructorFiles(fs); });
@@ -65,6 +84,10 @@ window.addEventListener('drop',function(e){ if(!instructorOn()) return; e.preven
 var instrNotice=null, instrMixed=null;
 function caseNames(){ return CASES.map(function(c){ return c.short; }); }
 async function addInstructorFiles(files,confirmed){
+  /* ask the website for its version first, as Check does: a newer version on the website makes no new report */
+  instrReport.dataset.state='busy';
+  if(!confirmed){ await checkForUpdate(3000); }
+  if(updateBlocks()){ instrReport.dataset.state='ready'; blockedForUpdate(); return; }
   var names=files.map(function(f){ return f.name; }), newWho=studentInitials(names,caseNames());
   var oldWho=instrFiles.length ? studentInitials(instrFiles.map(function(f){ return f.name; }),caseNames()) : null;
   if(oldWho!==null && newWho!==oldWho){
