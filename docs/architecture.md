@@ -173,3 +173,49 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Quality Review PDF | TaxSlayer's full printout: the return plus input forms (W-2s, 1099s) and worksheets |
 | Unreported difference | A difference on the defined list that instructors never comment on, such as print dates. Counted under each case in a closed list |
 | Comment library | The instructors' Google Sheet of comments, by case, step, form and line, that Instructor mode suggests for report rows |
+
+## Appendix A: State Pilot Plan
+
+A short plan for trying Audit Pup with the California Tax-Aide state training cases (TY2026). It changes as we learn; nothing here is built yet.
+
+### What We Know
+
+- The state training has 7 cases (Alzinga, Binh, Castro, Dorsey, Ewing, Fontanilla, Gupta), each with a Core and an Expanded checkpoint: 14 checkpoints in all.
+- Each answer key is a table in the case's student guide PDF (form, line, Core amount, Expanded amount). The keys are federal only: Form 1040 and Schedules 1, 1-A, 2, 3, A, B, C and D, plus Worksheet 4-1. There are no notes (filing status, dependents) and no TS Notes.
+- There are no golden PDFs and no step printouts.
+- None of the 7 last names match the D23 cases, so the case can still be picked from the PDF.
+- A few key values need the state team to confirm them (one Fontanilla total that disagrees with its source line, one Binh row whose text runs together, and values the guides say may change when Practice Lab updates its tables).
+
+### Decisions So Far (Carter, December 8)
+
+- **A pilot only**, with one or two districts, before any statewide use.
+- **Counselor mode only.** No Instructor mode for the state cases.
+- **Version one has no hints.** The state cases are checked once at the end of each checkpoint, so one early mistake shows on many lines and a line hint would mislead. A failed line shows the answer key value and what the PDF printed. This is an exception to goal 2 for the state cases only.
+- **No question up front.** The case comes from the name on the PDF, as today. The counselor picks Core or Expanded; the "Did you pick the right step?" box catches a wrong choice.
+
+### What The Pilot Needs From The State
+
+1. One correct Practice Lab printout for each checkpoint (14 PDFs), to prove every reader and run the planted-mistake sweep.
+2. A state contact who confirms the answer keys and tells us when a key changes during the season.
+3. The pilot districts and a rough count of counselors.
+
+### Work On Our Side
+
+1. A reader for the answer key tables in the student guides, so the keys are imported, never typed.
+2. Readers for the forms Audit Pup does not read yet (Schedules 1-A, B and C), and key rows that name several lines for one amount ("1a, z", "16, 18").
+3. Seven case files with two steps each, and the tests over them.
+4. How the case menu shows two sets of cases (to decide: grouped headings, one list, or a separate pilot link).
+5. A short pilot section in the Users Guide, and a feedback route that is not only one inbox.
+
+### Open Questions
+
+- Which districts, how many counselors, and when the pilot starts.
+- Whether the pilot uses the same website or its own link.
+- Who answers counselors' questions during the pilot.
+- What we measure to decide whether to go further.
+
+### Risks
+
+- **Keys that change mid-season.** Exact matching marks a counselor wrong when Practice Lab has newer values than the key. We need a fast way to update a key.
+- **Support load.** Hundreds of counselors means more questions than D23's classes.
+- **Hosting.** Not a concern at pilot size: GitHub Pages serves the page, and each browser keeps a copy.
