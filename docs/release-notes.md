@@ -4,6 +4,8 @@ This is the one list of release notes. Audit Pup shows it under the Version butt
 
 How to edit it: change the words under a version, keep the headings as they are, and save. A new version goes at the top as `## <version>, <Month> <day>, <year>`, with any of the sections Added, Fixed, Changed, and What this version includes, each item starting with `* `. Write for counselors: plain words, no em dashes, and no user names.
 
+From the release after 1.1.0, each section is split for its two audiences: the counselors' changes under `#### For Counselors`, then the Instructor mode changes under `#### For Instructors` (leave out a list that has no items). Audit Pup shows both lists to everyone, under the headings For counselors and For instructors.
+
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
 ## 1.1.0, December 8, 2026

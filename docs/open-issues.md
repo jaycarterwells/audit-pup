@@ -4,7 +4,7 @@ Items that must be settled before the next release. Each one says what is known,
 
 ## Must resolve before the next release
 
-* Release notes layout (Carter, December 8): from the next release, counselor changes and Instructor mode changes go in separate lists. Waiting on Carter's choice of layout; then `source/release_notes_md.js`, the What's new list and `source/release_notes.js` learn it.
+Nothing open for the next release.
 
 ## Also pending (not blocking a release)
 
@@ -23,6 +23,10 @@ Items that must be settled before the next release. Each one says what is known,
 * Instructor mode phase 2 was released as 1.1.0 on December 8 (the saved-progress record for 1.1.0 is in `tests/fixtures/storage/`).
 
 ## Resolved
+
+### 5. Release notes layout, December 8, 2026
+
+* From the release after 1.1.0, each section of a version's notes (Added, Changed, Fixed) is split into a For Counselors list and a For Instructors list (Carter's choice: type first, then audience). Everyone sees both lists in What's new. The build refuses an item in neither.
 
 ### 4. The instructors' answers of December 8, 2026 (Instructor mode phase 2)
 
