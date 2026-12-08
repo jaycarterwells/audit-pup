@@ -4,7 +4,7 @@ Items that must be settled before the next release. Each one says what is known,
 
 ## Must resolve before the next release
 
-Nothing open for 1.1.0.
+* Release notes layout (Carter, December 8): from the next release, counselor changes and Instructor mode changes go in separate lists. Waiting on Carter's choice of layout; then `source/release_notes_md.js`, the What's new list and `source/release_notes.js` learn it.
 
 ## Also pending (not blocking a release)
 
@@ -20,7 +20,7 @@ Nothing open for 1.1.0.
 
 * Backlog (Carter, December 6): at each new build, move the comments added with the form from the Sheet's Form Responses tab into its Comments tab, so the instructors keep one list. Today Audit Pup reads both tabs, so nothing is lost meanwhile. When this is done, `check_library.js` could do the move (or list the rows to move) as part of copying the Sheet at release.
 
-* Instructor mode phase 2 is version 1.1.0 (Carter approved the merge to main, December 8). Done for the release: the Sheet copied with `node source/tools/check_library.js --sheet --save` (version 5, 155 comments, the same as the built-in copy), and the architecture document updated (the comment library is no longer planned; Control files: the Sheet and the second golden return). Carter publishes the draft release.
+* Instructor mode phase 2 was released as 1.1.0 on December 8 (the saved-progress record for 1.1.0 is in `tests/fixtures/storage/`).
 
 ## Resolved
 
