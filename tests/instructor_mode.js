@@ -7,7 +7,10 @@ const { chromium }=require('playwright'); const path=require('path'), fs=require
 const PAGE=path.join(__dirname,'..','source','tax-aide-quinn-checker.html'), OUT=path.join(__dirname,'output'); fs.mkdirSync(OUT,{recursive:true});
 const JD=path.join(__dirname,'fixtures','instructor');
 const { open, reload, offline, sheetStandIn, noUpdateCheck, servePage }=require('./page');
-const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ready',null,{timeout:180000});
+// waits for the report; when another counselor's file asks whether to start a new report, answers yes
+const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(document.getElementById('ireport').dataset.state),null,{timeout:180000});
+  if(await p.evaluate(()=>document.getElementById('ireport').dataset.state==='ask')){ await p.click('#iasknew');
+    await p.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ready',null,{timeout:180000}); } };
 (async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1366,height:768}}); await offline(ctx);
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   const SITE=await servePage(ctx,PAGE); await open(p,SITE);
@@ -162,11 +165,23 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   let s1=await st();
   expect('a second file with the same initials adds to the report, and the cases line lists what it has', s1.who==='Counselor: JD' && s1.heads===2 && !s1.fresh &&
     s1.cases==='Cases in this report: Parks and Quinn (2 of 5). Not added yet: Baylor, Graham and Kent.', JSON.stringify(s1));
-  await p3.setInputFiles('#ifile',[path.join(JD,'CD Quinn.pdf')]); await reportReady(p3);
+  // a report without all five cases is not cleared without asking (Carter, December 8)
+  await p3.setInputFiles('#ifile',[path.join(JD,'CD Quinn.pdf')]);
+  await p3.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ask');
+  const ask=(await p3.textContent('#iask')).replace(/\s+/g,' ');
+  expect('a file for another counselor asks before clearing a report that does not have all five cases, and says what it has',
+    /^Start a new report\? The file you added is named for CD, but the report on screen is for JD and has only Parks and Quinn \(2 of 5 cases; Baylor, Graham and Kent are not added\)\. Starting a new report clears it\. ?Start a new report for CD Keep the report for JD$/.test(ask.trim()), ask);
+  await p3.click('#iaskkeep');
+  s1=await st();
+  expect('Keep the report leaves the report as it was', s1.who==='Counselor: JD' && s1.heads===2 && !(await p3.$('#iask')), JSON.stringify(s1));
+  await p3.setInputFiles('#ifile',[path.join(JD,'CD Quinn.pdf')]);
+  await p3.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ask');
+  await p3.click('#iasknew'); await reportReady(p3);
   s1=await st();
   expect('a file with other initials starts a new report and says which cases the cleared one had', s1.who==='Counselor: CD' && s1.heads===1 &&
     /^A new report was started\. These files are named for CD, so the report for JD was cleared\. It had Parks and Quinn; Baylor, Graham and Kent were not added\./.test(s1.fresh), JSON.stringify(s1));
-  await p3.setInputFiles('#ifile',[path.join(JD,'CD Kent.pdf'),path.join(JD,'JD Kent.pdf')]); await reportReady(p3);
+  await p3.setInputFiles('#ifile',[path.join(JD,'CD Kent.pdf'),path.join(JD,'JD Kent.pdf')]);
+  await p3.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ask'); await p3.click('#iasknew'); await reportReady(p3);
   s1=await st();
   expect('one drop with files for two counselors names both', /^These files are named for different counselors: CD and JD\./.test(s1.mixed), JSON.stringify(s1));
   await b.close();

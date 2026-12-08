@@ -64,14 +64,16 @@ window.addEventListener('drop',function(e){ if(!instructorOn()) return; e.preven
    had. One drop holding files with different initials gets a yellow box naming them. */
 var instrNotice=null, instrMixed=null;
 function caseNames(){ return CASES.map(function(c){ return c.short; }); }
-async function addInstructorFiles(files){
+async function addInstructorFiles(files,confirmed){
   var names=files.map(function(f){ return f.name; }), newWho=studentInitials(names,caseNames());
   var oldWho=instrFiles.length ? studentInitials(instrFiles.map(function(f){ return f.name; }),caseNames()) : null;
-  instrNotice=null;
   if(oldWho!==null && newWho!==oldWho){
-    instrNotice={was:oldWho, now:newWho, had:instrFiles.filter(function(f){ return f.caseId; }).map(function(f){ return caseShort(f.caseId); }).sort()};
+    var had=instrFiles.filter(function(f){ return f.caseId; }).map(function(f){ return caseShort(f.caseId); }).sort();
+    /* a report that does not have all five cases yet is not cleared without asking (Carter, December 8) */
+    if(had.length<caseNames().length && !confirmed){ askNewReport(files,oldWho,newWho,had); return; }
+    instrNotice={was:oldWho, now:newWho, had:had};
     instrFiles=[];
-  }
+  } else instrNotice=null;
   var each={}; names.forEach(function(n){ var i=fileInitials(n,caseNames()); if(i) each[i]=1; });
   instrMixed=Object.keys(each).length>1 ? Object.keys(each).sort() : null;
   instrReport.dataset.state='busy';
@@ -226,6 +228,23 @@ function caseHeadline(r){
   if(nm) parts.push(nm+' page'+(nm===1?'':'s')+' missing');
   if(ne) parts.push(ne+' extra page'+(ne===1?'':'s'));
   return parts.join(', ');
+}
+/* Ask before clearing a report that does not have all five cases: the report stays on screen under the question */
+function askNewReport(files,oldWho,newWho,had){
+  var old=document.getElementById('iask'); if(old) old.remove();
+  var miss=caseNames().filter(function(c){ return had.indexOf(c)<0; }).sort(), box=document.createElement('div');
+  box.className='ireview iask'; box.id='iask'; box.setAttribute('role','alertdialog'); box.setAttribute('aria-labelledby','iasktitle');
+  var was=oldWho==='Unknown' ? 'the files already in this report' : oldWho, now=newWho==='Unknown' ? 'other initials' : newWho;
+  box.innerHTML='<b id="iasktitle">Start a new report?</b> '+esc('The file'+(files.length===1?' you added is':'s you added are')+' named for '+now+
+    ', but the report on screen is for '+was+' and has only '+listWords(had)+' ('+had.length+' of '+caseNames().length+' cases; '+listWords(miss)+
+    (miss.length===1?' is':' are')+' not added). Starting a new report clears it.')+
+    '<div class="iaskbtns"><button type="button" class="choose" id="iasknew">Start a new report for '+esc(now)+'</button> '+
+    '<button type="button" class="choose" id="iaskkeep">Keep the report for '+esc(was)+'</button></div>';
+  instrReport.insertBefore(box,instrReport.firstChild);
+  document.getElementById('iasknew').addEventListener('click',function(){ box.remove(); addInstructorFiles(files,true); });
+  document.getElementById('iaskkeep').addEventListener('click',function(){ box.remove(); instrReport.dataset.state='ready'; });
+  document.getElementById('iasknew').focus();
+  instrReport.dataset.state='ask';
 }
 /* the five cases, and which of them this report has so far */
 function casesLine(){
