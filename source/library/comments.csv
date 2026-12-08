@@ -32,8 +32,8 @@ Baylor,N,Schedule CA (540),Line 8z,"The $600 adjustment for a non-qualified HSA 
 Baylor,N,Form 8889,Line 9,"On the Health Savings Account screen, $1,000 was entered as an employer contribution to an Archer MSA account for 2025. That is not correct. The $1,000 employer contribution from W-2 Box 12, code W, is recorded on Form 8889 automatically.",Active
 Baylor,O,Form 8863,Student,"Michael was the student, not William.",Active
 Baylor,O,Form 8863,Line 23,"The problem says Michael did not receive a 1098-T for the prior year, but the TaxSlayer box for a 1098-T received in the prior year was checked Yes.",Active
-Baylor,S,,Direct debit,"The Interview Notes say that if he owes, the amount should be taken from his checking account. 'Mail A Check' was selected. Please enter the direct debit information.",Active
-Baylor,S,Return summary,Direct debit,The wrong routing number and bank account number were entered for the direct debit of the amount owed.,Active
+Baylor,R,,Direct debit,"The Interview Notes say that if he owes, the amount should be taken from his checking account. 'Mail A Check' was selected. Please enter the direct debit information.",Active
+Baylor,R,Return summary,Direct debit,The wrong routing number and bank account number were entered for the direct debit of the amount owed.,Active
 Graham,,Form 2106,Whole page,"Extra form: the return has a form in TaxSlayer titled 'Expenses for Reservists and Performing Artists', which makes a blank IRS Form 2106 in the return. Unused forms should always be deleted.",Active
 Graham,A,Form 1040,Name,"The Interview Notes say, in bold, to read the Duck Book under 'Social Security Number' in 'Starting a New Return' before starting this return. It explains that Stacey should be the taxpayer and Sean the spouse.",Active
 Graham,A,Return summary,Birth date,"Typo in Sean's birth date: it should be 9/8/1951.",Active

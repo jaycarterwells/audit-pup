@@ -4,9 +4,8 @@
 // One comment cannot be seen in any PDF and is listed as such: Kent Step N (the sales tax worksheet in TaxSlayer was
 // left incomplete, but the printed worksheet page is the same as the golden one).
 const { expect }=require('./expect');
-const { loadCompare, goldenPages, studentFile, readPdf }=require('./instructor');
+const { loadCompare, goldenPages, goldenSets, studentFile, readPdf }=require('./instructor');
 const E=loadCompare();
-const GRAHAM=E.CASES ? E.CASES.find(c=>c.id==='graham') : global.CASES.find(c=>c.id==='graham');
 const row=(name,golden,student)=>r=>r.rows.some(d=>name.test(d.name) && golden.test(d.golden) && student.test(d.student));
 const missing=name=>r=>r.missingPages.some(p=>name.test(p.name));
 const COMMENTS={
@@ -59,7 +58,6 @@ const COMMENTS={
       const sc=re=>r.rows.find(d=>/Schedule C/.test(d.name) && re.test(d.label));
       expect('graham: Schedule C lines 10 and 23 are listed and tagged Placement may vary', sc(/^10 Commissions/).mayVary===true && sc(/^23 Taxes/).mayVary===true);
       expect('graham: Schedule C questions are listed and not tagged', !sc(/vehicle available/).mayVary && !sc(/acquired this business/).mayVary);
-      expect('graham: JD did not enter the Step R2 itemized list, so there is no review box', !E.reviewFlags(r,GRAHAM.review).length);
     }
     expect(`${c}: the report header knows when the PDF was printed`, r.printed==='11/19/2026', r.printed);
   }
@@ -74,17 +72,48 @@ const COMMENTS={
   for(const [label,want] of [['10 Commissions and fees . 10',true],['23 Taxes and licenses 23',true],['b Other 16b',false],['22 Supplies (not included in Part III) 22',false],
       ['8 Advertising . . . 8',false],['9 Car and truck expenses 9',false],['28 Total expenses 28',false],['31 Net profit or (loss) 31',false],['1 Gross receipts or sales 1',false]])
     expect(`Schedule C "${label}" ${want?'is':'is not'} tagged Placement may vary`, E.placementMayVary('Schedule C (Form 1040)',label)===want);
-  // Graham: a return with the Step R2 itemized list (Schedule A line 17 changed on a copy of the golden file) gets the review box
-  const gg=goldenPages('graham',E), it=JSON.parse(JSON.stringify(gg)); let n17=0;
-  it.forEach(p=>{ if(/^Schedule A/.test(E.pageName(p))) p.items.forEach(i=>{ if(i.s==='3475'){ i.s='9525'; n17++; } }); });
-  const rv=E.reviewFlags(E.compareReturn(gg,it),GRAHAM.review);
-  expect('graham: Schedule A line 17 of $9,525 shows the Step R2 review box naming both amounts, and the row is still listed', n17===1 && rv.length===1 &&
-    /line 17 is \$9,525 on this return; the golden file has \$3,475/.test(rv[0].text) && E.compareReturn(gg,it).rows.length===1, JSON.stringify(rv));
+  // Graham has two golden returns, with and without the Step R2 itemized list (Carter, December 8): each counselor's return
+  // is compared with the one it matches best. The second takes only Schedule A, Schedule CA (540) and the Sales tax
+  // worksheet from the instructors' "JA Graham with itemized.pdf".
+  const gsets=goldenSets('graham',E), gv=gsets[1].pages;
+  expect('graham: the itemized golden return is the golden file with Schedule A, two Schedule CA (540) pages and the Sales tax worksheet from the second file',
+    gsets.length===2 && gv.length===gsets[0].pages.length+1 && [22,55,56].every(n=>gv[n-1].items!==gsets[0].pages[n-1].items) &&
+    E.shownName(gv[21])==='Schedule A' && E.shownName(gv[54])==='Schedule CA (540)' && E.shownName(gv[55])==='Schedule CA (540)' && E.shownName(gv[gv.length-1])==='Sales tax worksheet');
+  const vd=E.compareReturn(gsets[0].pages,gv);
+  expect('graham: the itemized golden return has Schedule A line 17 of $10,912 and line 5a of $1,437 (the second file prints these)',
+    vd.rows.some(d=>d.name==='Schedule A' && /\b17$/.test(d.label) && d.golden==='3475' && d.student==='10912') && vd.rows.some(d=>d.name==='Schedule A' && d.student==='X 1437'));
+  expect('graham: the itemized golden return against itself shows nothing', !E.compareReturn(gv,JSON.parse(JSON.stringify(gv))).rows.length);
+  for(const [who,want] of [['JD',''],['CD',''],['AB','itemized']]){
+    const b=E.bestGolden(gsets, await readPdf(studentFile('graham',who),E));
+    expect(`graham: counselor ${who} is compared with ${want?'the golden file with the itemized list':'the golden file'}`, b.set.id===want, b.set.id);
+    if(who==='AB') expect('graham: AB\'s Sales tax worksheet is not an extra page against the itemized golden return, and AB\'s own Schedule A amounts are still rows',
+      !b.result.extraPages.some(x=>x.name==='Sales tax worksheet') && b.result.rows.some(d=>d.name==='Schedule A' && d.golden==='1517' && d.student==='6034'));
+  }
   // the street rule covers only a street type written out or abbreviated in an address (Carter, November 29)
   const street=E.UNREPORTED.find(x=>x.id==='street');
   for(const [g,st,want] of [['8899 E 56TH STREET','8899 E 56TH ST',true],['123 MAIN AVE.','123 MAIN AVENUE',true],['12 OAK COURT','12 OAK CT',true],
       ['516 FREMONT RD','516 FREEMONT RD',false],['12 OAK CT','12 OAK LN',false],['12 ELM ST','13 ELM STREET',false],['MARY COURT','MARY CT',false]])
     expect(`the street rule ${want?'covers':'does not cover'} "${g}" and "${st}"`, !!street.test(g,st,2025,{})===want);
+  // the instructors' December 5 answers: directions, middle initials only off the Form 1040, the Due Diligence line, and
+  // the first 6 characters of a payer's or employer's name or address on a W-2 or 1099 (never digits, never the family)
+  const rule=id=>E.UNREPORTED.find(x=>x.id===id), ctx=(form,person)=>({form, person:person||(()=>false)});
+  for(const [g,st,want] of [['50 SOUTH LASALLE ST','50 S LASALLE ST',true],['NORTHWEST','NW',true],['8899 E 56TH ST','8899 EAST 56TH STREET',true],
+      ['50 S LASALLE ST','50 N LASALLE ST',false],['50 SOUTH LASALLE ST','50 SOUTH LASALE ST',false],['JOHN N SMITH','JOHN NORTH SMITH',false]])
+    expect(`the direction rule ${want?'covers':'does not cover'} "${g}" and "${st}"`, !!rule('direction').test(g,st,2025,{})===want);
+  expect('a middle initial is reported on the Form 1040 and unreported on another form', !rule('initial').test('JANE B','JANE',2025,ctx('Form 1040')) &&
+    !rule('initial').test('JANE B','JANE',2025,ctx('Form 1040-SR')) && rule('initial').test('JANE B KENT','JANE KENT',2025,ctx('Return summary')));
+  expect('a letter in an address is never a middle initial', !rule('initial').test('772 N PACIFIC ST','772 PACIFIC ST',2025,ctx('Form W-2')));
+  expect('the Due Diligence line on the Return summary is unreported, on either side, and nothing else on that line',
+    rule('duediligence').test('','FORM 8867 (DUE DILIGENCE CHECKLIST)',2025,ctx('Return summary')) && rule('duediligence').test('FORM 8867 (DUE DILIGENCE CHECKLIST)','',2025,ctx('Return summary')) &&
+    !rule('duediligence').test('','FORM 8867 (DUE DILIGENCE CHECKLIST)',2025,ctx('Form 1040')) && !rule('duediligence').test('','FORM 8812',2025,ctx('Return summary')));
+  const six=rule('six');
+  for(const [form,g,st,want] of [['Form 1099-MISC','EL DORADO ARTS COUNCIL','EL DORADO ARTS COUNCILE',true],['Form W-2','PLACER COUNTY SCHOOLS','PLACER CNTY SCHOOLS',true],
+      ['Form 1099-R','772 PACIFIC ST','772 PACIFC ST',true],['Form 1099-R','PLACERVILLE CA 95667','PLACERVILLE CA 95666',false],['Form 1099-R','WELLS FARGO','WELLS FARGA',true],['Form 1099-R','WELLS','WELLZ',false],
+      ['Form 1099-R','US BANK NA','WELLS FARGO NA',false],['Form 2441','FIRST LUTHERAN','FIRST LUTHERAN CHURC',false],['Form 1040','EL DORADO ARTS COUNCIL','EL DORADO ARTS COUNCILE',false],
+      ['Form 1099-R','Distributions','Distributionz',false],['Form 1099-R','36-3314600 UNITED STATES','36-3314600 UNITED STATEZ',true]])
+    expect(`the first 6 characters rule ${want?'covers':'does not cover'} "${g}" and "${st}" on ${form}`, !!six.test(g,st,2025,ctx(form))===want);
+  expect('the first 6 characters rule never covers the taxpayer, spouse or a dependent',
+    !six.test('STACEY A GRAHAM','STACEY A GRAHM',2025,ctx('Form W-2',E.personTest(goldenPages('graham',E)))) && six.test('UNITED STATES RAILROAD','UNITED STATES RAILROAX',2025,ctx('Form W-2',E.personTest(goldenPages('graham',E)))));
   expect('the student initials come from the file names', E.studentInitials(['JD Quinn.pdf','JD Kent.pdf'],['Quinn','Kent'])==='JD' &&
     E.studentInitials(['JD Quinn.pdf','AB Kent.pdf'],['Quinn','Kent'])==='Unknown' && E.studentInitials(['final.pdf'],['Quinn'])==='Unknown');
   // counselor CD (five Quality Review PDFs, December 5): real mistakes must stay rows, even among forms entered in a
@@ -93,10 +122,36 @@ const COMMENTS={
   for(const c of ['graham','kent','parks','quinn']) cd[c]=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c,'CD'),E));
   expect('CD quinn: no rows or page changes', !cd.quinn.rows.length && !cd.quinn.missingPages.length && !cd.quinn.extraPages.length);
   expect('CD graham: 1099-R box 5 of $550 for $650 is a row', row(/Form 1099-R/,/^650$/,/^550$/)(cd.graham));
-  expect('CD graham: benefits under the spouse with a $345 total instead of $534 stay reported', row(/Return summary/,/534$/,/^$/)(cd.graham) && row(/Return summary/,/^$/,/345$/)(cd.graham));
+  // forms and lists in any order (the D23 lead instructor, December 8): CD entered the 1099-Rs and the dependents in another order
+  expect('CD graham: 1099-Rs printed two to a page in another order pair by payer (no payer name rows)', !cd.graham.rows.some(d=>/Form 1099-R/.test(d.name) && /BANK/.test(d.golden+d.student)));
+  expect('CD graham: the return summary list in another order shows no row for its order', !cd.graham.rows.some(d=>/Return summary/.test(d.name) && /BANK/.test(d.golden+d.student)));
+  expect('CD graham: dependents entered in another order show no row on Form 1040 or CA Form 540', !cd.graham.rows.some(d=>/^(Form 1040|CA Form 540)/.test(d.name)));
+  expect('CD graham: a row on the second 1099-R of a page is drawn on its own page and place', cd.graham.rows.some(d=>/Form 1099-R/.test(d.name) && d.golden==='650' && d.y<400));
+  { const g=goldenPages('graham',E), copy=()=>JSON.parse(JSON.stringify(g,(k,v)=>k==='cmpItems' ? undefined : v)), swap=copy(), f=swap[12];
+    // the two SSNs swapped but not the names: a real difference, reported
+    f.items.forEach(i=>{ if(i.s==='014-00-2025') i.s='013-00-2025'; else if(i.s==='013-00-2025') i.s='014-00-2025'; });
+    expect('a dependent\'s SSN swapped with another\'s stays reported', E.compareReturn(g,swap).rows.some(d=>/^Form 1040/.test(d.name) && /JOSHUA/.test(d.golden+d.student)));
+    // taxpayer and spouse swapped on the 1040 stays reported
+    const ts=copy(), p1=ts[12], tp=p1.items.filter(i=>/^STACEY/.test(i.s)), sp=p1.items.filter(i=>/^SEAN/.test(i.s));
+    if(tp.length && sp.length){ const y=tp[0].y; tp.forEach(i=>i.y=sp[0].y); sp.forEach(i=>i.y=y); }
+    expect('taxpayer and spouse swapped on Form 1040 stay reported', tp.length && sp.length && E.compareReturn(g,ts).rows.some(d=>/^Form 1040/.test(d.name)));
+    // a return summary entry moved with a wrong amount is one row, the amount
+    const rs=copy(), r2=rs[1], us=r2.items.filter(i=>/US BANK/.test(i.s))[0];
+    const usRow=us && r2.items.filter(i=>Math.abs(i.y-us.y)<=3), wfI=r2.items.filter(i=>/WELLS FARGO/.test(i.s))[0], wfRow=wfI && r2.items.filter(i=>Math.abs(i.y-wfI.y)<=3);
+    if(usRow && wfRow){ const a=usRow[0].y, b=wfRow[0].y; usRow.forEach(i=>{ if(!/^\d+\.$/.test(i.s)) i.y=b; }); wfRow.forEach(i=>{ if(!/^\d+\.$/.test(i.s)) i.y=a; });
+      const amt=wfRow.filter(i=>/^\d{3,}$/.test(i.s)).pop(); if(amt) amt.s=String(+amt.s+1); }
+    const rr=E.compareReturn(g,rs).rows.filter(d=>/Return summary/.test(d.name));
+    expect('a return summary entry in another place with a wrong amount is one row, the amount', usRow && wfRow && rr.length===1 && /^\d+$/.test(rr[0].student)); }
+  expect('CD graham: benefits under the spouse with a $345 total instead of $534 stay reported', row(/Return summary/,/^534$/,/^345$/)(cd.graham));
   expect('CD graham: the missing Simplified Method Worksheet is a missing page', cd.graham.missingPages.length===1);
   expect('CD parks: the apartment number left out is a row on the return summary', row(/Return summary/,/APT 101/,/WHAT WAY$/)(cd.parks));
-  expect('CD kent: Jane\'s middle initial left out is unreported today (the instructors are asked about names, December 5)', cd.kent.unreported.filter(u=>u.rule==='initial').length===2);
+  expect('CD graham: 50 SOUTH LASALLE ST for 50 S LASALLE ST on a 1099-R is unreported (a direction abbreviated)', cd.graham.unreported.some(u=>u.rule==='direction' && /50 SOUTH LASALLE ST/.test(u.golden)));
+  const jdp=E.compareReturn(goldenPages('parks',E), await readPdf(studentFile('parks'),E)), jdParks=()=>jdp;
+  expect('JD parks: ARTS COUNCILE on the 1099-MISC is unreported (first 6 characters), and still reported where it prints on Schedule CA',
+    jdParks().unreported.some(u=>u.rule==='six' && u.name==='Form 1099-MISC') && jdParks().rows.some(r=>/ARTS COUNCILE/.test(r.student)));
+  // middle initials (the instructors, December 5): reported on the Form 1040 and its dependents, unreported on other forms
+  expect('CD kent: Jane\'s middle initial left out is reported on the Form 1040', cd.kent.rows.some(r=>r.name==='Form 1040' && r.golden==='JANE B' && r.student==='JANE'), JSON.stringify(cd.kent.rows.filter(r=>/JANE/.test(r.golden))));
+  expect('CD kent: Jane\'s middle initial left out is unreported on the Return summary', cd.kent.unreported.some(u=>u.rule==='initial' && u.name==='Return summary' && /JANE B KENT/.test(u.golden)));
   // page names (Carter, December 5): every golden page has a name Audit Pup is sure of, or one given by hand in the case
   // file, never both; a counselor's extra page it cannot name for sure is listed for the instructor to check by hand
   for(const c of ['quinn','baylor','graham','parks','kent']){

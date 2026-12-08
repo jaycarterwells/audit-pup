@@ -12,6 +12,11 @@ function goldenJson(c){ return JSON.parse(fs.readFileSync(path.join(ROOT,'cases'
 // the golden pages exactly as the page builds them from golden.json (instructor.js goldenPages)
 function goldenPages(c,E){ const names=((E.CASES||global.CASES).find(x=>x.id===c)||{}).goldenPageNames||{};
   return goldenJson(c).pages.map((p,i)=>{ const items=p.map(a=>({x:a[0],y:a[1],s:a[2]})); return {page:i+1, form:E.classifyPage(items), items, title:names[i+1]}; }); }
+// every golden return of a case, as instructor.js goldenSets builds them: the golden file, then its variants
+function goldenSets(c,E){ const base=goldenPages(c,E), cs=(E.CASES||global.CASES).find(x=>x.id===c)||{};
+  return [{id:'', name:'the golden file', pages:base}].concat((cs.goldenVariants||[]).map(v=>{
+    const other=JSON.parse(fs.readFileSync(path.join(ROOT,'cases',c,'golden_'+v.id+'.json'),'utf8')).pages.map((p,i)=>{ const items=p.map(a=>({x:a[0],y:a[1],s:a[2]})); return {page:i+1, form:E.classifyPage(items), items}; });
+    return {id:v.id, name:v.name, pages:E.goldenVariant(base,other,v)}; })); }
 const studentFile=(c,who='JD')=>path.join(__dirname,'fixtures','instructor',`${who} ${CASE_FILES[c]}.pdf`);
 const goldenPdf=c=>path.join(ROOT,'cases',c,`${CASE_FILES[c]}_Golden.pdf`);
-module.exports={ loadCompare, goldenPages, goldenJson, studentFile, goldenPdf, readPdf, CASES:Object.keys(CASE_FILES) };
+module.exports={ loadCompare, goldenPages, goldenSets, goldenJson, studentFile, goldenPdf, readPdf, CASES:Object.keys(CASE_FILES) };

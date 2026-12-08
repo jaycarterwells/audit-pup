@@ -66,7 +66,7 @@ for(const f of files){
   for(const re of SECRET) expect(`${f} has no secret (${re.source.slice(0,24)})`, !re.test(t));
   const mails=(t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[a-z]{2,}/g)||[]).filter(m=>m!==OWNER_EMAIL && !/^noreply@/.test(m) && !/\.gov$/.test(m));   // addresses printed on government forms are not people
   expect(`${f} has no email address but the owner's`, !mails.length, mails.slice(0,3).join(', '));
-  if(/golden\.json$/.test(f)) continue;   // the golden returns hold only made-up practice taxpayers
+  if(/golden(_[a-z]+)?\.json$/.test(f)) continue;   // the golden returns hold only made-up practice taxpayers
   const words=t.toLowerCase().match(/[a-z]+/g)||[];
   const hit=words.some((w,i)=>NAMES.has(sha(w)) || (i+1<words.length && NAMES.has(sha(w+' '+words[i+1]))));
   expect(`${f} names no real person but the owner`, !hit, 'a name on the list came back: use the role instead');

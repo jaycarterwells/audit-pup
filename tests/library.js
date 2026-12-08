@@ -91,7 +91,7 @@ expect('format check: the likely name never guesses another form number', !E.lib
 }
 expect('format check: every problem is found', found.length===6 && found.every(x=>x.level==='fix'), JSON.stringify(found));
 // the built-in copy: these are known and listed in docs/open-issues.md; any other row with a problem fails here
-const KNOWN_ISSUES=['35 fix','36 fix'];
+const KNOWN_ISSUES=[];
 const builtIssues=E.checkLibrary(built,known).map(x=>x.row+' '+x.level);
 expect('format check: the built-in copy has only its known issues (see docs/open-issues.md)', JSON.stringify(builtIssues)===JSON.stringify(KNOWN_ISSUES), JSON.stringify(builtIssues));
 
@@ -211,7 +211,7 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   expect('no Sheet set: the built-in copy, no warning, no network call', r.from==='built-in' && !r.warning && !asked);
   E.LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; E.LIBRARY_SOURCE.version='https://example.invalid/version.csv'; E.LIBRARY_SOURCE.added='https://example.invalid/added.csv';
   r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
-  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 4 \(December 5, 2026\), built into this version/.test(r.warning||''), r.warning);
+  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 5 \(December 8, 2026\), built into this version/.test(r.warning||''), r.warning);
   const sheet=global.LIBRARY_SNAPSHOT.comments+'Kent,A,Form 1040,First name,A new comment from the Sheet.,Active\n';
   const formTab='Timestamp,Case,Step,Form,Line or box,Comment\n12/9/2026 9:00:00,Kent,B,,,Added with the form.\n';
   r=await E.loadLibrary(u=>Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':/added/.test(u)?formTab:sheet),s,global.LIBRARY_SNAPSHOT,NAMES,1000);

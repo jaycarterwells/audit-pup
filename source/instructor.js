@@ -18,8 +18,16 @@ function goldenPages(caseId){
   if(instrGolden[caseId]) return instrGolden[caseId];
   var g=GOLDEN_DATA[caseId]; if(!g) return null;
   var names=(caseOf(caseId)||{}).goldenPageNames||{};
-  instrGolden[caseId]=g.pages.map(function(p,i){ var items=p.map(function(a){ return {x:a[0], y:a[1], s:a[2]}; }); return {page:i+1, form:classifyPage(items), items:items, title:names[i+1]}; });
+  instrGolden[caseId]=dataPages(g,names);
   return instrGolden[caseId];
+}
+function dataPages(g,names){ return g.pages.map(function(p,i){ var items=p.map(function(a){ return {x:a[0], y:a[1], s:a[2]}; }); return {page:i+1, form:classifyPage(items), items:items, title:(names||{})[i+1]}; }); }
+/* every golden return of a case: the golden file, then its variants (Graham with the Step R2 itemized list) */
+function goldenSets(caseId){
+  var base=goldenPages(caseId); if(!base) return [];
+  return [{id:'', name:'the golden file', pages:base}].concat(((caseOf(caseId)||{}).goldenVariants||[]).map(function(v){
+    var key=caseId+':'+v.id; if(!instrGolden[key]) instrGolden[key]=goldenVariant(base,dataPages(GOLDEN_DATA[key]),v);
+    return {id:v.id, name:v.name, pages:instrGolden[key]}; }));
 }
 
 /* ----- passcode ----- */
@@ -69,9 +77,9 @@ async function addInstructorFiles(files){
       entry.caseId=caseOfPages(CASES,pages);
       if(entry.caseId){ working(i,'the '+caseShort(entry.caseId)+' case'); await new Promise(function(r){ setTimeout(r,0); }); }
       if(!entry.caseId) throw new Error('Audit Pup could not tell which case this PDF is for from the name on its Form 1040.');
-      var golden=goldenPages(entry.caseId);
-      if(!golden) throw new Error('There is no golden file for this case.');
-      entry.result=compareReturn(golden,pages);
+      var sets=goldenSets(entry.caseId);
+      if(!sets.length) throw new Error('There is no golden file for this case.');
+      var best=bestGolden(sets,pages); entry.result=best.result; entry.golden=best.set; entry.goldenChoices=sets.length;
     }catch(err){ entry.err=err && err.message ? err.message : 'This PDF could not be read.'; }
     instrFiles=instrFiles.filter(function(x){ return !(entry.caseId && x.caseId===entry.caseId) && x.name!==entry.name; });
     instrFiles.push(entry);
@@ -182,13 +190,6 @@ function copyLetter(){
 /* ----- the report ----- */
 function caseShort(id){ var c=CASES.filter(function(x){ return x.id===id; })[0]; return c ? c.short : id; }
 function ruleName(id){ if(id==='mixed') return 'More than one kind on the unreported list'; var r=UNREPORTED.concat(UNREPORTED_PAIRS).filter(function(x){ return x.id===id; })[0]; return r ? r.name : id; }
-/* a case's review notes (Graham's Step R2 itemized list) for this result */
-/* extra pages Audit Pup cannot name for sure: the instructor checks them by hand and tells Carter (December 5) */
-function unknownTitle(r){ return r.unidentified.length===1 ? 'A page Audit Pup cannot identify' : r.unidentified.length+' pages Audit Pup cannot identify'; }
-function unknownText(r){ var one=r.unidentified.length===1;
-  return 'Page'+(one?' ':'s ')+r.unidentified.join(', ')+' of this PDF '+(one?'is':'are')+' not in the golden file, and Audit Pup cannot tell which form '+(one?'it is':'they are')+
-    ', so '+(one?'it is':'they are')+' listed as extra and not compared line by line. Check '+(one?'it':'them')+' by hand, and send Carter Wells the case and page number so Audit Pup can name '+(one?'it':'them')+'.'; }
-function caseReview(f){ return reviewFlags(f.result, (caseOf(f.caseId)||{}).review); }
 /* cases in alphabetical order by name; files Audit Pup could not read come last */
 function reportOrder(){
   return instrFiles.slice().sort(function(a,b){ var na=a.caseId?caseShort(a.caseId):'~'+a.name, nb=b.caseId?caseShort(b.caseId):'~'+b.name; return na<nb?-1:na>nb?1:0; });
@@ -198,6 +199,13 @@ function studentLine(){
   var printed={}; instrFiles.forEach(function(f){ if(f.result && f.result.printed) printed[f.result.printed]=true; });
   return {who:who, printed:Object.keys(printed)};
 }
+/* extra pages Audit Pup cannot name for sure: the instructor checks them by hand and tells Carter (December 5) */
+function unknownTitle(r){ return r.unidentified.length===1 ? 'A page Audit Pup cannot identify' : r.unidentified.length+' pages Audit Pup cannot identify'; }
+function unknownText(r){ var one=r.unidentified.length===1;
+  return 'Page'+(one?' ':'s ')+r.unidentified.join(', ')+' of this PDF '+(one?'is':'are')+' not in the golden file, and Audit Pup cannot tell which form '+(one?'it is':'they are')+
+    ', so '+(one?'it is':'they are')+' listed as extra and not compared line by line. Check '+(one?'it':'them')+' by hand, and send Carter Wells the case and page number so Audit Pup can name '+(one?'it':'them')+'.'; }
+/* a case with two golden returns says which one this return is compared with, since it matches it best */
+function goldenLine(f){ return 'Compared with '+f.golden.name+', which this return matches best.'; }
 function caseHeadline(r){
   var pc=function(list){ return list.reduce(function(s,p){ return s+1+p.also.length; },0); }, nm=pc(r.missingPages), ne=pc(r.extraPages);
   var n=r.rows.length, parts=[n===0?'no differences':n+' difference'+(n===1?'':'s')];
@@ -216,7 +224,7 @@ function renderInstructor(){
     if(f.err){ h+='<h3>'+esc(f.name)+'</h3><p class="ierr">'+esc(f.err)+'</p></section>'; return; }
     var r=f.result, forms={};
     h+='<h3>'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3><div class="ifile">'+esc(f.name)+'</div>';
-    caseReview(f).forEach(function(v){ h+='<div class="ireview" role="note"><b>'+esc(v.title)+'</b> '+esc(v.text)+'</div>'; });
+    if(f.goldenChoices>1) h+='<div class="ifile igolden">'+esc(goldenLine(f))+'</div>';
     if(r.unidentified.length) h+='<div class="ireview iunknown" role="note"><b>'+unknownTitle(r)+'</b> '+esc(unknownText(r))+'</div>';
     if(r.missingPages.length||r.extraPages.length||r.rows.length){
       h+='<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th><th scope="col">The spot</th></tr></thead><tbody>';
@@ -275,8 +283,7 @@ function reportText(){
   var s=studentLine(), out=['Audit Pup Instructor report','Counselor: '+s.who+(s.printed.length?' (printed '+s.printed.join(', ')+')':''),''];
   reportOrder().forEach(function(f){
     if(f.err){ out.push(f.name+': '+f.err,''); return; }
-    var r=f.result; out.push(caseShort(f.caseId)+': '+caseHeadline(r));
-    caseReview(f).forEach(function(v){ out.push('  '+v.title+' '+v.text); });
+    var r=f.result; out.push(caseShort(f.caseId)+': '+caseHeadline(r)); if(f.goldenChoices>1) out.push(goldenLine(f));
     r.missingPages.forEach(function(p){ out.push('  Missing page: '+p.name); });
     r.extraPages.forEach(function(p){ out.push('  Extra page: '+p.name+' (p. '+[p.page].concat(p.also).join(', ')+')'); });
     if(r.unidentified.length) out.push('  '+unknownTitle(r)+': '+unknownText(r));

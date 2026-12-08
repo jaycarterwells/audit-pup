@@ -4,7 +4,13 @@
    rule; it is then counted and listed, closed, under its case, so nothing is lost. To add or change a rule, change it
    here and in the architecture document's Unreported differences table, then run tests/compare_golden.js (the compare
    sweep must still print 0 hidden).
-   g is the golden file's text, s the counselor's, taxYear the return's tax year, ctx what the row's label words say. */
+   g is the golden file's text, s the counselor's, taxYear the return's tax year, ctx what Audit Pup knows about the row:
+   form (the page's name), the label words (pinRow, preparerRow), field (the whole printed field the difference is in,
+   {g, s}) and person(text) (the text names the taxpayer, spouse or a dependent, or is printed on the golden Form 1040).
+   A rule marked oneSide may cover a value printed on one side only; one marked field is tested once, on ctx.field. */
+var FORM_1040=/^Form 1040(-SR)?$/;
+/* the tax forms the counselor copies from (W-2s, 1099s, 1098s): the first 6 characters rule covers their names and addresses */
+var SOURCE_FORMS=/^Form (W-2G?|1099-[A-Z]+|1098(-[A-Z]+)?|SSA-1099|RRB-1099)$/;
 var UNREPORTED=[
   { id:'date', name:'Dates after the tax year (when the return was printed, prepared or signed)',
     test:function(g,s,taxYear){ var dg=datesIn(g), ds=datesIn(s);
@@ -15,8 +21,10 @@ var UNREPORTED=[
     test:function(g,s,taxYear,ctx){ return ctx.pinRow && /^\d{1,5}$/.test(g) && /^\d{1,5}$/.test(s) && g.length===s.length; } },
   { id:'link', name:'TaxSlayer\'s own Link numbers (Link:5004), which TaxSlayer prints and the counselor never types',
     test:function(g,s){ return /^Link:\d+$/.test(g) && /^Link:\d+$/.test(s); } },
-  { id:'initial', name:'A middle initial added or left out (first and last names must match exactly)',
-    test:function(g,s){
+  { id:'initial', name:'A middle initial added or left out, on any form but Form 1040 (on the Form 1040, its dependents included, names must match exactly, middle initial too; the instructors, December 5)',
+    test:function(g,s,taxYear,ctx){
+      if(ctx && FORM_1040.test(ctx.form||'')) return false;
+      if(/\d/.test(g) || /\d/.test(s)) return false;                  // an address: a letter there is a direction or a unit
       var ig=initialsOf(g), is=initialsOf(s);
       if(!ig.length===!is.length) return false;                       // an initial on one side only
       var dg=letters(dropInitials(g)), ds=letters(dropInitials(s));
@@ -26,7 +34,24 @@ var UNREPORTED=[
       var ng=streetForm(g), ns=streetForm(s);
       if(ng!==ns || g.replace(/\s+/g,' ').toUpperCase()===s.replace(/\s+/g,' ').toUpperCase()) return false;
       /* only in an address (a house or street number on both sides), or a street word on its own */
-      return (/\d/.test(g) && /\d/.test(s)) || (STREET_TYPES[ng] && ng.indexOf(' ')<0); } }
+      return (/\d/.test(g) && /\d/.test(s)) || (STREET_TYPES[ng] && ng.indexOf(' ')<0); } },
+  { id:'direction', name:'A direction written out or abbreviated (North or N, Southwest or SW) in an address (the instructors, December 5)',
+    test:function(g,s){
+      var ng=addressForm(g), ns=addressForm(s);
+      if(ng!==ns || streetForm(g)===streetForm(s)) return false;
+      return (/\d/.test(g) && /\d/.test(s)) || (DIRECTIONS[ng] && ng.indexOf(' ')<0); } },
+  { id:'duediligence', oneSide:true, name:'FORM 8867 (DUE DILIGENCE CHECKLIST) in the list of forms on the Return summary (the instructors, November)',
+    test:function(g,s,taxYear,ctx){
+      return !!ctx && /^Return summary/.test(ctx.form||'') && (g==='' ? s : s==='' ? g : '').replace(/\s+/g,' ').trim().toUpperCase()==='FORM 8867 (DUE DILIGENCE CHECKLIST)'; } },
+  { id:'six', field:true, name:'A payer\'s or employer\'s name or address on a W-2, 1099 or other tax form whose first 6 characters and every digit match the golden file (never the taxpayer, spouse or a dependent; the instructors, December 5)',
+    test:function(g,s,taxYear,ctx){
+      if(!ctx || !SOURCE_FORMS.test(ctx.form||'')) return false;
+      /* an ID number printed just before the name (an EIN) is not part of it */
+      var tidy=function(t){ return t.replace(/\s+/g,' ').trim().replace(/^\d[\d-]*-\d+ /,''); }, G=tidy(g), S=tidy(s);
+      /* what the counselor entered prints in capital letters; the form's own words do not */
+      if(G===S || /[a-z]/.test(G) || /[a-z]/.test(S) || !/[A-Z]{2}/.test(G) || G.length<7 || S.length<7) return false;
+      if(G.slice(0,6)!==S.slice(0,6) || G.replace(/\D/g,'')!==S.replace(/\D/g,'')) return false;
+      return !(ctx.person && (ctx.person(G) || ctx.person(S))); } }
 ];
 
 /* helpers for the rules */
@@ -42,6 +67,10 @@ var STREET_TYPES={AVE:'AVENUE', BLVD:'BOULEVARD', CIR:'CIRCLE', CT:'COURT', DR:'
   PKWY:'PARKWAY', PL:'PLACE', RD:'ROAD', SQ:'SQUARE', ST:'STREET', TER:'TERRACE', TRL:'TRAIL', WAY:'WAY'};
 var STREET_SHORT={}; Object.keys(STREET_TYPES).forEach(function(k){ STREET_SHORT[STREET_TYPES[k]]=k; STREET_SHORT[k]=k; });
 function streetForm(s){ return s.toUpperCase().replace(/\./g,'').split(/\s+/).filter(Boolean).map(function(w){ return STREET_SHORT[w]||w; }).join(' '); }
+/* Directions and their abbreviations; an address is compared with each direction and street type in its short form */
+var DIRECTIONS={N:'NORTH', S:'SOUTH', E:'EAST', W:'WEST', NE:'NORTHEAST', NW:'NORTHWEST', SE:'SOUTHEAST', SW:'SOUTHWEST'};
+var DIRECTION_SHORT={}; Object.keys(DIRECTIONS).forEach(function(k){ DIRECTION_SHORT[DIRECTIONS[k]]=k; DIRECTION_SHORT[k]=k; });
+function addressForm(s){ return streetForm(s).split(' ').map(function(w){ return DIRECTION_SHORT[w]||w; }).join(' '); }
 /* the row's label words say it holds a self-select signature PIN (not the IP PIN, which is always reported) */
 function isPinRow(rowText){ return /\bPIN\b/i.test(rowText) && !/Identity Protection/i.test(rowText); }
 

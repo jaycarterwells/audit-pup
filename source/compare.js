@@ -25,6 +25,7 @@ function pageItems(pg){
 /* A short, stable name for a page: its form when the reading engine knows it, else its first readable words
    without numbers (so a page's name does not change with the values printed on it). */
 function pageTitle(pg){
+  if(pg.pairTitle) return pg.pairTitle;
   if(pg.form && pg.form!=='other') return pg.form;
   var words=[], its=pageItems(pg);
   for(var i=0;i<its.length && words.length<10;i++){ var s=its[i].s;
@@ -45,6 +46,7 @@ var LEAD_NAMES=[[/^TAX YEAR/,'Return summary'],[/^CLIENT\b/,'Return summary, pag
 /* A page's name and whether Audit Pup is sure of it: sure when it comes from the form header or a known first line;
    otherwise it is a guess (a Worksheet line, the first words, or "Page with no readable title") */
 function pageNaming(pg){
+  if(pg.naming) return pg.naming;
   if(FORM_NAMES[pg.form]) return {name:FORM_NAMES[pg.form], sure:true};
   var lead=pageItems(pg).slice(0,8).map(function(i){ return i.s; }).join(' ').replace(/\s+/g,' ').trim();
   var m=lead.match(/\b(Form|FORM|Schedule|SCHEDULE|FTB)\s+(?!\(|Department|DEPARTMENT)[0-9A-Z][\w-]*(\s*\(Form 1040\)|\s*\(540\))?/);
@@ -75,11 +77,16 @@ function pageLikeness(g,s){
 /* Pair the student's pages with the golden pages. Pages pair only when they carry the same form; among pages of the
    same form (several W-2s or 1099-Rs) the most alike pair first. A golden page left over is missing from the student's
    PDF; a student page left over is extra. Page order does not matter. */
+/* The numbers that say whose form a page is: employer and payer EINs and SSNs (the D23 lead instructor's "any order", December 8: W-2s
+   and 1099s pair by payer first; Box 1 and the rest of the page only break a tie) */
+var ID_NUMBER=/^(\d{2}-\d{7}|\d{3}-\d{2}-\d{4}|X{3}-X{2}-\d{4})$/;
+function idNumbers(pg){ var out={}; itemsOf(pg).forEach(function(i){ String(i.s).split(/\s+/).forEach(function(w){ if(ID_NUMBER.test(w)) out[w]=true; }); }); return out; }
+function sharedIds(a,b){ return Object.keys(a).filter(function(k){ return b[k]; }).length; }
 function pairPages(golden,student){
-  var cand=[];
+  var cand=[], gIds=golden.map(idNumbers), sIds=student.map(idNumbers);
   golden.forEach(function(g,gi){ var tg=pageTitle(g);
-    student.forEach(function(s,si){ if(pageTitle(s)!==tg) return; cand.push({g:gi, s:si, score:pageLikeness(g,s)}); }); });
-  cand.sort(function(a,b){ return b.score-a.score || Math.abs(a.g-a.s)-Math.abs(b.g-b.s); });
+    student.forEach(function(s,si){ if(pageTitle(s)!==tg) return; cand.push({g:gi, s:si, ids:sharedIds(gIds[gi],sIds[si]), score:pageLikeness(g,s)}); }); });
+  cand.sort(function(a,b){ return b.ids-a.ids || b.score-a.score || Math.abs(a.g-a.s)-Math.abs(b.g-b.s); });
   var gUsed={}, sUsed={}, pairs=[];
   cand.forEach(function(c){ if(gUsed[c.g]||sUsed[c.s]) return; gUsed[c.g]=sUsed[c.s]=true; pairs.push({g:c.g, s:c.s}); });
   // second pass: pages left over that carry the same report name and much of the same text (a supporting statement
@@ -104,9 +111,12 @@ function pairPages(golden,student){
 
 /* Compare one golden page with its student page. Returns the differences, one per printed row:
    {y, label, golden, student, unreported (rule id or null)} */
-function comparePage(g,s,taxYear){
+function comparePage(g,s,taxYear,info){
+  info=info||{};
   var gi=itemsOf(g).map(function(i){ return {x:i.x,y:i.y,s:i.s}; }), si=itemsOf(s).map(function(i){ return {x:i.x,y:i.y,s:i.s}; });
   var sUsed=[];
+  // 0. lists printed in columns (dependents) are put in the golden's order, by SSN
+  COLUMN_LISTS.forEach(function(list){ if(list.page.test(info.form||'')) orderColumns(list,gi,si); });
   // 1. whole printed rows first. A row is its words in order, each in its column.
   var gRows=rowsOf(gi,3), sRows=rowsOf(si.map(function(i,j){ return {x:i.x,y:i.y,s:i.s,j:j}; }),3), sRowUsed=[];
   function sameRow(gr,sr){ return sr.items.length===gr.items.length && gr.items.every(function(a,n){ return a.s===sr.items[n].s && Math.abs(a.x-sr.items[n].x)<=3; }); }
@@ -118,6 +128,11 @@ function comparePage(g,s,taxYear){
   gRows.forEach(function(gr){ if(gr.done) return; var best=-1;
     for(var k=0;k<sRows.length;k++){ if(!sRowUsed[k] && sameRow(gr,sRows[k]) && (best<0 || Math.abs(sRows[k].y-gr.y)<Math.abs(sRows[best].y-gr.y))) best=k; }
     if(best>=0) takeRow(gr,best); });
+  //   c. an entry of a list in another place (payers, sales, providers in any order; the D23 lead instructor, December 8): a row left
+  //      over pairs with the student's row of the same payer (an EIN, else its first name or words), which is moved to
+  //      the golden row's place, so only what differs inside it is reported. Never a person: a taxpayer and spouse
+  //      swapped is reported.
+  listRows(gRows,sRows,sRowUsed,si,info.person);
   // 2. in the rows left, the same words in the same place: no difference
   var byText={}; si.forEach(function(b,j){ if(!sUsed[j]) (byText[b.s]=byText[b.s]||[]).push(j); });
   gi.forEach(function(a){ if(a.matched) return; var c=byText[a.s]||[]; for(var k=0;k<c.length;k++){ var j=c[k]; if(!sUsed[j] && sameSpot(a,si[j],3)){ sUsed[j]=true; a.matched=true; return; } } });
@@ -139,9 +154,66 @@ function comparePage(g,s,taxYear){
     var near=gi.filter(function(i){ return Math.abs(i.y-r.y)<=14; }).map(function(i){ return i.s; }).join(' ');
     var shown=function(list){ return list.map(function(i){ return i.s; }).join(' ').replace(/_{4,}/g,'___'); };
     var d={y:r.y, x:x0, label:label, golden:shown(r.g), student:shown(r.s), unreported:null};
-    d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label)});
+    d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
+      form:info.form||'', person:info.person, field:fieldOf(r,gi,si)});
     return d;
   }).sort(function(a,b){ return b.y-a.y; });
+}
+/* Lists printed in columns, one entry a column: Form 1040 dependents (four columns) and CA 540 dependents (three).
+   top and bottom are the labels that start and end the list; key is the label of the row that names the entry (SSN). */
+var COLUMN_LISTS=[
+  {page:/^Form 1040(-SR)?$/, top:/^\(1\)$/, above:4, bottom:/^\(7\)$/, below:12, x0:140, pitch:108, n:4, key:/^SSN$/},
+  {page:/^CA Form 540$/, top:/^Dependent 1$/, above:-4, bottom:/^to you$/, below:2, x0:128, pitch:151, n:3, key:/^SSN\.$/}
+];
+function orderColumns(list,gi,si){
+  function block(items){ var top=items.filter(function(i){ return list.top.test(i.s); })[0], bot=items.filter(function(i){ return list.bottom.test(i.s); })[0],
+      key=items.filter(function(i){ return list.key.test(i.s); })[0];
+    if(!top||!bot||!key) return null;
+    var y1=top.y+list.above, y0=bot.y-list.below, keys=[];
+    var inside=function(i){ return i.y>=y0 && i.y<=y1 && i.x>=list.x0 && i.x<list.x0+list.pitch*list.n; };
+    var slot=function(i){ return Math.floor((i.x-list.x0)/list.pitch); };
+    items.forEach(function(i){ if(inside(i) && i.y<key.y+2 && i.y>key.y-10){ var k=slot(i); keys[k]=(keys[k]||'')+i.s; } });
+    return {inside:inside, slot:slot, keys:keys}; }
+  var g=block(gi), s=block(si); if(!g||!s) return;
+  var to=[], taken={};
+  s.keys.forEach(function(k,j){ if(!k || !/\d{4}/.test(k)) return; var i=g.keys.indexOf(k);
+    if(i>=0 && g.keys.lastIndexOf(k)===i && s.keys.indexOf(k)===j && !taken[i]){ to[j]=i; taken[i]=true; } });
+  // a column whose SSN is not in the golden stays where it is, unless its place went to another
+  for(var j=0;j<list.n;j++){ if(to[j]===undefined && taken[j]) return; }
+  si.forEach(function(i){ if(!s.inside(i)) return; var j=s.slot(i); if(to[j]!==undefined) i.x+=(to[j]-j)*list.pitch; });
+}
+var LIST_NUMBER=/^\d{1,3}\.$/;
+function listKey(r){
+  var words=r.items.map(function(i){ return i.s; }), id=words.join(' ').split(/\s+/).filter(function(w){ return ID_NUMBER.test(w); })[0];
+  if(id) return id;
+  var first=r.items.filter(function(i){ return !LIST_NUMBER.test(i.s) && /[A-Za-z].*[A-Za-z].*[A-Za-z]/.test(i.s); })[0];
+  return first ? first.s+'@'+Math.round(first.x) : null;
+}
+function listRows(gRows,sRows,sRowUsed,si,person){
+  function keyed(rows,left){ var m={}; rows.forEach(function(r,k){ if(!left(r,k)) return; var key=listKey(r); if(!key) return; m[key]=m[key]===undefined ? k : -1; }); return m; }
+  var gk=keyed(gRows,function(r){ return !r.done; }), sk=keyed(sRows,function(r,k){ return !sRowUsed[k]; });
+  Object.keys(gk).forEach(function(key){ var a=gk[key], b=sk[key]; if(a<0 || b===undefined || b<0) return;
+    if(person && person(key.replace(/@\d+$/,''))) return;
+    var gr=gRows[a], sr=sRows[b], dy=gr.y-sr.y; if(Math.abs(dy)<=3) return;
+    // the student's row takes the golden row's place; any entry number in front is the order, not a difference
+    sr.items.forEach(function(i){ si[i.j].y+=dy; i.y+=dy; });
+    var gn=gr.items[0], sn=sr.items[0];
+    if(gn && sn && LIST_NUMBER.test(gn.s) && LIST_NUMBER.test(sn.s) && Math.abs(gn.x-sn.x)<=3) si[sn.j].s=gn.s; });
+}
+/* The whole printed field a row's difference is in, on each side: the words of the row that print together (a gap of
+   about two letters or less between them), so "EL DORADO ARTS COUNCIL" is one field and the $ in the next box is not.
+   null when the difference spans more than one field on either side. */
+function fieldOf(r,gi,si){
+  var runs=function(items,y){
+    var row=items.filter(function(i){ return Math.abs(i.y-y)<=3; }).sort(function(a,b){ return a.x-b.x; }), out=[], cur=null;
+    row.forEach(function(i){ if(cur && i.x-(cur.end)<=12){ cur.items.push(i); cur.end=i.x+i.s.length*5.5; } else { cur={items:[i], end:i.x+i.s.length*5.5}; out.push(cur); } });
+    return out; };
+  var pick=function(list,diff){
+    if(!diff.length) return null;
+    var hit=list.filter(function(run){ return diff.some(function(d){ return run.items.some(function(i){ return i.x===d.x && i.s===d.s; }); }); });
+    return hit.length===1 ? hit[0].items.map(function(i){ return i.s; }).join(' ') : null; };
+  var g=pick(runs(gi,r.y),r.g), s=pick(runs(si,r.y),r.s);
+  return g!==null && s!==null ? {g:g, s:s} : null;
 }
 /* the rule that covers every item in a row, or null (reported). Items are paired left to right; a row whose two sides
    have different numbers of items is compared as one piece of text. */
@@ -149,10 +221,11 @@ function unreportedRule(r,taxYear,ctx){
   var pairs=[];
   if(r.g.length===r.s.length && r.g.length) r.g.forEach(function(a,i){ pairs.push([a.s,r.s[i].s]); });
   else pairs.push([r.g.map(function(i){ return i.s; }).join(' '), r.s.map(function(i){ return i.s; }).join(' ')]);
+  var covers=function(rule,p){ return !rule.field && (rule.oneSide || (p[0]!=='' && p[1]!=='')) && rule.test(p[0],p[1],taxYear,ctx); };
   for(var k=0;k<UNREPORTED.length;k++){ var rule=UNREPORTED[k];
-    if(pairs.every(function(p){ return p[0]!=='' && p[1]!=='' && rule.test(p[0],p[1],taxYear,ctx); })) return rule.id; }
+    if(rule.field ? !!(ctx && ctx.field) && rule.test(ctx.field.g,ctx.field.s,taxYear,ctx) : pairs.every(function(p){ return covers(rule,p); })) return rule.id; }
   // a row can mix kinds (a date and a PTIN in the preparer box): unreported when each pair has a rule
-  if(pairs.length>1 && pairs.every(function(p){ return UNREPORTED.some(function(rule){ return p[0]!=='' && p[1]!=='' && rule.test(p[0],p[1],taxYear,ctx); }); })) return 'mixed';
+  if(pairs.length>1 && pairs.every(function(p){ return UNREPORTED.some(function(rule){ return covers(rule,p); }); })) return 'mixed';
   return null;
 }
 
@@ -167,18 +240,54 @@ function printDateOf(pages){
   var m=t.match(/PROCESS DATE:\s*(\d{1,2}\/\d{1,2}\/\d{4})/); return m ? m[1] : null;
 }
 
+/* Whether a printed text names the taxpayer, spouse or a dependent (the first 6 characters rule never covers them): it
+   has the taxpayer's last name as a word, or it is printed on the golden Form 1040 (names, dependents, the home address). */
+function personTest(golden){
+  var f1040=golden.filter(function(p){ return FORM_1040.test(shownName(p)); }).map(function(p){ return p.items.map(function(i){ return i.s; }).join(' '); }).join(' ').toUpperCase().replace(/\s+/g,' ');
+  var last=(taxpayerLastName(golden)||'').toUpperCase().trim();
+  return function(t){ var T=String(t).toUpperCase().replace(/\s+/g,' ').trim();
+    return (T.length>=3 && f1040.indexOf(T)>=0) || (!!last && (' '+T.replace(/[^A-Z0-9]+/g,' ')+' ').indexOf(' '+last+' ')>=0); };
+}
+/* The forms on each page, one unit each. TaxSlayer prints two 1099-Rs on a page, in the order they were entered, so a
+   page that holds the same form twice (the same labels again lower down) is two units, the lower one moved up to the
+   upper one's place. Each unit: {pageNo, back (what to add to a y to put it back on its page), items as compared}. */
+function formUnits(pages){
+  var out=[];
+  pages.forEach(function(pg,i){
+    var its=pageItems(pg), title=pageTitle(pg), naming=pageNaming(pg);
+    var split=twoForms(its), shared=function(a){ return split && (a.y>split.top+20 || a.y<split.bottom-20); };
+    var unit=function(list,dy){ return {page:pg.page, pageNo:i+1, back:-dy, form:pg.form, title:pg.title, pairTitle:title, naming:naming,
+      items:list, cmpItems:list.map(function(a){ return {x:a.x, y:shared(a) ? a.y : a.y+dy, s:a.s}; })}; };
+    if(!split){ out.push(unit(its,0)); return; }
+    // what prints outside both forms (the page's own header and footer) belongs to both
+    out.push(unit(its.filter(function(a){ return a.y>=split.at || shared(a); }),0));
+    out.push(unit(its.filter(function(a){ return a.y<split.at || shared(a); }),split.dy)); });
+  return out;
+}
+function twoForms(its){
+  var byText={}, count={};
+  its.forEach(function(a){ (byText[a.s]=byText[a.s]||[]).push(a); });
+  Object.keys(byText).forEach(function(t){ var l=byText[t]; if(l.length!==2 || Math.abs(l[0].x-l[1].x)>1) return;
+    var dy=Math.round(Math.abs(l[0].y-l[1].y)); if(dy>150) (count[dy]=count[dy]||[]).push(l); });
+  var dy=Object.keys(count).sort(function(a,b){ return count[b].length-count[a].length; })[0];
+  if(!dy || count[dy].length<15) return null;
+  var tops=count[dy].map(function(l){ return Math.max(l[0].y,l[1].y); }), bots=count[dy].map(function(l){ return Math.min(l[0].y,l[1].y); });
+  var lowTop=Math.min.apply(null,tops), highBot=Math.max.apply(null,bots);
+  return lowTop>highBot ? {dy:+dy, at:(lowTop+highBot)/2, top:Math.max.apply(null,tops), bottom:Math.min.apply(null,bots)} : null;
+}
 /* The whole comparison of one student PDF with its golden file:
    {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y}], unreported:[...same, rule],
     unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]} */
-function compareReturn(golden,student){
-  var taxYear=taxYearOf(golden)||taxYearOf(student)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], unidentified:[], printed:printDateOf(student)};
+function compareReturn(goldenPages,studentPages){
+  var golden=formUnits(goldenPages), student=formUnits(studentPages);
+  var taxYear=taxYearOf(goldenPages)||taxYearOf(studentPages)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], unidentified:[], printed:printDateOf(studentPages)};
   // pages of the same name (four estimate vouchers) are one row that names each page
-  function addPage(list,i,pages){ var name=shownName(pages[i]), same=list.filter(function(x){ return x.name===name; })[0];
-    if(same) same.also.push(i+1); else list.push({page:i+1, name:name, also:[]}); }
+  function addPage(list,i,pages){ var name=shownName(pages[i]), n=pages[i].pageNo, same=list.filter(function(x){ return x.name===name; })[0];
+    if(same){ if(same.page!==n && same.also.indexOf(n)<0) same.also.push(n); } else list.push({page:n, name:name, also:[]}); }
   p.missing.forEach(function(i){ addPage(out.missingPages,i,golden); });
-  p.extra.forEach(function(i){ addPage(out.extraPages,i,student); if(!pageNaming(student[i]).sure) out.unidentified.push(i+1); });
-  var seen={};
-  p.pairs.forEach(function(pr){ var name=shownName(golden[pr.g]), diffs=comparePage(golden[pr.g],student[pr.s],taxYear);
+  p.extra.forEach(function(i){ addPage(out.extraPages,i,student); if(!pageNaming(student[i]).sure && out.unidentified.indexOf(student[i].pageNo)<0) out.unidentified.push(student[i].pageNo); });
+  var seen={}, person=personTest(goldenPages);
+  p.pairs.forEach(function(pr){ var name=shownName(golden[pr.g]), diffs=comparePage(golden[pr.g],student[pr.s],taxYear,{form:name, person:person});
     // TaxSlayer's notes page holds each counselor's own wording: it is one row, the two sets of notes side by side
     if(name===NOTES_PAGE){ var rep=diffs.filter(function(d){ return !d.unreported; });
       if(rep.length) diffs=[{y:rep[0].y, x:rep[0].x, label:'', unreported:null,
@@ -191,7 +300,7 @@ function compareReturn(golden,student){
           if(b===a || b.unreported || !b.golden===!b.student) continue;
           if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
     diffs.forEach(function(d){
-      var row={page:pr.s+1, goldenPage:pr.g+1, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, y:d.y, also:[]};
+      var row={page:student[pr.s].pageNo, goldenPage:golden[pr.g].pageNo, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, y:d.y+student[pr.s].back, also:[]};
       if(placementMayVary(name,d.label)) row.mayVary=true;
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is
@@ -202,16 +311,23 @@ function compareReturn(golden,student){
   return out;
 }
 var NOTES_PAGE='TaxSlayer notes (file copy)';
-/* A case's review notes for the instructor (a case file's "review" list): a box at the top of the case when a reported
-   row is on the named form and line. The rows themselves are still listed. $golden and $counselor in the text become
-   the row's amounts. */
-function reviewFlags(result,review){
-  var money=function(t){ var n=String(t||'').replace(/[^\d-]/g,''); return n ? '$'+(+n).toLocaleString('en-US') : 'blank'; };
-  return (review||[]).map(function(f){
-    var d=result.rows.filter(function(r){ return f.form.test(r.name) && lineNumberOf(r.label)===f.line; })[0];
-    return d ? {title:f.title||'', text:f.text.replace(/\$golden/g,money(d.golden)).replace(/\$counselor/g,money(d.student))} : null; }).filter(Boolean);
+/* A case's other golden return (a case file's goldenVariants entry): the golden pages, with some pages taken from the
+   other golden file instead (replace: {golden page number: other file's page number}) and some of its pages added
+   (add: [page numbers]). Only the pages that differ are taken, so the rest of the comparison is the same. */
+function goldenVariant(golden,other,spec){
+  var out=golden.map(function(p){ var k=spec.replace && spec.replace[p.page]; return k ? other[k-1] : p; });
+  (spec.add||[]).forEach(function(k){ out.push(other[k-1]); });
+  return out.map(function(p,i){ return {page:i+1, form:p.form, items:p.items, title:p.title}; });
 }
-
+/* The golden return a counselor's return matches best, when a case has more than one (Graham with or without the Step
+   R2 itemized list; Carter, December 8): the one with the fewest reported rows, missing pages and extra pages. A tie
+   keeps the first (the golden file). sets: [{id, name, pages}]. Returns {set, result}. */
+function bestGolden(sets,student){
+  var best=null;
+  sets.forEach(function(set){ var r=compareReturn(set.pages,student), n=r.rows.length+r.missingPages.length+r.extraPages.length;
+    if(!best || n<best.n) best={set:set, result:r, n:n}; });
+  return best ? {set:best.set, result:best.result} : null;
+}
 /* The student's initials from the file names ("JD Quinn.pdf": initials, a space, the case name). Every file must give
    the same initials, else 'Unknown'. */
 function studentInitials(names,caseNames){

@@ -198,7 +198,9 @@ CASES.push({id:'graham', label:'Case: Graham (Stacey and Sean Graham, 2025)', sh
      one of them takes this name. */
   goldenPageNames:{36:'Credit Limit Worksheet A (Schedule 8812)', 37:'Form 8863 Credit Limit Worksheet', 38:'Simplified Method Worksheet', 39:'Simplified Method Worksheet'},
   lines:G_LINES, steps:G_STEPS, order:G_ORDER, notes:G_NOTES, worksheet:null, extract:function(pages){ return extractByLines(G_LINES,pages); },
-  /* Instructor mode: the golden file has no itemized list from Step R2, which is optional here (Note N15), so a return
-     that has one gets this box until the instructors add a golden file with it (Carter, December 2) */
-  review:[{form:/^Schedule A\b/, line:'17', title:'Itemized deductions entered at Step R2?',
-    text:"Schedule A line 17 is $counselor on this return; the golden file has $golden. The counselor may have entered Stacey's itemized deductions at Step R2. Answer sheet Note N15: Stacey did not have enough additional itemized deductions to exceed the California standard deduction, and the health insurance premiums she listed were already entered in Steps B, G, H, N, and O. Entering the list is allowed, but the golden file does not have it, so check Schedule A by hand: each amount should match the problem, and those premiums must not be entered a second time. The Schedule A rows are still listed below."}]});
+  /* Instructor mode: Step R2's itemized list is optional (Note N15), so Graham has two golden returns, and each counselor's
+     return is compared with the one it matches best (Carter, December 8). The second is the instructors' "JA Graham with
+     itemized.pdf" (December 5, Graham_Golden_Itemized.pdf): only the pages the itemized list changes are taken from it,
+     Schedule A (its page 25), Schedule CA (540) (pages 59 and 60) and the Sales tax worksheet (page 39), because the rest
+     of that file prints Form 1040-SR on four pages and an invoice, which no counselor prints. */
+  goldenVariants:[{id:'itemized', name:'the golden file with the Step R2 itemized list', replace:{22:25, 55:59, 56:60}, add:[39]}]});

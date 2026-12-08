@@ -874,7 +874,7 @@ function noteRow(step,id,got,present,pages){
   }
   if(N.kind==='filing'){
     var fs=filingStatus(pages), dep=dependentInfo(pages,N.dependent);
-    var ctc=N.ctc?firstDependentCTC(pages):null;
+    var ctc=N.ctc?dependentCTC(pages,N.dependent):null;
     var ok=noteOk(N,pages);
     setStatus(r, ok?'pass':'fail', {nochange:nochange});
     var parts=[];
