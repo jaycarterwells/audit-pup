@@ -11,6 +11,10 @@
 var FORM_1040=/^Form 1040(-SR)?$/;
 /* the tax forms the counselor copies from (W-2s, 1099s, 1098s): the first 6 characters rule covers their names and addresses */
 var SOURCE_FORMS=/^Form (W-2G?|1099-[A-Z]+|1098(-[A-Z]+)?|SSA-1099|RRB-1099)$/;
+/* the parts of other forms where a name or address is copied from the provider's or charity's own papers (the instructors,
+   December 8: every form but the filer, spouse and dependents): Form 2441 Part I (care providers) and Form 8283 Section A
+   left of the property description (the charity's name and address). Each is the rows between two labels. */
+var SOURCE_AREAS={'Form 2441':{from:/^Part I$/, to:/^Part II$/}, 'Form 8283':{from:/^Section A\./, to:/^Section B\./, xMax:400}};
 var UNREPORTED=[
   { id:'date', name:'Dates after the tax year (when the return was printed, prepared or signed)',
     test:function(g,s,taxYear){ var dg=datesIn(g), ds=datesIn(s);
@@ -43,9 +47,9 @@ var UNREPORTED=[
   { id:'duediligence', oneSide:true, name:'FORM 8867 (DUE DILIGENCE CHECKLIST) in the list of forms on the Return summary (the instructors, November)',
     test:function(g,s,taxYear,ctx){
       return !!ctx && /^Return summary/.test(ctx.form||'') && (g==='' ? s : s==='' ? g : '').replace(/\s+/g,' ').trim().toUpperCase()==='FORM 8867 (DUE DILIGENCE CHECKLIST)'; } },
-  { id:'six', field:true, name:'A payer\'s or employer\'s name or address on a W-2, 1099 or other tax form whose first 6 characters and every digit match the golden file (never the taxpayer, spouse or a dependent; the instructors, December 5)',
+  { id:'six', field:true, name:'A payer\'s, employer\'s, care provider\'s or charity\'s name or address on a W-2, 1099 or other tax form, Form 2441 or Form 8283 whose first 6 characters and every digit match the golden file (never the taxpayer, spouse or a dependent; the instructors, December 5)',
     test:function(g,s,taxYear,ctx){
-      if(!ctx || !SOURCE_FORMS.test(ctx.form||'')) return false;
+      if(!ctx || !(SOURCE_FORMS.test(ctx.form||'') || ctx.sourceArea)) return false;
       /* an ID number printed just before the name (an EIN) is not part of it */
       var tidy=function(t){ return t.replace(/\s+/g,' ').trim().replace(/^\d[\d-]*-\d+ /,''); }, G=tidy(g), S=tidy(s);
       /* what the counselor entered prints in capital letters; the form's own words do not */

@@ -34,10 +34,10 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
         const sp={page:g.page, form:g.form, items:g.items.map(i=>({x:i.x,y:i.y,s:i.s}))}; mutate(sp);
         const rows=E.comparePage(g,sp,taxYear,info);
         // the first 6 characters rule (the instructors, December 5) may cover a changed letter, never a digit, and only
-        // in a name or address on a W-2, 1099 or similar form
+        // in a name or address on a W-2, 1099 or similar form, Form 2441 Part I or Form 8283 Section A
         // and never a name of the taxpayer's family (the row has no word of the taxpayer's last name)
         const last=E.CASES.find(x=>x.id===c).lastName, rowText=items.filter(o=>Math.abs(o.y-item.y)<=3).map(o=>o.s).join(' ');
-        const six=what==='a changed letter' && E.SOURCE_FORMS.test(info.form) && !new RegExp('\\b'+last+'\\b').test(rowText) && rows.some(d=>d.unreported==='six' && Math.abs(d.y-item.y)<=4);
+        const six=what==='a changed letter' && (E.SOURCE_FORMS.test(info.form) || E.inSourceArea(info.form,items,{y:item.y,g:[item],s:[]})) && !new RegExp('\\b'+last+'\\b').test(rowText) && rows.some(d=>d.unreported==='six' && Math.abs(d.y-item.y)<=4);
         if(six) sixCovered++;
         const ok=rows.some(d=>!d.unreported && Math.abs(d.y-item.y)<=4) || covered(item) || six;
         if(!ok){ missed++; if(missed<=15) expect(`${c} page ${pi+1}: ${what} is reported`, false, `"${item.s}" at ${item.x.toFixed(0)},${item.y.toFixed(0)}`); } };
@@ -73,5 +73,5 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
   }
   expect('every planted difference is reported', !missed, `${missed} of ${planted} hidden`);
   expect('the first 6 characters rule covers some planted letters on the W-2s and 1099s, so the sweep runs it', sixCovered>0);
-  console.log(`COMPARE SWEEP: ${planted} differences planted, ${missed} hidden (${sixCovered} letters on W-2s and 1099s left out by the first 6 characters rule)`);
+  console.log(`COMPARE SWEEP: ${planted} differences planted, ${missed} hidden (${sixCovered} letters in payer, provider and charity names left out by the first 6 characters rule)`);
 })().catch(e=>{ console.error(e); process.exit(1); });

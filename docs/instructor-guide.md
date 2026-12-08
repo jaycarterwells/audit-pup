@@ -28,7 +28,7 @@ Instructors never comment on these differences, so the report does not list them
 * A street type written out or abbreviated, such as Court or CT
 * A direction written out or abbreviated in an address, such as North or N
 * FORM 8867 (DUE DILIGENCE CHECKLIST) in the list of forms on the Return summary
-* A payer's or employer's name or address on a W-2, 1099, 1098 or SSA-1099 whose first 6 characters and every number match the golden file (for example WELLS FARGO BANK for WELLS FARGO BANK NA). Never the taxpayer, spouse or a dependent: their names are always compared exactly.
+* A payer's, employer's, care provider's or charity's name or address (on a W-2, 1099, 1098 or SSA-1099, in Form 2441 Part I, or in Form 8283 Section A, not its property description) whose first 6 characters and every number match the golden file (for example WELLS FARGO BANK for WELLS FARGO BANK NA). Never the taxpayer, spouse or a dependent: their names are always compared exactly.
 * Social Security and railroad retirement benefits entered on one line instead of two (or two instead of one) on page 2 of the return summary, when the amounts add up exactly
 
 The instructors own this list. To add or change an item, tell Carter.

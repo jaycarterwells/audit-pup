@@ -155,7 +155,7 @@ function comparePage(g,s,taxYear,info){
     var shown=function(list){ return list.map(function(i){ return i.s; }).join(' ').replace(/_{4,}/g,'___'); };
     var d={y:r.y, x:x0, label:label, golden:shown(r.g), student:shown(r.s), unreported:null};
     d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
-      form:info.form||'', person:info.person, field:fieldOf(r,gi,si)});
+      form:info.form||'', person:info.person, field:fieldOf(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
     return d;
   }).sort(function(a,b){ return b.y-a.y; });
 }
@@ -199,6 +199,14 @@ function listRows(gRows,sRows,sRowUsed,si,person){
     sr.items.forEach(function(i){ si[i.j].y+=dy; i.y+=dy; });
     var gn=gr.items[0], sn=sr.items[0];
     if(gn && sn && LIST_NUMBER.test(gn.s) && LIST_NUMBER.test(sn.s) && Math.abs(gn.x-sn.x)<=3) si[sn.j].s=gn.s; });
+}
+/* The row is in a part of the form where a provider's or charity's name and address is copied (SOURCE_AREAS in
+   unreported.js), found by the golden page's own labels */
+function inSourceArea(form,gi,r){
+  var a=SOURCE_AREAS[form||'']; if(!a) return false;
+  var from=gi.filter(function(i){ return a.from.test(i.s); })[0], to=gi.filter(function(i){ return a.to.test(i.s); })[0];
+  if(!from || !to) return false;
+  return r.y<from.y && r.y>to.y && r.g.concat(r.s).every(function(i){ return !a.xMax || i.x<a.xMax; });
 }
 /* The whole printed field a row's difference is in, on each side: the words of the row that print together (a gap of
    about two letters or less between them), so "EL DORADO ARTS COUNCIL" is one field and the $ in the next box is not.

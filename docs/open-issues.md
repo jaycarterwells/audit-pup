@@ -30,7 +30,7 @@ Nothing open for 1.0.0.
 * **Middle initial:** reported on Form 1040 and 1040-SR (dependents included); still unreported elsewhere.
 * **Directions:** North or N and the like in an address are unreported, like street types.
 * **Due diligence:** FORM 8867 (DUE DILIGENCE CHECKLIST) on the Return summary is unreported.
-* **First 6 characters:** a payer's or employer's name or address on a W-2, 1099, 1098, SSA-1099 or RRB-1099 is unreported when its first 6 characters and every number match (never the filer, spouse or dependents; Carter, December 8). Not applied to Form 2441 providers or Form 8283 donees, which are not copied from a tax form. It hides WELLS FARGA for WELLS FARGO, as the instructors asked.
+* **First 6 characters:** a payer's or employer's name or address on a W-2, 1099, 1098, SSA-1099 or RRB-1099 is unreported when its first 6 characters and every number match (never the filer, spouse or dependents; Carter, December 8). Also applied to care providers (Form 2441 Part I) and charities (Form 8283 Section A, not the property description) (Carter, December 8). It hides WELLS FARGA for WELLS FARGO, as the instructors asked.
 * **Graham's second golden file:** the itemized golden file (Step R2) is in `cases/graham/Graham_Golden_Itemized.pdf`; Audit Pup compares with both and uses the closer one, and the report says which. This replaces the yellow review box.
 * **Baylor Step S comments:** moved to Step R.
 

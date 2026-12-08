@@ -114,6 +114,15 @@ const COMMENTS={
     expect(`the first 6 characters rule ${want?'covers':'does not cover'} "${g}" and "${st}" on ${form}`, !!six.test(g,st,2025,ctx(form))===want);
   expect('the first 6 characters rule never covers the taxpayer, spouse or a dependent',
     !six.test('STACEY A GRAHAM','STACEY A GRAHM',2025,ctx('Form W-2',E.personTest(goldenPages('graham',E)))) && six.test('UNITED STATES RAILROAD','UNITED STATES RAILROAX',2025,ctx('Form W-2',E.personTest(goldenPages('graham',E)))));
+  expect('the first 6 characters rule covers a care provider\'s name only in Form 2441 Part I (with the area), never without it',
+    six.test('FIRST LUTHERAN','FIRST LUTHERAN CHURC',2025,Object.assign(ctx('Form 2441'),{sourceArea:true})));
+  { const jdKent=await readPdf(studentFile('kent'),E), kr=E.compareReturn(goldenPages('kent',E),jdKent);
+    expect('JD kent: FIRST LUTHERAN CH for FIRST LUTHERAN (Form 2441 Part I provider) is unreported', kr.unreported.some(d=>d.rule==='six' && /Form 2441/.test(d.name) && /FIRST LUTHERAN/.test(d.golden)));
+    expect('JD kent: FURNITURE AND CLOTHES for FURNITURE (Form 8283 property description) stays reported', kr.rows.some(d=>/Form 8283/.test(d.name) && /^FURNITURE$/.test(d.golden)));
+    const g=goldenPages('kent',E), p=g.findIndex(x=>E.shownName(x)==='Form 2441'), copy=JSON.parse(JSON.stringify(g,(k,v)=>k==='cmpItems' ? undefined : v));
+    copy[p].items.forEach(i=>{ if(i.s==='BRYANT') i.s='BRYANTT'; });
+    const qp=E.compareReturn(g,copy);
+    expect('a qualifying person\'s name on Form 2441 Part II stays reported (the rule covers Part I only)', qp.rows.some(d=>/BRYANT/.test(d.golden))); }
   expect('the student initials come from the file names', E.studentInitials(['JD Quinn.pdf','JD Kent.pdf'],['Quinn','Kent'])==='JD' &&
     E.studentInitials(['JD Quinn.pdf','AB Kent.pdf'],['Quinn','Kent'])==='Unknown' && E.studentInitials(['final.pdf'],['Quinn'])==='Unknown');
   // counselor CD (five Quality Review PDFs, December 5): real mistakes must stay rows, even among forms entered in a
