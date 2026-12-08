@@ -103,7 +103,7 @@ async function addInstructorFiles(files,confirmed){
   instrFiles=instrFiles.slice(-INSTR_MAX);
   busy.textContent='Reading the comment library ...';
   await ensureLibrary();
-  busy.textContent='Drawing the spots ...';
+  busy.textContent='Drawing the lines ...';
   renderInstructor();
   await drawSpots();
   instrReport.dataset.state='ready';
@@ -285,8 +285,8 @@ function renderInstructor(){
       r.extraPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
       r.rows.forEach(function(d,di){
         h+='<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td></tr>'+
-           /* the spot: the whole printed line across the page, the difference outlined (Carter, December 8) */
-           '<tr class="ispotrow"><td colspan="4"><div class="ispotlbl">The spot</div><img class="ispot" alt="The spot: the whole line on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student); });
+           /* the whole printed line across the page, the difference outlined (Carter, December 8) */
+           '<tr class="ispotrow"><td colspan="4"><img class="ispot" alt="The whole line on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student); });
       h+='</tbody></table></div>';
     }
     if(instrLib){
@@ -375,7 +375,7 @@ async function drawSpots(){
       var tag='PDF page '+d.page; ctx.font='bold 22px sans-serif'; var tw=ctx.measureText(tag).width+16;
       ctx.fillStyle='#2a2e35'; ctx.fillRect(w-tw,0,tw,30); ctx.fillStyle='#ffffff'; ctx.fillText(tag,w-tw+8,22);
       img.src=out.toDataURL('image/png');
-    }catch(e){ img.alt='The spot could not be drawn'; }
+    }catch(e){ img.alt='The line could not be drawn'; }
   }
   Object.keys(docs).forEach(function(k){ try{ docs[k].destroy(); }catch(e){} });
 }
