@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- What the page may load or contact (1.0 security review): its own inline code, styles, fonts and pictures; the random dog picture; version.json on the live site. Nothing else, so text read from a PDF can never load a script or send data anywhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.dog.ceo; font-src data:; connect-src https://dog.ceo https://jaycarterwells.github.io; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.dog.ceo; font-src data:; connect-src https://dog.ceo https://jaycarterwells.github.io https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Audit Pup</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,__ASSET_favicon.png__">
 <style>
@@ -302,10 +302,42 @@
   .itable td{border-bottom:1px solid var(--border); padding:6px 8px; vertical-align:top; overflow-wrap:anywhere}
   .ibad,.ierr{color:var(--fail); font-weight:700}
   .ialso{color:var(--muted); font-size:14.5px}
-  img.ispot{display:block; width:260px; max-width:none; border:1px solid var(--border); border-radius:4px; background:#fff}
+  .ireview{background:var(--warn-bg); border:1px solid var(--warn-bd); color:var(--text); border-radius:10px; padding:8px 12px; margin:8px 0}
+  .icases{margin:6px 0 8px; font-size:17px}
+  .iaskbtns{margin-top:8px; display:flex; flex-wrap:wrap; gap:8px}
+  .ivary{display:inline-block; margin-top:4px; font-size:14.5px; font-weight:700; border:1px solid var(--warn-bd); background:var(--warn-bg); border-radius:8px; padding:1px 8px}
+  img.ispot{display:block; width:100%; max-width:900px; height:auto; border:1px solid var(--border); border-radius:4px; background:#fff}
+  tr.ispotrow td{padding-top:0}
   .iunrep{margin-top:10px}
   .iunrep summary{cursor:pointer; font-weight:700; color:var(--gold-ink)}
   .iunrep li{margin:4px 0; font-size:15.5px}
+  .ibtns{display:flex; gap:8px; flex-wrap:wrap}
+  .ilib{color:var(--muted); font-size:15px; margin-top:8px}
+  .iwarn{background:var(--warn-bg); border:1px solid var(--warn-bd); color:var(--text); border-radius:10px; padding:8px 12px; margin-top:8px; font-weight:700}
+  .ibadrows summary,.imore summary,.iother summary{cursor:pointer; font-weight:700; color:var(--gold-ink)}
+  .iletter{white-space:pre-wrap; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-top:8px; font:inherit; font-size:15.5px; tab-size:4}
+  tr.isugrow td{background:var(--surface-2); padding:6px 10px 10px}
+  .isug,.iother{font-size:15.5px}
+  .iother{margin-top:12px}
+  .ipick{margin:6px 0}
+  .ipick label{display:block; cursor:pointer}
+  .istepsel{font:inherit; font-size:0.9em; margin-right:6px; padding:2px 4px}
+  .ipick input,.itsrow input{width:20px; height:20px; vertical-align:-4px; margin-right:4px}
+  .istep{font-weight:700}
+  .itag{background:var(--warn-bg); border:1px solid var(--warn-bd); border-radius:6px; padding:0 6px; font-size:14px; font-weight:700; white-space:nowrap}
+  .iedit,.ictext{display:block; width:100%; box-sizing:border-box; margin-top:4px; font:inherit; font-size:15.5px; padding:6px 8px; border:1.5px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text)}
+  .iedit.hidden{display:none}
+  .inone{color:var(--muted)}
+  .ipick.on .itext{display:none}
+  .iacts{margin-top:6px}
+  .ilink{font:inherit; font-weight:700; color:var(--gold-ink); background:none; border:none; padding:6px 0; cursor:pointer; text-decoration:underline; min-height:32px}
+  .icustom{margin:6px 0}
+  .icustom select{font:inherit; font-size:15.5px; padding:4px; margin-left:4px}
+  .itsn{border:1px solid var(--border); border-radius:10px; margin:12px 0 0; padding:6px 12px 10px}
+  .itsn legend{font-weight:700; padding:0 4px}
+  .ilead2{margin:2px 0 6px; color:var(--muted); font-size:15px}
+  .itsrow{display:flex; gap:16px; align-items:center; flex-wrap:wrap; padding:4px 0}
+  .itsname{min-width:140px; font-weight:700}
   .pc form{display:flex; flex-direction:column; gap:10px; padding:16px 18px 20px}
   .pc input{font:inherit; font-size:18px; padding:10px; border:1.5px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text)}
   footer .ver{font-weight:700; margin-bottom:3px}
@@ -845,7 +877,7 @@ function noteRow(step,id,got,present,pages){
   }
   if(N.kind==='filing'){
     var fs=filingStatus(pages), dep=dependentInfo(pages,N.dependent);
-    var ctc=N.ctc?firstDependentCTC(pages):null;
+    var ctc=N.ctc?dependentCTC(pages,N.dependent):null;
     var ok=noteOk(N,pages);
     setStatus(r, ok?'pass':'fail', {nochange:nochange});
     var parts=[];

@@ -1,11 +1,14 @@
 // The security check (1.0 security review, Carter, November 29: part of every change to main). It runs in the developer
 // test and in the full suite GitHub runs on every pull request, so a change that weakens any of these cannot reach main:
-//   1. The page's Content Security Policy is there and strict: nothing loads or connects except the reward photo and the
-//      version check, and code may not be built from text (no 'unsafe-eval').
+//   1. The page's Content Security Policy is there and strict: nothing loads or connects except the reward photo, the
+//      version check, and the instructors' comment library (their published Google Sheet: docs.google.com, which sends
+//      the browser on to a sheets.googleusercontent.com address; Carter, December 6, after a security review), and code
+//      may not be built from text (no 'unsafe-eval').
 //   2. In a real browser, a script inside the page cannot use eval or new Function, and cannot send data to another site.
 //   3. Every PDF is opened with pdf.js's isEvalSupported off.
 //   4. The page code has no eval, new Function, document.write, insertAdjacentHTML or outerHTML, and fetches only the
-//      reward photo service and the version check.
+//      reward photo service, the version check and the comment library, whose addresses are all the instructors' Google
+//      Sheet and Google Form on docs.google.com.
 //   5. No secrets (keys, tokens, passwords) and no email address except the owner's contact, in any file in the repository.
 //   6. No real person's name except the owner's: names that must not come back are kept here only as fingerprints.
 //   7. The GitHub workflows run with read-only permissions by default, never run on pull_request_target, and never put a
@@ -22,7 +25,7 @@ const PAGE=path.join(SRC,'tax-aide-quinn-checker.html'), page=FILES_ONLY?'':fs.r
 
 if(!FILES_ONLY){
 // 1. the policy
-const POLICY="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.dog.ceo; font-src data:; connect-src https://dog.ceo https://jaycarterwells.github.io; base-uri 'none'; form-action 'none'; object-src 'none'";
+const POLICY="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.dog.ceo; font-src data:; connect-src https://dog.ceo https://jaycarterwells.github.io https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'";
 const csp=(page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)||[])[1];
 expect('the page has its Content Security Policy, unchanged (a change here needs a security review)', csp===POLICY, csp||'none');
 expect('the policy comes before any script', page.indexOf('Content-Security-Policy') < page.indexOf('<script'));
@@ -37,6 +40,12 @@ for(const [f,c] of code){
   for(const m of c.matchAll(/getDocument\(\{([^}]*)\}/g)) expect(`${f} opens every PDF with isEvalSupported off`, /isEvalSupported:false/.test(m[1]), m[0].slice(0,80));
   for(const m of c.matchAll(/\bfetch\(\s*([^,)]+)/g)) expect(`${f} fetches only the reward photo service, the version check or the comment library`, /^(DOG_API\b|LIVE_URL\s*\+|url\b)/.test(m[1].trim()), m[1]);
 }
+// the comment library's addresses: only the instructors' published Sheet (read) and their Google Form (a link the
+// instructor opens), both on docs.google.com; the Sheet's own text is only ever shown escaped
+const libCode=fs.readFileSync(path.join(SRC,'library.js'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+const libUrls=libCode.match(/'https?:\/\/[^']*'/g)||[];
+expect('the comment library reads only the instructors\' Google Sheet and links only to their Google Form, on docs.google.com',
+  libUrls.length===2 && libUrls.every(u=>/^'https:\/\/docs\.google\.com\/(spreadsheets\/d\/e\/[\w-]+\/pub|forms\/d\/e\/[\w-]+\/viewform)'$/.test(u)), libUrls.join(' '));
 for(const f of ['tools/golden_data.js']) for(const m of fs.readFileSync(path.join(SRC,f),'utf8').matchAll(/getDocument\(\{([^}]*)\}/g))
   expect(`${f} opens every PDF with isEvalSupported off`, /isEvalSupported:false/.test(m[1]));
 
@@ -57,7 +66,7 @@ for(const f of files){
   for(const re of SECRET) expect(`${f} has no secret (${re.source.slice(0,24)})`, !re.test(t));
   const mails=(t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[a-z]{2,}/g)||[]).filter(m=>m!==OWNER_EMAIL && !/^noreply@/.test(m) && !/\.gov$/.test(m));   // addresses printed on government forms are not people
   expect(`${f} has no email address but the owner's`, !mails.length, mails.slice(0,3).join(', '));
-  if(/golden\.json$/.test(f)) continue;   // the golden returns hold only made-up practice taxpayers
+  if(/golden(_[a-z]+)?\.json$/.test(f)) continue;   // the golden returns hold only made-up practice taxpayers
   const words=t.toLowerCase().match(/[a-z]+/g)||[];
   const hit=words.some((w,i)=>NAMES.has(sha(w)) || (i+1<words.length && NAMES.has(sha(w+' '+words[i+1]))));
   expect(`${f} names no real person but the owner`, !hit, 'a name on the list came back: use the role instead');

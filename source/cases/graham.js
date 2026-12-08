@@ -193,4 +193,14 @@ var G_NOTES = {
 };
 
 CASES.push({id:'graham', label:'Case: Graham (Stacey and Sean Graham, 2025)', short:'Graham', lastName:'GRAHAM',
-  lines:G_LINES, steps:G_STEPS, order:G_ORDER, notes:G_NOTES, worksheet:null, extract:function(pages){ return extractByLines(G_LINES,pages); }});
+  /* Instructor mode: the golden file's pages whose title Audit Pup cannot read (a font it cannot read, or a sentence
+     instead of a form name), named by hand from the page itself (Carter, December 5). The counselor's page paired with
+     one of them takes this name. */
+  goldenPageNames:{36:'Credit Limit Worksheet A (Schedule 8812)', 37:'Form 8863 Credit Limit Worksheet', 38:'Simplified Method Worksheet', 39:'Simplified Method Worksheet'},
+  lines:G_LINES, steps:G_STEPS, order:G_ORDER, notes:G_NOTES, worksheet:null, extract:function(pages){ return extractByLines(G_LINES,pages); },
+  /* Instructor mode: Step R2's itemized list is optional (Note N15), so Graham has two golden returns, and each counselor's
+     return is compared with the one it matches best (Carter, December 8). The second is the instructors' "JA Graham with
+     itemized.pdf" (December 5, Graham_Golden_Itemized.pdf): only the pages the itemized list changes are taken from it,
+     Schedule A (its page 25), Schedule CA (540) (pages 59 and 60) and the Sales tax worksheet (page 39), because the rest
+     of that file prints Form 1040-SR on four pages and an invoice, which no counselor prints. */
+  goldenVariants:[{id:'itemized', name:'the golden file with the Step R2 itemized list', replace:{22:25, 55:59, 56:60}, add:[39]}]});

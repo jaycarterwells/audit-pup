@@ -29,8 +29,26 @@ async function dogShown(p){
   await settled(p);
 }
 // Tests never ask the real website whether a newer Audit Pup exists (update_check.js tests that with a stand-in);
-// offline() also blocks the Dog API.
+// offline() also blocks the Dog API, and answers for the comment library's Google Sheet with a stand-in: the copy built
+// into this release (source/library), so Instructor mode reads "the Sheet" the same way on every run.
+const fs=require('fs'), path=require('path');
 const LIVE='https://jaycarterwells.github.io/**';
+const SHEET_TABS={'225978384':'comments.csv','289661037':'version.csv','1584333285':'added.csv'};
 async function noUpdateCheck(ctx){ await ctx.route(LIVE,r=>r.abort()); }
-async function offline(ctx){ await ctx.route('https://dog.ceo/**',r=>r.abort()); await noUpdateCheck(ctx); }
-module.exports={ started, open, reload, settled, ready, dogShown, noUpdateCheck, offline };
+async function sheetStandIn(ctx, tabs){
+  await ctx.route('https://docs.google.com/**',r=>{
+    const gid=(r.request().url().match(/[?&]gid=(\d+)/)||[])[1], f=SHEET_TABS[gid];
+    if(!f) return r.abort();
+    const body=(tabs&&tabs[f]!=null) ? tabs[f] : fs.readFileSync(path.join(__dirname,'..','source','library',f),'utf8');
+    return r.fulfill({status:200, contentType:'text/csv; charset=utf-8', headers:{'access-control-allow-origin':'*'}, body}); });
+  await ctx.route('https://*.googleusercontent.com/**',r=>r.abort());
+}
+// The page as the website serves it, at a stand-in address (Google lets only a website read the comment library: a page
+// opened from a file says so instead). Returns the address to open.
+const SITE='https://auditpup.test/';
+async function servePage(ctx, file){
+  await ctx.route(SITE+'**',r=>r.fulfill({status:200, contentType:'text/html; charset=utf-8', body:fs.readFileSync(file)}));
+  return SITE+'index.html';
+}
+async function offline(ctx){ await ctx.route('https://dog.ceo/**',r=>r.abort()); await noUpdateCheck(ctx); await sheetStandIn(ctx); }
+module.exports={ started, open, reload, settled, ready, dogShown, noUpdateCheck, offline, sheetStandIn, servePage, SHEET_TABS };

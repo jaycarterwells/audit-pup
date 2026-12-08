@@ -125,16 +125,13 @@ function ipPin(pages){
   return null;
 }
 
-/* Child tax credit box for the first dependent on the 1040 (an X just left of the "Child tax" label) */
-function firstDependentCTC(pages){
-  for(var p=0;p<pages.length;p++){ if(pages[p].form!=='fed') continue;
-    var its=pages[p].items, labs=its.filter(function(i){return i.s==='Child tax';});
-    if(!labs.length) continue;
-    labs.sort(function(a,b){return a.x-b.x;});
-    var lab=labs[0];
-    return its.some(function(i){ var gap=lab.x-i.x; return i.s==='X' && Math.abs(i.y-lab.y)<=4 && gap>0 && gap<30; });
-  }
-  return null;
+/* The child tax credit box of the dependent whose first name starts with first, read from that dependent's own column
+   (never the first column: dependents can be entered in any order). null when the dependents section is not found,
+   false when that dependent is not listed. */
+function dependentCTC(pages,first){
+  var d=dependentCredits(pages); if(!d) return null;
+  var f=d.filter(function(x){ return x.name.toUpperCase().indexOf(first)===0; })[0];
+  return f ? f.ctc : false;
 }
 
 /* The dependents on Form 1040 (or 1040-SR) page 1, with their credit boxes: one column per dependent, the first name
@@ -261,7 +258,7 @@ function noteOk(N,pages){
     return !!(fs && N.status.test(fs) && tp && tp.toUpperCase().indexOf(N.taxpayer)===0 && deps && !extra);
   }
   if(N.kind==='filing'){
-    var st=filingStatus(pages), dep=dependentInfo(pages,N.dependent), ctc=N.ctc?firstDependentCTC(pages):null;
+    var st=filingStatus(pages), dep=dependentInfo(pages,N.dependent), ctc=N.ctc?dependentCTC(pages,N.dependent):null;
     return !!(st && N.status.test(st) && dep && dep.months===N.months && (!N.ctc || ctc===true));
   }
   if(N.kind==='ippin') return ipPin(pages)===N.pin;

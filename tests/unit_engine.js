@@ -71,4 +71,10 @@ t('matches: a missing FTB 3514 passes only for a $0 answer (it is printed only w
   t('carriedNotes: each carried note once, with the step it belongs to', ids(steps[3])==='N1@A,NP@I');
   t('noteOk: a TS Note box or worksheet cannot be read from a printout (null)', E.noteOk({kind:'confirm'},[])===null && E.noteOk({kind:'mwpWorksheet'},[])===null);
   t('noteOk: no Preparer Notes page means the Preparer Note is missing', E.noteOk({kind:'prepnote'},[{form:'fed',items:[{x:1,y:1,s:'Form'}]}])===false); }
+// the child tax credit box is read in the named dependent's own column, whatever order the dependents were entered
+{ const col=(x,name,ctc)=>[{x,y:473,s:name},{x:x+12,y:383,s:'Child tax'},{x:x+62,y:383,s:'Credit for'}].concat(ctc?[{x:x+2,y:381,s:'X'}]:[{x:x+52,y:381,s:'X'}]);
+  const pg=items=>[{form:'fed',items:[{x:104,y:475,s:'First name'}].concat(items)}];
+  t('dependentCTC: the second column is read for a dependent entered second', E.dependentCTC(pg(col(148,'JANE',false).concat(col(256,'WILLIAM',true))),'WILLIAM')===true);
+  t('dependentCTC: the first column\'s box does not count for another dependent', E.dependentCTC(pg(col(148,'WILLIAM',false).concat(col(256,'JANE',true))),'WILLIAM')===false);
+  t('dependentCTC: a dependent who is not listed has no box', E.dependentCTC(pg(col(148,'JANE',true)),'WILLIAM')===false); }
 console.log(`${n} engine unit tests run`);

@@ -6,6 +6,31 @@ How to edit it: change the words under a version, keep the headings as they are,
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.1.0, December 8, 2026
+
+### Added
+
+* Instructor mode suggests comments from the instructors' comment library for each difference in a counselor's return, with the counselor's own amount filled in. The library is the instructors' Google Sheet, read each time a report is made, with a built-in copy when the Sheet cannot be reached.
+* Add to library: an instructor can add a new comment with a short form, and it is offered at once.
+* Instructor mode has a TS Notes checklist (Found, Needs improvement, or Missing) and a Write a comment box for each row, and Copy feedback letter puts every chosen comment into one letter for the counselor.
+* Graham has a second golden return for the itemized choice (Step R2). Instructor mode compares with both and uses the closer one, and the report says which.
+* One report is one counselor: you can drop the files one at a time, and the report lists which of the five cases it has so far. A file named for another counselor asks before clearing a report that does not have all five cases.
+
+### Changed
+
+* Instructor mode pairs repeated forms (W-2s, 1099s) by payer and lists (dependents, payers, donations) by who each entry is, so a return entered in a different order is no longer reported as many differences.
+* Instructor mode no longer reports: a payer's name or address on a W-2, 1099, 1098, SSA-1099 or RRB-1099, a care provider on Form 2441, or a charity on Form 8283, when its first 6 characters and every number match; directions in an address (North or N); and FORM 8867 on the Return summary. A middle initial is now reported on Form 1040 and 1040-SR.
+* On Schedule C, a difference on an expense line other than lines 1, 7, 8, 9, 16b, 22, 28 and 31 is tagged Placement may vary.
+* Each difference shows a picture of the whole printed line on the counselor's page, with the difference outlined.
+* Characters printed one per box (an SSN or a total) are read as one number, and the same word difference printed on several pages is one row.
+
+### Fixed
+
+* Dependent Credit Box Read
+  Symptom: Baylor and Quinn note N1 checked the child tax credit box of the first dependent column on Form 1040.
+  Cause: The box was read by position instead of by the dependent the note names.
+  Fix: The note now reads the box in the named dependent's column.
+
 ## 1.0.0, December 2, 2026
 
 ### Changed

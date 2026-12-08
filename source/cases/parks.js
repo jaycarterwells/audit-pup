@@ -134,4 +134,8 @@ var P_NOTES = {
 };
 
 CASES.push({id:'parks', label:'Case: Parks (Mary Parks, 2025)', short:'Parks', lastName:'PARKS',
+  /* Instructor mode: the golden file's pages whose title Audit Pup cannot read (a font it cannot read, or a sentence
+     instead of a form name), named by hand from the page itself (Carter, December 5). The counselor's page paired with
+     one of them takes this name. */
+  goldenPageNames:{31:'Credit Limit Worksheet A (Schedule 8812)', 59:'FTB 3582', 60:'CA 540 AGI Limitation Worksheet'},
   lines:P_LINES, steps:P_STEPS, order:P_ORDER, notes:P_NOTES, worksheet:null, extract:function(pages){ return extractByLines(P_LINES,pages); }});

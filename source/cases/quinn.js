@@ -115,4 +115,8 @@ var Q_NOTES = {
     coach:'Good TS Notes explain why items are treated differently than expected and flag anything unusual that next year\'s counselor should know.'}
 };
 CASES.push({id:'quinn', label:'Case: Quinn (Raymond Quinn, 2025)', short:'Quinn', lastName:'QUINN',
+  /* Instructor mode: the golden file's pages whose title Audit Pup cannot read (a font it cannot read, or a sentence
+     instead of a form name), named by hand from the page itself (Carter, December 5). The counselor's page paired with
+     one of them takes this name. */
+  goldenPageNames:{11:'EIC Worksheet A', 12:'EIC Worksheet B', 13:'EIC Worksheet B', 30:'CA 540 AGI Limitation Worksheet'},
   lines:Q_LINES, steps:Q_STEPS, order:Q_ORDER, notes:Q_NOTES, worksheet:Q_WORKSHEET, extract:function(pages){ return extractByLines(Q_LINES,pages); }});
