@@ -6,8 +6,6 @@ Items that must be settled before the next release. Each one says what is known,
 
 Nothing open for the next release.
 
-* For the next release notes (on `dev/instructor-update`, For Instructors, Changed): Instructor mode checks for a new version before each report and shows the update box on the Instructor screen; on the website it makes no new report until Update.
-
 ## Also pending (not blocking a release)
 
 * Possible next check: California Form 3532 line 5 (days the qualifying person lived with the taxpayer; Quinn prints 214). Not on the answer sheet, so not checked yet.
@@ -23,6 +21,7 @@ Nothing open for the next release.
 * Backlog (Carter, December 6): at each new build, move the comments added with the form from the Sheet's Form Responses tab into its Comments tab, so the instructors keep one list. Today Audit Pup reads both tabs, so nothing is lost meanwhile. When this is done, `check_library.js` could do the move (or list the rows to move) as part of copying the Sheet at release.
 
 * Instructor mode phase 2 was released as 1.1.0 on December 8 (the saved-progress record for 1.1.0 is in `tests/fixtures/storage/`).
+* 1.1.1 (December 8): Instructor mode checks for a new version before each report, and the release notes are split for counselors and instructors.
 
 ## Resolved
 

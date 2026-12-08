@@ -117,7 +117,7 @@ Each report row gets the best matching comment from a library the instructors ke
 
 - One Google Sheet in a shared Drive folder, owned by the D23 lead instructor, with a second owner. The product owner brings its requirements to development. Columns: Case, Form, Line or box, Step, Comment, Status. Instructors edit it freely; Google's version history undoes mistakes.
 - New comments come through a Google Form, which always writes the same columns.
-- "Publish to web" gives Audit Pup read-only CSV links (the Comments, Version and Form Responses tabs). This is Instructor mode's only internet call. The page's security policy allows docs.google.com and googleusercontent.com for reading only. Google answers these links only for the website, so a downloaded copy uses its built-in copy and says to use the website.
+- "Publish to web" gives Audit Pup read-only CSV links (the Comments, Version and Form Responses tabs). With the newer-version check, these are Instructor mode's only internet calls. The page's security policy allows docs.google.com and googleusercontent.com for reading only. Google answers these links only for the website, so a downloaded copy uses its built-in copy and says to use the website.
 - **Versions:** the Sheet has a Version tab with a version number and date, which the owner raises after each round of changes. The report header shows the version in use and when it was read, for example "Comment library version 7 (December 2), read just now."
 - It started from the instructors' 2026 comment list, checked against this year's golden files. A format check lists any row entered the wrong way (an unknown case, form or step), so no comment goes silent.
 
@@ -140,7 +140,7 @@ Each report row gets the best matching comment from a library the instructors ke
 1. Work happens on a dev branch and goes to main through a pull request; GitHub runs the full test suite on it.
 2. The product owner approves, and it is merged to main. A new version number makes a **draft** release; nothing is live yet.
 3. The product owner clicks **Publish release**. GitHub builds the page from that release, puts it on GitHub Pages, and checks the live site.
-4. Open copies of Audit Pup see the yellow update box. Saved progress is kept.
+4. Open copies of Audit Pup see the yellow update box, on the counselor screen and on the Instructor screen, before the next check or report. Saved progress is kept.
 
 ## Crosscutting concepts
 

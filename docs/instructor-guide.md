@@ -2,7 +2,7 @@
 
 Instructor mode compares a counselor's final Quality Review PDFs with the instructors' golden files and lists every difference, in place of the manual PDF compare. Counselors never see it.
 
-This guide is for Audit Pup 1.1.0. It changes with every release, so use the guide for the version on the website.
+This guide is for Audit Pup 1.1.1. It changes with every release, so use the guide for the version on the website.
 
 ## Use It
 
