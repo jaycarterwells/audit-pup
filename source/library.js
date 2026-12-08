@@ -104,16 +104,21 @@ function libScore(c, row, form){
   if(diff.CA) topic.STATE=1;
   var gv=String(row.golden||'').trim(), sv=String(row.student||'').trim();
   if((gv==='X' && !sv) || (sv==='X' && !gv)){ topic.CHECKED=1; topic.CHECK=1; }
-  var same=!!c.form && c.form.toLowerCase()===form, score=0, hit=false, seen={};
+  var same=!!c.form && c.form.toLowerCase()===form, score=0, hit=false, nearHit=false, seen={};
   libWords(c.line+' '+c.comment).forEach(function(w){
     if(seen[w] || LIB_SKIP[w]) return; seen[w]=1;
     var num=/^\d+$/.test(w); if(num ? w.length<3 : (w.length<4 && w!=='SSN')) return;
-    if(diff[w]){ score+=3; hit=true; } else if(topic[w]){ score+=2; hit=true; } else if(near[w]) score+=1;
+    if(diff[w]){ score+=3; hit=true; } else if(topic[w]){ score+=2; hit=true; } else if(near[w]){ score+=1; nearHit=true; }
   });
   var n=lineNumberOf(row.label), cl=(/^(?:Lines?|Box(?:es)?)\s+(\d{1,2}[a-z]?)/i.exec(c.line)||[])[1];
-  if(same){ score+=1; if(n && cl && cl.toLowerCase()===n.toLowerCase()) score+=3; if(!c.line || /^whole page$/i.test(c.line)) score+=2; }
+  var lineHit=false;
+  if(same){ score+=1; if(n && cl && cl.toLowerCase()===n.toLowerCase()){ score+=3; lineHit=true; } if(!c.line || /^whole page$/i.test(c.line)) score+=2; }
   else if(c.form && (' '+gv+' '+sv+' ').toUpperCase().indexOf(c.form.toUpperCase())>=0){ score+=3; hit=true; }
-  return {c:c, score:(same||hit) ? score : 0, same:same};
+  /* a comment is offered only when one of its words is in the row, or it names this line of this form, or it is about the
+     whole page or a whole part of it (Section A, Part II). Being on the same form is not enough when the comment names
+     another line or topic (Carter, December 8: the direct debit comment on an address row). */
+  var general=!c.line || /^(whole page|(section|part) [a-z0-9]+)$/i.test(String(c.line).trim());
+  return {c:c, score:(hit || lineHit || (same && (nearHit || general))) ? score : 0, same:same};
 }
 /* The library's comments for one report row. row: {name, label, golden, student} as compare.js makes it.
    top: the best match (two when they tie), only when a comment really matches: 2 or more on the row's form (1 when the

@@ -44,7 +44,7 @@ document.getElementById('pcform').addEventListener('submit',function(e){
   if(document.getElementById('pcinput').value.trim().toUpperCase()!==INSTR_PASSCODE){ document.getElementById('pcerr').classList.remove('hidden'); document.getElementById('pcinput').focus(); return; }
   pcBack.classList.add('hidden'); showInstructor(true); document.getElementById('ihead').focus();
 });
-document.getElementById('ileave').addEventListener('click',function(){ showInstructor(false); instrFiles=[]; renderInstructor(); document.getElementById('instrlink').focus(); });
+document.getElementById('ileave').addEventListener('click',function(){ showInstructor(false); instrFiles=[]; instrNotice=instrMixed=null; renderInstructor(); document.getElementById('instrlink').focus(); });
 
 /* ----- choosing files: the Choose PDFs button, or dropping files anywhere on the page while Instructor mode is on ----- */
 var idrop=document.getElementById('idrop');
@@ -59,7 +59,21 @@ window.addEventListener('drop',function(e){ if(!instructorOn()) return; e.preven
 
 /* Read each PDF, pick its case from the 1040 name, and compare it with that case's golden file. A second file for the same
    case replaces the first. */
+/* One report is one counselor (Carter, December 8): files dropped one at a time add to the report while their initials
+   match it; a file with other initials starts a new report, and a yellow box says so and which cases the cleared report
+   had. One drop holding files with different initials gets a yellow box naming them. */
+var instrNotice=null, instrMixed=null;
+function caseNames(){ return CASES.map(function(c){ return c.short; }); }
 async function addInstructorFiles(files){
+  var names=files.map(function(f){ return f.name; }), newWho=studentInitials(names,caseNames());
+  var oldWho=instrFiles.length ? studentInitials(instrFiles.map(function(f){ return f.name; }),caseNames()) : null;
+  instrNotice=null;
+  if(oldWho!==null && newWho!==oldWho){
+    instrNotice={was:oldWho, now:newWho, had:instrFiles.filter(function(f){ return f.caseId; }).map(function(f){ return caseShort(f.caseId); }).sort()};
+    instrFiles=[];
+  }
+  var each={}; names.forEach(function(n){ var i=fileInitials(n,caseNames()); if(i) each[i]=1; });
+  instrMixed=Object.keys(each).length>1 ? Object.keys(each).sort() : null;
   instrReport.dataset.state='busy';
   instrReport.innerHTML='<p class="ibusy" id="ibusy" role="status"></p>';
   var busy=document.getElementById('ibusy');
@@ -213,12 +227,31 @@ function caseHeadline(r){
   if(ne) parts.push(ne+' extra page'+(ne===1?'':'s'));
   return parts.join(', ');
 }
+/* the five cases, and which of them this report has so far */
+function casesLine(){
+  var have={}; instrFiles.forEach(function(f){ if(f.caseId) have[caseShort(f.caseId)]=1; });
+  var all=caseNames().slice().sort(), inn=all.filter(function(c){ return have[c]; }), out=all.filter(function(c){ return !have[c]; });
+  return '<div class="icases" id="icases">Cases in this report: <b>'+(inn.length?esc(listWords(inn)):'none')+'</b> ('+inn.length+' of '+all.length+').'+
+    (out.length?' Not added yet: '+esc(listWords(out))+'.':'')+'</div>';
+}
+function listWords(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function noticeHtml(){
+  var h='';
+  if(instrNotice){ var n=instrNotice, all=caseNames(), miss=all.filter(function(c){ return n.had.indexOf(c)<0; }).sort();
+    h+='<div class="ireview inew" role="note"><b>A new report was started.</b> '+
+      esc('These files are named for '+(n.now==='Unknown'?'other initials':n.now)+', so the report for '+(n.was==='Unknown'?'the earlier files':n.was)+' was cleared. ')+
+      esc(n.had.length ? 'It had '+listWords(n.had)+(miss.length ? '; '+listWords(miss)+(miss.length===1?' was':' were')+' not added. ' : ' (all '+all.length+' cases). ') : '')+
+      esc('To see it again, drop that counselor\'s files again.')+'</div>'; }
+  if(instrMixed) h+='<div class="ireview imixed" role="note"><b>These files are named for different counselors:</b> '+esc(listWords(instrMixed))+
+    '. Drop one counselor\'s files at a time, or rename a file that has the wrong initials.</div>';
+  return h;
+}
 function renderInstructor(){
   if(!instrFiles.length){ instrReport.innerHTML=''; instrReport.dataset.state='ready'; return; }
   var s=studentLine(), h='<div class="ihdr"><div><div class="iwho">Counselor: '+esc(s.who)+'</div>'+
     '<div class="isub">'+instrFiles.length+' PDF'+(instrFiles.length===1?'':'s')+(s.printed.length?', printed '+esc(s.printed.join(', ')):'')+'</div></div>'+
     '<div class="ibtns"><button type="button" class="choose" id="icopy">Copy report</button> <button type="button" class="choose" id="iletterbtn">Copy feedback letter</button></div></div>'+
-    libraryLine()+'<div class="icopied hidden" id="icopied" role="status">Report copied.</div><pre class="iletter hidden" id="iletter" tabindex="0" aria-label="The feedback letter"></pre>';
+    noticeHtml()+casesLine()+libraryLine()+'<div class="icopied hidden" id="icopied" role="status">Report copied.</div><pre class="iletter hidden" id="iletter" tabindex="0" aria-label="The feedback letter"></pre>';
   reportOrder().forEach(function(f,fi){
     h+='<section class="icase">';
     if(f.err){ h+='<h3>'+esc(f.name)+'</h3><p class="ierr">'+esc(f.err)+'</p></section>'; return; }
@@ -227,13 +260,14 @@ function renderInstructor(){
     if(f.goldenChoices>1) h+='<div class="ifile igolden">'+esc(goldenLine(f))+'</div>';
     if(r.unidentified.length) h+='<div class="ireview iunknown" role="note"><b>'+unknownTitle(r)+'</b> '+esc(unknownText(r))+'</div>';
     if(r.missingPages.length||r.extraPages.length||r.rows.length){
-      h+='<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th><th scope="col">The spot</th></tr></thead><tbody>';
-      var sug=function(row,value){ forms[row.name]=1; return '<tr class="isugrow"><td colspan="5">'+suggestionHtml(f.caseId,row,value)+'</td></tr>'; };
-      r.missingPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (golden p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>printed</td><td class="ibad">missing</td><td></td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
-      r.extraPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td><td></td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
+      h+='<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th></tr></thead><tbody>';
+      var sug=function(row,value){ forms[row.name]=1; return '<tr class="isugrow"><td colspan="4">'+suggestionHtml(f.caseId,row,value)+'</td></tr>'; };
+      r.missingPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (golden p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>printed</td><td class="ibad">missing</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
+      r.extraPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
       r.rows.forEach(function(d,di){
-        h+='<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td>'+
-           '<td><img class="ispot" alt="The spot on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student); });
+        h+='<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td></tr>'+
+           /* the spot: the whole printed line across the page, the difference outlined (Carter, December 8) */
+           '<tr class="ispotrow"><td colspan="4"><div class="ispotlbl">The spot</div><img class="ispot" alt="The spot: the whole line on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student); });
       h+='</tbody></table></div>';
     }
     if(instrLib){
@@ -280,7 +314,8 @@ instrReport.addEventListener('input',refreshAddLib);
 instrReport.addEventListener('change',refreshAddLib);
 /* the report as plain text, for notes or an email */
 function reportText(){
-  var s=studentLine(), out=['Audit Pup Instructor report','Counselor: '+s.who+(s.printed.length?' (printed '+s.printed.join(', ')+')':''),''];
+  var s=studentLine(), out=['Audit Pup Instructor report','Counselor: '+s.who+(s.printed.length?' (printed '+s.printed.join(', ')+')':''),
+    document.getElementById('icases') ? document.getElementById('icases').textContent : '',''];
   reportOrder().forEach(function(f){
     if(f.err){ out.push(f.name+': '+f.err,''); return; }
     var r=f.result; out.push(caseShort(f.caseId)+': '+caseHeadline(r)); if(f.goldenChoices>1) out.push(goldenLine(f));
@@ -310,11 +345,13 @@ async function drawSpots(){
       var key=img.dataset.f+'.'+d.page, pc=pageCanvas[key];
       if(!pc){ var pg=await docs[img.dataset.f].getPage(d.page), vp=pg.getViewport({scale:2}), cv=document.createElement('canvas');
         cv.width=vp.width; cv.height=vp.height; await pg.render({canvasContext:cv.getContext('2d'), viewport:vp}).promise; pc=pageCanvas[key]={cv:cv, vp:vp}; }
-      var a=pc.vp.convertToViewportPoint(Math.max(0,d.x-24),d.y+22), b=pc.vp.convertToViewportPoint(d.x+176,d.y-14);
-      var w=Math.round(Math.min(pc.cv.width,b[0])-a[0]), hgt=Math.round(b[1]-a[1]), out=document.createElement('canvas');
+      /* the whole width of the page, from a little above the line to a little below it */
+      var a=[0,pc.vp.convertToViewportPoint(0,d.y+24)[1]], b=[pc.cv.width,pc.vp.convertToViewportPoint(0,d.y-14)[1]];
+      var w=Math.round(b[0]-a[0]), hgt=Math.round(b[1]-a[1]), out=document.createElement('canvas');
       out.width=Math.max(1,w); out.height=Math.max(1,hgt);
       var ctx=out.getContext('2d'); ctx.drawImage(pc.cv,a[0],a[1],w,hgt,0,0,w,hgt);
-      var m=pc.vp.convertToViewportPoint(d.x-3,d.y+11); ctx.strokeStyle='#b8892c'; ctx.lineWidth=3; ctx.strokeRect(m[0]-a[0],m[1]-a[1],Math.min(w-(m[0]-a[0])-3,300),30);
+      var m=pc.vp.convertToViewportPoint(d.x-3,d.y+11), m2=pc.vp.convertToViewportPoint((d.xr||d.x+150)+3,d.y-4);
+      ctx.strokeStyle='#b8892c'; ctx.lineWidth=3; ctx.strokeRect(m[0]-a[0],m[1]-a[1],Math.max(30,Math.min(w-(m[0]-a[0])-3,m2[0]-m[0])),30);
       /* the PDF page number in the corner, so the instructor can find the place in the PDF */
       var tag='PDF page '+d.page; ctx.font='bold 22px sans-serif'; var tw=ctx.measureText(tag).width+16;
       ctx.fillStyle='#2a2e35'; ctx.fillRect(w-tw,0,tw,30); ctx.fillStyle='#ffffff'; ctx.fillText(tag,w-tw+8,22);

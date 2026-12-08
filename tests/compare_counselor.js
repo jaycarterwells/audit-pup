@@ -11,7 +11,7 @@ const missing=name=>r=>r.missingPages.some(p=>name.test(p.name));
 const COMMENTS={
   quinn:[],
   baylor:[
-    ['Step A: Willie entered instead of William', row(/Form 1040/,/^WILLIAM$/,/^WILLIE$/)],
+    ['Step A: Willie entered instead of William', r=>r.rows.some(d=>/^WILLIAM\b/.test(d.golden) && /^WILLIE\b/.test(d.student) && [d.page].concat(d.also).indexOf(6)>=0)],
     ['Step I: the Preparer Note for election worker pay is missing', missing(/^Preparer Notes$/)],
     ['Step N: the HSA interest was made taxable for California by a manual entry', row(/Schedule CA/,/./,/HSA INTEREST/)],
     ['Step O: the 1098-T prior year box was checked Yes', row(/Form 8863/,/^X$/,/^X$/)]],
@@ -37,8 +37,12 @@ const COMMENTS={
     const r=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c),E));
     if(c==='quinn') expect('quinn: the return the instructor called perfect shows no rows or page changes', !r.rows.length && !r.missingPages.length && !r.extraPages.length, r.rows.map(d=>d.golden+'/'+d.student).join(' | '));
     for(const [what,found] of list){ n++; expect(`${c} ${what}: shown in the report`, found(r)); }
-    expect(`${c}: each distinct difference is one row`, new Set(r.rows.map(d=>d.golden+'|'+d.student)).size===r.rows.length);
-    if(c==='baylor') expect('baylor: the FREEMONT address, printed on 6 pages, is one row naming the other pages', r.rows.filter(d=>d.golden==='516 FREMONT RD').length===1 && r.rows.find(d=>d.golden==='516 FREMONT RD').also.length>=4);
+    expect(`${c}: each distinct difference is one row`, new Set(r.rows.map(d=>E.diffKey(d.golden,d.student))).size===r.rows.length);
+    // two amounts wrong on two lines stay two rows: only differences in words merge
+    if(c==='baylor') expect('baylor: an amount difference is keyed by its whole text, a word difference by the changed words',
+      !/^words/.test(E.diffKey('75','')) && !/^words/.test(E.diffKey('LINE 23 75','LINE 23 125')) && E.diffKey('ADDRESS : 516 FREMONT RD','ADDRESS : 516 FREEMONT RD')===E.diffKey('FREMONT RD','FREEMONT RD'));
+    if(c==='baylor') expect('baylor: the FREEMONT address, printed on 7 pages in 3 ways (with ADDRESS : in front, alone, without the house number), is one row naming the other pages',
+      r.rows.filter(d=>/FREMONT/.test(d.golden)).length===1 && r.rows.find(d=>/FREMONT/.test(d.golden)).also.length>=6);
     if(c==='kent') expect('kent: the TaxSlayer Link number on Schedule E is unreported', !r.rows.some(d=>/^Link:/.test(d.golden)) && r.unreported.some(d=>d.rule==='link'));
     if(c==='parks'){
       expect('parks: JD\'s four 1040-ES vouchers match the golden file (its November 20 version has them)', !r.extraPages.length && !r.rows.some(d=>/1040-ES|803/.test(d.golden+d.student)));
@@ -131,6 +135,14 @@ const COMMENTS={
   for(const c of ['graham','kent','parks','quinn']) cd[c]=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c,'CD'),E));
   expect('CD quinn: no rows or page changes', !cd.quinn.rows.length && !cd.quinn.missingPages.length && !cd.quinn.extraPages.length);
   expect('CD graham: 1099-R box 5 of $550 for $650 is a row', row(/Form 1099-R/,/^650$/,/^550$/)(cd.graham));
+  // numbers and names printed one character per box read as whole (Carter, December 8)
+  { const jk=E.compareReturn(goldenPages('kent',E), await readPdf(studentFile('kent'),E)), jb=E.compareReturn(goldenPages('baylor',E), await readPdf(studentFile('baylor'),E));
+    expect('JD kent: the Form 8949 totals printed in boxes read as whole numbers', jk.rows.some(d=>d.golden==='27403 33277 -5874' && d.student==='16547 19277 -2730' && (d.page===21 || d.also.indexOf(21)>=0)));
+    expect('no row shows numbers or names as single boxed characters', ![jk,jb].some(r=>r.rows.some(d=>/(^| )(\S )(\S )(\S)( |$)/.test(d.golden+' | '+d.student) && /\b\S \S \S \S\b/.test(d.golden+d.student))));
+    expect('JD baylor: the CA 540 name in boxes reads WILLIAM against WILLIE (one row with the Form 1040 name, naming page 30)', jb.rows.some(d=>/^WILLIAM\b/.test(d.golden) && /^WILLIE\b/.test(d.student) && (d.page===30 || d.also.indexOf(30)>=0))); }
+  { const kg=goldenPages('kent',E), units=E.formUnits(kg);
+    expect('a page is split in two only for W-2s and 1099s: Kent Schedule D (Parts I and II repeat their labels) stays one page',
+      units.filter(u=>u.pageNo===17).length===1 && units.filter(u=>u.pageNo===3).length===2); }
   // forms and lists in any order (the D23 lead instructor, December 8): CD entered the 1099-Rs and the dependents in another order
   expect('CD graham: 1099-Rs printed two to a page in another order pair by payer (no payer name rows)', !cd.graham.rows.some(d=>/Form 1099-R/.test(d.name) && /BANK/.test(d.golden+d.student)));
   expect('CD graham: the return summary list in another order shows no row for its order', !cd.graham.rows.some(d=>/Return summary/.test(d.name) && /BANK/.test(d.golden+d.student)));

@@ -51,6 +51,7 @@ var UNREPORTED=[
     test:function(g,s,taxYear,ctx){
       if(!ctx || !(SOURCE_FORMS.test(ctx.form||'') || ctx.sourceArea)) return false;
       /* an ID number printed just before the name (an EIN) is not part of it */
+      if(/[a-z]/.test(g) || /[a-z]/.test(s)) return false;
       var tidy=function(t){ return t.replace(/\s+/g,' ').trim().replace(/^\d[\d-]*-\d+ /,''); }, G=tidy(g), S=tidy(s);
       /* what the counselor entered prints in capital letters; the form's own words do not */
       if(G===S || /[a-z]/.test(G) || /[a-z]/.test(S) || !/[A-Z]{2}/.test(G) || G.length<7 || S.length<7) return false;

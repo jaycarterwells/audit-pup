@@ -113,7 +113,7 @@ function pairPages(golden,student){
    {y, label, golden, student, unreported (rule id or null)} */
 function comparePage(g,s,taxYear,info){
   info=info||{};
-  var gi=itemsOf(g).map(function(i){ return {x:i.x,y:i.y,s:i.s}; }), si=itemsOf(s).map(function(i){ return {x:i.x,y:i.y,s:i.s}; });
+  var gi=joinBoxes(itemsOf(g)), si=joinBoxes(itemsOf(s));
   var sUsed=[];
   // 0. lists printed in columns (dependents) are put in the golden's order, by SSN
   COLUMN_LISTS.forEach(function(list){ if(list.page.test(info.form||'')) orderColumns(list,gi,si); });
@@ -153,11 +153,32 @@ function comparePage(g,s,taxYear,info){
     if(label.length>48){ label=label.slice(-48); label=label.slice(label.indexOf(' ')+1); }
     var near=gi.filter(function(i){ return Math.abs(i.y-r.y)<=14; }).map(function(i){ return i.s; }).join(' ');
     var shown=function(list){ return list.map(function(i){ return i.s; }).join(' ').replace(/_{4,}/g,'___'); };
-    var d={y:r.y, x:x0, label:label, golden:shown(r.g), student:shown(r.s), unreported:null};
+    /* where the difference ends on the counselor's page (about 6 points a letter), for the outline on the spot */
+    var ends=(r.s.length?r.s:r.g).map(function(i){ return i.x+String(i.s).length*6; });
+    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g), student:shown(r.s), unreported:null};
     d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
       form:info.form||'', person:info.person, field:fieldOf(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
     return d;
   }).sort(function(a,b){ return b.y-a.y; });
+}
+/* Numbers and names printed one character per box (Form 8949 totals, CA 540 SSNs and names, bank numbers) read as one
+   word each, so a difference shows the whole number and not the digits left after the matching ones (Carter, December 8).
+   A run is 3 or more single characters on one line, evenly spaced about one box apart. Returns copies of the items. */
+function joinBoxes(items){
+  var out=[], one=[];
+  items.forEach(function(i){ var c={x:i.x,y:i.y,s:i.s}; (String(i.s).length===1 && /\S/.test(i.s) ? one : out).push(c); });
+  one.sort(function(a,b){ return b.y-a.y || a.x-b.x; });
+  var k=0;
+  while(k<one.length){
+    var run=[one[k]], gap=null;
+    for(var j=k+1;j<one.length;j++){ var a=run[run.length-1], b=one[j], d=b.x-a.x;
+      if(Math.abs(b.y-a.y)>1 || d<3.5 || d>9.5 || (gap!==null && Math.abs(d-gap)>1.5)) break;
+      if(gap===null) gap=d; run.push(b); }
+    if(run.length>=3) out.push({x:run[0].x, y:run[0].y, s:run.map(function(r){ return r.s; }).join('')});
+    else run.forEach(function(r){ out.push(r); });
+    k+=run.length;
+  }
+  return out;
 }
 /* Lists printed in columns, one entry a column: Form 1040 dependents (four columns) and CA 540 dependents (three).
    top and bottom are the labels that start and end the list; key is the label of the row that names the entry (SSN). */
@@ -263,7 +284,9 @@ function formUnits(pages){
   var out=[];
   pages.forEach(function(pg,i){
     var its=pageItems(pg), title=pageTitle(pg), naming=pageNaming(pg);
-    var split=twoForms(its), shared=function(a){ return split && (a.y>split.top+20 || a.y<split.bottom-20); };
+    // only the forms TaxSlayer packs two to a page (W-2s, 1099s): a form whose parts repeat their labels (Schedule D
+    // Parts I and II) is one form
+    var split=SOURCE_FORMS.test(naming.name) && twoForms(its), shared=function(a){ return split && (a.y>split.top+20 || a.y<split.bottom-20); };
     var unit=function(list,dy){ return {page:pg.page, pageNo:i+1, back:-dy, form:pg.form, title:pg.title, pairTitle:title, naming:naming,
       items:list, cmpItems:list.map(function(a){ return {x:a.x, y:shared(a) ? a.y : a.y+dy, s:a.s}; })}; };
     if(!split){ out.push(unit(its,0)); return; }
@@ -308,17 +331,26 @@ function compareReturn(goldenPages,studentPages){
           if(b===a || b.unreported || !b.golden===!b.student) continue;
           if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
     diffs.forEach(function(d){
-      var row={page:student[pr.s].pageNo, goldenPage:golden[pr.g].pageNo, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, y:d.y+student[pr.s].back, also:[]};
+      var row={page:student[pr.s].pageNo, goldenPage:golden[pr.g].pageNo, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, xr:d.xr, y:d.y+student[pr.s].back, also:[]};
       if(placementMayVary(name,d.label)) row.mayVary=true;
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is
       // one row that names every page it is on
-      var key=d.golden+'\u0000'+d.student;
+      var key=diffKey(d.golden,d.student);
       if(seen[key]){ if(seen[key].page!==row.page && seen[key].also.indexOf(row.page)<0) seen[key].also.push(row.page); seen[key].count++; return; }
       row.count=1; seen[key]=row; out.rows.push(row); }); });
   return out;
 }
 var NOTES_PAGE='TaxSlayer notes (file copy)';
+/* What makes two rows the same difference: the words that differ, when they are words (FREMONT for FREEMONT, wherever the
+   address prints and whatever is printed beside it; Carter, December 8), else the whole text, so two amounts that are
+   wrong on two lines stay two rows */
+function diffKey(g,s){
+  var gw=String(g).split(/\s+/).filter(Boolean), sw=String(s).split(/\s+/).filter(Boolean), gl=gw.slice(), sl=sw.slice();
+  gw.forEach(function(w){ var k=sl.indexOf(w); if(k>=0){ sl.splice(k,1); gl.splice(gl.indexOf(w),1); } });
+  if(!gl.length || !sl.length || !gl.concat(sl).every(function(w){ return /[A-Za-z]{2}/.test(w); })) return g+'\u0000'+s;
+  return 'words\u0000'+gl.join(' ')+'\u0000'+sl.join(' ');
+}
 /* A case's other golden return (a case file's goldenVariants entry): the golden pages, with some pages taken from the
    other golden file instead (replace: {golden page number: other file's page number}) and some of its pages added
    (add: [page numbers]). Only the pages that differ are taken, so the rest of the comparison is the same. */
@@ -339,7 +371,12 @@ function bestGolden(sets,student){
 /* The student's initials from the file names ("JD Quinn.pdf": initials, a space, the case name). Every file must give
    the same initials, else 'Unknown'. */
 function studentInitials(names,caseNames){
-  var re=new RegExp('^\\s*([A-Za-z]{1,4})[\\s_-]+('+caseNames.join('|')+')\\b','i'), seen={};
-  names.forEach(function(n){ var m=String(n||'').match(re); seen[m ? m[1].toUpperCase() : '?']=true; });
+  var seen={};
+  names.forEach(function(n){ seen[fileInitials(n,caseNames)||'?']=true; });
   var k=Object.keys(seen); return k.length===1 && k[0]!=='?' ? k[0] : 'Unknown';
+}
+/* One file's initials ("JD Quinn.pdf" gives JD), or null when the name does not follow the pattern */
+function fileInitials(name,caseNames){
+  var m=String(name||'').match(new RegExp('^\\s*([A-Za-z]{1,4})[\\s_-]+('+caseNames.join('|')+')\\b','i'));
+  return m ? m[1].toUpperCase() : null;
 }

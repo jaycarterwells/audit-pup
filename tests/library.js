@@ -138,7 +138,7 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   for(const c of ['baylor','graham','kent','parks']) reports[c]=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c),E));
   const shown=(cn,row)=>E.suggestionsFor(built,cn,row).top;
   const want=[
-    ['baylor','Baylor','Willie for William on Form 1040', d=>d.name==='Form 1040' && d.golden==='WILLIAM', /Willie instead of/],
+    ['baylor','Baylor','Willie for William on Form 1040', d=>/^WILLIAM\b/.test(d.golden) && /^WILLIE\b/.test(d.student) && [d.page].concat(d.also).indexOf(6)>=0, /Willie instead of/],
     ['kent','Kent','the Box E sale on Schedule D', d=>/Schedule D/.test(d.name) && /27403/.test(d.golden), /\$27,403 cost basis/],
     ['parks','Parks','Schedule A line 7', d=>d.name==='Schedule A' && d.golden==='921', /Line 7 should be \$921/],
     // differences JD's graders did not comment on, but the 2026 list has a comment for (Carter, November 23)
@@ -197,6 +197,8 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   const p7=reports.parks.rows.find(d=>d.name==='Schedule A' && d.golden==='921');
   const n7=built.comments.find(x=>/Line 7 should be \$921/.test(x.comment));
   expect('JD Parks: the Schedule A comment shows the counselor\'s $970', p7 && n7 && /your return has \$970\./.test(E.fillValue(n7.comment,p7.student)));
+  const addr=E.suggestionsFor(built,'Baylor',{name:'Return summary', label:'', golden:'ADDRESS : 516 FREMONT RD', student:'ADDRESS : 516 FREEMONT RD'}).top;
+  expect('DH Baylor: the direct debit comment (the only Return summary comment) is not offered on an address row', !addr.some(c=>/routing number/.test(c.comment)), addr.map(c=>c.comment).join(' | '));
   const pn=E.suggestionsFor(built,'Baylor',{name:'Preparer Notes', label:'Whole page', golden:'', student:''}).top;
   expect('JD Baylor: the missing Preparer Notes page suggests the Note NP comment', pn.length && /Note NP/.test(pn[0].comment));
   const other=E.otherComments(built,'Baylor',['Form 1040','Form W-2']);

@@ -14,6 +14,8 @@ Nothing open for 1.0.0.
   * Kent rows 130 to 132 (Form 8962) are right: the Kent golden file has Form 8962 (page 28, family size 2), but its title prints in a font Audit Pup cannot read. Fixed December 5: every golden page whose title Audit Pup cannot read is named by hand in its case file (`goldenPageNames`), so this page is Form 8962.
   * A form the golden file does not print (Graham row 37, Kent rows 94, 96, 130 to 132) is not flagged: the comment is listed under Other comments, as intended. Only a probable misspelling of a golden form is. A line number the golden form does not show as text (Graham rows 48 and 50, Kent rows 115 to 117) is not flagged either: the comment matches by its words.
 
+* Held for instructor feedback after the next release (Carter, December 8): one row for an amount that moved from one line to another (the Baylor HSA interest shows as 3 or 4 rows).
+* Waiting on Carter: US and UNITED STATES as the same (asked December 8). The library's comment 78 (Graham Step O) says the payer name must be UNITED STATES RAILROAD RETIREMENT BOARD because a name that does not match the EIN is the most common e-file reject, so the rule would hide a difference the instructors comment on.
 * After this release: the D23 lead instructor checks the unreported list in the published Instructor Guide (Carter, December 8), mainly the first 6 characters rule.
 * To ask the instructors: the Graham itemized golden file prints Schedule A line 5a $1,437 and line 17 $10,912; the instructors' note with it says $1,635 and $11,110 ($198 more). Audit Pup uses the PDF. Which is right?
 

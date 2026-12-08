@@ -139,7 +139,7 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   await open(p2,await servePage(ctx2,PAGE)); await p2.click('#instrlink'); await p2.fill('#pcinput','aarp'); await p2.click('#pcform button[type=submit]');
   await p2.setInputFiles('#ifile',[files[3]]); await reportReady(p2);
   await p2.evaluate(()=>document.querySelectorAll('#ireport details').forEach(d=>{ d.open=true; }));
-  const shown=await p2.evaluate(()=>({imgs:[...document.querySelectorAll('#ireport img')].filter(i=>/\/x$/.test(i.src)).length, bolds:[...document.querySelectorAll('#ireport b')].filter(e=>e.textContent==='Parks').length,
+  const shown=await p2.evaluate(()=>({imgs:[...document.querySelectorAll('#ireport img')].filter(i=>/\/x$/.test(i.src)).length, bolds:[...document.querySelectorAll('#ireport b')].filter(e=>e.textContent==='Parks' && !e.closest('.icases')).length,
     ran:!!window.__x, text:document.getElementById('ireport').textContent}));
   expect('a comment added with the form is offered at once on its row', /Check line 7, (\$[\d,]+|blank)\./.test(shown.text));
   expect('markup typed into a library comment is shown as text, never run', !shown.imgs && !shown.ran && shown.text.indexOf(bait+' Check line 7')>=0, JSON.stringify({imgs:shown.imgs, ran:shown.ran}));
@@ -154,6 +154,21 @@ const reportReady=p=>p.waitForFunction(()=>document.getElementById('ireport').da
   await p3.setInputFiles('#ifile',[files[3]]); await reportReady(p3);
   expect('a copy opened from a file does not ask Google, and its yellow box says to use the website',
     !asked && /^This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library\. Using version 5 \(December 8, 2026\), (saved in this browser|built into this version of Audit Pup), which may be out of date\. Open Instructor mode on the website for the latest comments\.$/.test((await p3.textContent('.iwarn')).trim()), await p3.textContent('.iwarn'));
+  // one report is one counselor (Carter, December 8): files dropped one at a time add to it while their initials match;
+  // other initials start a new report and say what the cleared one had; one drop with two counselors' files says so
+  const st=async()=>p3.evaluate(()=>({who:document.querySelector('.iwho').textContent, cases:document.querySelector('#icases').textContent,
+    fresh:(document.querySelector('.inew')||{}).textContent||'', mixed:(document.querySelector('.imixed')||{}).textContent||'', heads:document.querySelectorAll('.icase h3').length}));
+  await p3.setInputFiles('#ifile',[path.join(JD,'JD Quinn.pdf')]); await reportReady(p3);
+  let s1=await st();
+  expect('a second file with the same initials adds to the report, and the cases line lists what it has', s1.who==='Counselor: JD' && s1.heads===2 && !s1.fresh &&
+    s1.cases==='Cases in this report: Parks and Quinn (2 of 5). Not added yet: Baylor, Graham and Kent.', JSON.stringify(s1));
+  await p3.setInputFiles('#ifile',[path.join(JD,'CD Quinn.pdf')]); await reportReady(p3);
+  s1=await st();
+  expect('a file with other initials starts a new report and says which cases the cleared one had', s1.who==='Counselor: CD' && s1.heads===1 &&
+    /^A new report was started\. These files are named for CD, so the report for JD was cleared\. It had Parks and Quinn; Baylor, Graham and Kent were not added\./.test(s1.fresh), JSON.stringify(s1));
+  await p3.setInputFiles('#ifile',[path.join(JD,'CD Kent.pdf'),path.join(JD,'JD Kent.pdf')]); await reportReady(p3);
+  s1=await st();
+  expect('one drop with files for two counselors names both', /^These files are named for different counselors: CD and JD\./.test(s1.mixed), JSON.stringify(s1));
   await b.close();
   console.log('instructor mode checked');
 })().catch(e=>{ console.error(e); process.exit(1); });
