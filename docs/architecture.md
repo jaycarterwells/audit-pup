@@ -47,6 +47,8 @@ These files decide what Audit Pup does, so a person reviews every change to them
 | cases/&lt;case&gt;/&lt;Case&gt;_Golden.pdf | The return Instructor mode compares against | Instructors |
 | [docs/release-notes.md](release-notes.md) | What's new and the GitHub release notes | Product owner |
 | [docs/users-guide.md](users-guide.md) | The Users Guide | Product owner |
+| The comment library Sheet ("Audit Pup comment library"), copied into source/library/ at each release | The comments Instructor mode suggests, and its version | Instructors |
+| cases/&lt;case&gt;/&lt;Case&gt;_Golden_&lt;Name&gt;.pdf | A second golden return a case accepts (Graham, itemized) | Instructors |
 | The passcode, in source/instructor.js | Who can turn on Instructor mode | Product owner |
 
 ## How a check runs
@@ -60,15 +62,18 @@ These files decide what Audit Pup does, so a person reviews every change to them
 An instructor drops a counselor's final PDFs and sees every difference from the golden return, by form and line, in place of the manual PDF compare. Counselors never see Instructor mode.
 
 1. Click **Instructor** at the bottom of the page and enter the passcode. It stays on in that browser until **Leave instructor mode**.
-2. Drop one counselor's Quality Review PDFs, up to 5. Each file's case is picked from the 1040 name.
+2. Drop one counselor's Quality Review PDFs, up to 5, all at once or one at a time. Each file's case is picked from the 1040 name. One report is one counselor: the report lists which of the five cases it has so far. A file named for another counselor starts a new report, and Audit Pup asks first when the report on screen does not have all five cases.
 3. While it works, the screen says which file and case it is reading and comparing. Then read the report: one section per case, in alphabetical order, as in the example below.
-4. Click **Copy report** to paste it into notes or an email.
+4. Under each row, pick a suggested comment, write one, or add a new one to the library. Tick each TS Note Found, Needs improvement, or Missing.
+5. Click **Copy report** to paste the report into notes or an email, or **Copy feedback letter** for the letter to the counselor.
 
 ![Instructor mode report: an example for one counselor, made-up values](architecture/instructor-report.png)
 
-Each row is one difference. Missing and extra pages come first. **The spot** is a small picture of that area of the counselor's page, with its PDF page number in the corner, so the instructor sees it in context. Comment suggestions and a feedback letter are planned (Appendix A).
+Each row is one difference. Missing and extra pages come first. Under each row is a picture of the whole printed line on the counselor's page, with the difference outlined, so the instructor sees it in context, and then the suggested comment from the library.
 
-**Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages. Pages of the same name, such as four estimate vouchers, are one row. TaxSlayer's notes page is one row showing both sets of notes, since every counselor words notes differently.
+**Any order.** Repeated forms (W-2s, 1099s) pair by payer, ID numbers first, and two forms printed on one page are split and paired one by one. Lists inside a page (dependents, payers, donations) pair by who each entry is, never by position. A taxpayer and spouse swapped is still reported.
+
+**Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages, and the same word difference is one row wherever it prints. Pages of the same name, such as four estimate vouchers, are one row. TaxSlayer's notes page is one row showing both sets of notes, since every counselor words notes differently.
 
 **The counselor's name.** The report header shows the counselor's initials from the file names ("JD Quinn.pdf": initials, a space, the case name), or Unknown, and the date each PDF was printed.
 
@@ -76,7 +81,7 @@ Each row is one difference. Missing and extra pages come first. **The spot** is 
 
 ![How Instructor mode compares a return: from dropped PDFs to the report, with the file doing each step](architecture/instructor-flow.png)
 
-One TaxSlayer font prints its letters 29 places early; the comparison shifts them back so those pages are compared too.
+One TaxSlayer font prints its letters 29 places early; the comparison shifts them back so those pages are compared too. Characters printed one per box (an SSN, a total) are read as one value. A case can have more than one golden return (Graham, for the itemized choice); the report uses the closer one and names it.
 
 ### Unreported differences
 
@@ -89,11 +94,46 @@ These differences are never shown as rows. Each case lists them in a closed list
 | Self-select e-file signature PINs | Form 8879, FTB 8879, consent forms | Any 5 digits the counselor chooses are correct. The IP PIN is still reported |
 | Page order | The whole printout | Pages are paired by form, so a different order is not a difference |
 | TaxSlayer's own Link numbers (for example Link:5004) | Schedule E and other forms TaxSlayer links | TaxSlayer prints them; the counselor never types them |
-| A middle initial added or left out | Names of the taxpayer, spouse and dependents | A middle initial does not matter. First and last names must be spelled exactly, so every other spelling difference in a name or address is reported |
-| A street type written out or abbreviated (Court or CT, Avenue or AVE) | Addresses on every form | The same address either way. A misspelled street name, a different street type or a different number is still reported |
+| A middle initial added or left out | Names of the taxpayer, spouse and dependents, except on Form 1040 and 1040-SR (the instructors, December 8) | A middle initial does not matter elsewhere. First and last names must be spelled exactly, so every other spelling difference in a name or address is reported |
+| A street type or direction written out or abbreviated (Court or CT, Avenue or AVE, North or N) | Addresses on every form | The same address either way. A misspelled street name, a different street type or a different number is still reported |
+| A payer's, provider's or charity's name or address whose first 6 characters and every number match (the instructors, December 8) | W-2, 1099, 1098, SSA-1099, RRB-1099; Form 2441 Part I; Form 8283 Section A | A small typo there does not change the return. Never the filer, spouse or dependents, and never the property description |
+| FORM 8867 (due diligence checklist) listed or not | Return summary | TaxSlayer lists it on its own |
 | Social Security and railroad retirement benefits on one line or on two (the instructors, December 2) | Return summary, page 2 (Graham) | Two rows read together: left out only when the one-line amounts equal the two lines added together, amount by amount. Any other amount is still reported |
 
-Everything else is reported.
+Everything else is reported. On Schedule C, a difference on an expense line other than lines 1, 7, 8, 9, 16b, 22, 28 and 31 is reported and tagged **Placement may vary**.
+
+## Comment suggestions and the feedback letter
+
+Each report row gets the best matching comment from a library the instructors keep, and the chosen comments become a feedback letter.
+
+### What the instructor gets
+
+- Under each row, the library's best matching comment (two when tied), with the counselor's value filled in where a comment says $xxxx. A comment matches when it names a word of the row, its line number, or the whole page or part on that form. Tick one to use it, edit its words, or write a new one. A comment written for several steps is offered once, with a step menu.
+- **Add to library** opens the Google Form with the case, form, line and the comment written for the row already filled in; the instructor submits it, and Audit Pup uses it at once (it reads the form's responses too). There is no approval step.
+- **Copy feedback letter** gives the ticked comments grouped by case and step, in the style of the instructors' comments document.
+- **TS Notes checklist:** TaxSlayer does not print TS Notes, so instructors check them live in TaxSlayer. For each case, the screen lists every TS Note the case expects (the case files already name them, for example Graham Steps C, E, F, G, K, L, M and P). The instructor ticks each one Found, Needs improvement, or Missing, and the letter quotes the answer sheet's example note for each one not found.
+
+### The library
+
+- One Google Sheet in a shared Drive folder, owned by the D23 lead instructor, with a second owner. The product owner brings its requirements to development. Columns: Case, Form, Line or box, Step, Comment, Status. Instructors edit it freely; Google's version history undoes mistakes.
+- New comments come through a Google Form, which always writes the same columns.
+- "Publish to web" gives Audit Pup read-only CSV links (the Comments, Version and Form Responses tabs). This is Instructor mode's only internet call. The page's security policy allows docs.google.com and googleusercontent.com for reading only. Google answers these links only for the website, so a downloaded copy uses its built-in copy and says to use the website.
+- **Versions:** the Sheet has a Version tab with a version number and date, which the owner raises after each round of changes. The report header shows the version in use and when it was read, for example "Comment library version 7 (December 2), read just now."
+- It started from the instructors' 2026 comment list, checked against this year's golden files. A format check lists any row entered the wrong way (an unknown case, form or step), so no comment goes silent.
+
+### How it fits the code
+
+![Comment library: where comments come from, and the fallbacks](architecture/comment-library.png)
+
+- **`library.js`, the one swappable part:** loads the library (columns read by header name, rows it cannot use listed), finds the comments for a report row (same case, form and line; the row already carries all three), and makes the Form link. Moving the library to a database later changes only this file.
+- **`instructor.js`:** shows the suggestions, Add to library, and the letter. `compare.js` does not change.
+- **Build:** a copy of the Sheet goes into each release (`source/library/`), so Instructor mode never starts empty.
+
+### Guards and tests
+
+- The Sheet cannot be reached: Audit Pup uses the last copy saved in this browser, else the copy built into the release, and shows a yellow warning on the report, for example "The comment library could not be reached. Using version 6 from November 30, which may be out of date."
+- Comments are always shown as plain text, and a library that suddenly shrinks by a lot is flagged.
+- Tests: reading the CSV (moved columns, bad rows), every fallback with the network off, the warning when the Sheet cannot be reached, the TS Notes checklist for every case, and counselor JD, where each instructor comment the report shows must match a library row.
 
 ## Deployment
 
@@ -132,37 +172,4 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Golden data | Every readable value on every page of a golden file, with its position, made by a tool as `golden.json` and built into the page |
 | Quality Review PDF | TaxSlayer's full printout: the return plus input forms (W-2s, 1099s) and worksheets |
 | Unreported difference | A difference on the defined list that instructors never comment on, such as print dates. Counted under each case in a closed list |
-| The spot | A small picture of the place on the counselor's page where a difference prints |
-
-## Appendix A: Planned, comment suggestions and the feedback letter
-
-Next, each report row gets suggested comments from a library the instructors keep, and the report becomes a feedback letter. When this is built, its parts move into the main sections and this appendix is deleted.
-
-### What the instructor gets
-
-- Under each row, the library's matching comments, with the counselor's value filled in where a comment says $xxxx. Tick one to use it, edit its words, or write a new one.
-- **Add to library** opens the Google Form with the case, form and line already filled in; the instructor types the comment and submits.
-- **Copy feedback letter** gives the ticked comments grouped by case and step, in the style of the instructors' comments document.
-- **TS Notes checklist:** TaxSlayer does not print TS Notes, so instructors check them live in TaxSlayer. For each case, the screen lists every TS Note the case expects (the case files already name them, for example Graham Steps C, E, F, G, K, L, M and P). The instructor ticks each one Found or Missing, and each missing one adds a comment to the letter.
-
-### The library
-
-- One Google Sheet in a shared Drive folder, owned by the D23 lead instructor, with a second owner. The product owner brings its requirements to development. Columns: Case, Form, Line or box, Step, Comment, Status. Instructors edit it freely; Google's version history undoes mistakes.
-- New comments come through a Google Form, which always writes the same columns.
-- "Publish to web" gives Audit Pup a read-only CSV link. This is Instructor mode's only new internet call.
-- **Versions:** the Sheet has a Version tab with a version number and date, which the owner raises after each round of changes. The report header shows the version in use and when it was read, for example "Comment library version 7 (December 2), read just now."
-- It starts from the instructors' 2026 comment list. Case comments are checked against this year's golden files, and those that no longer fit are marked **Check before use**.
-
-### How it fits the code
-
-![Planned comment library: where comments come from, and the fallbacks](architecture/comment-library.png)
-
-- **`library.js` (new), the one swappable part:** loads the library (columns read by header name, rows it cannot use listed), finds the comments for a report row (same case, form and line; the row already carries all three), and makes the Form link. Moving the library to a database later changes only this file.
-- **`instructor.js`:** shows the suggestions, Add to library, and the letter. `compare.js` does not change.
-- **Build:** a snapshot of the library goes into each release, so Instructor mode never starts empty.
-
-### Guards and tests
-
-- The Sheet cannot be reached: Audit Pup uses the last copy saved in this browser, else the copy built into the release, and shows a yellow warning on the report, for example "The comment library could not be reached. Using version 6 from November 30, which may be out of date."
-- Comments are always shown as plain text, and a library that suddenly shrinks by a lot is flagged.
-- Tests: reading the CSV (moved columns, bad rows), every fallback with the network off, the warning when the Sheet cannot be reached, the TS Notes checklist for every case, and counselor JD, where each instructor comment the report shows must match a library row.
+| Comment library | The instructors' Google Sheet of comments, by case, step, form and line, that Instructor mode suggests for report rows |

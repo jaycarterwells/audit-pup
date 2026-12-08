@@ -4,7 +4,7 @@ Items that must be settled before the next release. Each one says what is known,
 
 ## Must resolve before the next release
 
-Nothing open for 1.0.0.
+Nothing open for 1.1.0.
 
 ## Also pending (not blocking a release)
 
@@ -21,7 +21,7 @@ Nothing open for 1.0.0.
 
 * Backlog (Carter, December 6): at each new build, move the comments added with the form from the Sheet's Form Responses tab into its Comments tab, so the instructors keep one list. Today Audit Pup reads both tabs, so nothing is lost meanwhile. When this is done, `check_library.js` could do the move (or list the rows to move) as part of copying the Sheet at release.
 
-* Instructor mode phase 2 release (the instructors answered the December 4 and 5 emails on December 8; done on `dev/instructor-phase2`, waiting on Carter's approval to release). Carter approved (December 5) the Add to library Google Form and reading the comment library Sheet live. Done December 6 on `dev/instructor-phase2`: `LIBRARY_FORM` has Carter's form and its four field ids; `LIBRARY_SOURCE` reads the published Sheet's Comments, Version and Form Responses tabs (comments added with the form are used at once, no approval step); the page's Content Security Policy adds `https://docs.google.com https://*.googleusercontent.com` to connect-src. Security review: Google answers the published links from docs.google.com and sends the browser on to an address such as doc-00-8o-sheets.googleusercontent.com, whose first part can change, so the policy allows any googleusercontent.com address for reading only (connect-src: no scripts, styles, frames or form posts); the page asks only for the three Sheet links in `library.js` (`tests/security_check.js` checks every address there), and every comment from the Sheet or the form is shown as text, never as page code (`tests/instructor_mode.js` puts markup into a form comment and an unusable row). Google answers the Sheet's links only for a website (any address), never for a page opened from a file, so a downloaded copy does not ask and its yellow box says to use the website (found when Carter tried a test copy, December 6). Tested against the real published links December 6, in Chromium from a website address: the Sheet matched the built-in copy (version 4, 155 comments) and the Form Responses tab was empty. At release: copy the Sheet with `node source/tools/check_library.js --sheet --save`, and update the architecture document (the comment library is no longer planned; Control files: the Sheet).
+* Instructor mode phase 2 is version 1.1.0 (Carter approved the merge to main, December 8). Done for the release: the Sheet copied with `node source/tools/check_library.js --sheet --save` (version 5, 155 comments, the same as the built-in copy), and the architecture document updated (the comment library is no longer planned; Control files: the Sheet and the second golden return). Carter publishes the draft release.
 
 ## Resolved
 
