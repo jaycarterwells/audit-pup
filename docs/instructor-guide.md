@@ -2,7 +2,7 @@
 
 Instructor mode compares a counselor's final Quality Review PDFs with the instructors' golden files and lists every difference, in place of the manual PDF compare. Counselors never see it.
 
-This guide is for Audit Pup 1.1.0. It changes with every release, so use the guide for the version on the website.
+This guide is for Audit Pup 1.1.1. It changes with every release, so use the guide for the version on the website.
 
 ## Use It
 
@@ -42,5 +42,6 @@ The instructors own this list. To add or change an item, tell Carter.
 * Some TaxSlayer pages print their title in a font Audit Pup cannot read. Every such page in the golden files has been named by hand (for example Form 8962 in Kent), so the report shows its real name. When a counselor's return has an extra page like this that is not in the golden file, a yellow box at the top of the case says "A page Audit Pup cannot identify" and gives the page number. Audit Pup cannot compare that page line by line, so check it by hand, and send Carter the case and page number so it can be named.
 * Forms and lists can be entered in any order. Repeated forms (W-2s, 1099-Rs, even two 1099-Rs printed on one page) pair by the payer or employer, and lists (the forms on the Return summary, payers, sales, providers, dependents on Form 1040 and CA Form 540) pair by who each entry is. A wrong amount is then one row, not a row for every entry that moved. A taxpayer and spouse entered the other way round is still reported.
 * Graham has two golden files: Stacey's itemized deductions at Step R2 do not exceed the California standard deduction (answer sheet Note N15), so entering them is not needed but is allowed. Audit Pup compares the Graham return with both and uses the one it matches best; the line under the file name says which ("Compared with the golden file with the Step R2 itemized list, which this return matches best.").
+* When a new version of Audit Pup is out, a yellow box on the Instructor screen says **Please update Audit Pup before you make a report.** Audit Pup asks the website before each report, and until you click Update it reads no new PDFs, so every report uses the newest golden files and rules. The report already on screen stays until you update; updating clears it, so copy it first if you still need it. A copy of Audit Pup saved on your computer says it is out of date instead and still works.
 * When a golden file changes, send the new PDF to Carter so Audit Pup compares against it.
 * Questions or problems: Carter Wells, jcwells74@yahoo.com.

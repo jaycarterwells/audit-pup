@@ -24,4 +24,18 @@ let threw=false; try{ N.parse(md('0.19.2')); }catch(e){ threw=true; }
 expect('the build refuses an old-style fix in a new version', threw);
 threw=false; try{ N.parse(md('0.19.0')); }catch(e){ threw=true; }
 expect('versions before 0.19.1 keep their old wording', !threw);
+// From the release after 1.1.0 (Carter, December 8): each section split into the counselors' and the instructors' lists
+const split=v=>`# T\n\n## ${v}, January 5, 2027\n\n### Added\n\n#### For Counselors\n\n* A counselor change.\n\n#### For Instructors\n\n* An instructor change.\n\n### Changed\n\n#### For Instructors\n\n* Another instructor change.\n`;
+let sp=null; threw=false; try{ sp=N.parse(split('1.2.0')).list[0]; }catch(e){ threw=e.message; }
+expect('a split version reads cleanly', !threw, threw);
+expect('each item keeps its audience', sp && JSON.stringify(sp.aud)==='{"added":["counselors","instructors"],"changed":["instructors"]}', sp && JSON.stringify(sp.aud));
+threw=false; try{ N.parse(`# T\n\n## 1.2.0, January 5, 2027\n\n### Added\n\n* No audience.\n`); }catch(e){ threw=true; }
+expect('a version after 1.1.0 refuses an item with no audience', threw);
+threw=false; try{ N.parse(`# T\n\n## 1.2.0, January 5, 2027\n\n### Added\n\n#### For Teachers\n\n* Wrong heading.\n`); }catch(e){ threw=true; }
+expect('an unknown audience heading is refused', threw);
+threw=false; try{ N.parse(`# T\n\n## 1.1.0, December 8, 2026\n\n### Added\n\n* Old style.\n`); }catch(e){ threw=true; }
+expect('1.1.0 and earlier keep one list per section', !threw);
+const cp=require('child_process');
+const shown=cp.execFileSync(process.execPath,[require('path').join(__dirname,'..','source','release_notes.js'),'1.1.0']).toString();
+expect('the GitHub notes for 1.1.0 have no audience labels', !/For counselors|For instructors/.test(shown));
 console.log('release notes format checked');

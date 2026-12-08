@@ -4,11 +4,13 @@
 //    when the newer version appears only at Check time), Zeke says to update, and Update loads the newest page.
 //  * The same version, or a website that does not answer, changes nothing: Check works.
 //  * A downloaded copy is told it is out of date and sent to the website, and can still check.
+//  * Instructor mode (Carter, December 8): the same box on the Instructor screen; on the website no new report is made
+//    until Update, and a report already on screen stays; a downloaded copy is told and still works.
 const fs=require('fs'), path=require('path');
 const { chromium } = require('playwright');
 const { expect } = require('./expect');
 const { PAGE, grade } = require('./cases');
-const { started } = require('./page');
+const { started, sheetStandIn } = require('./page');
 const { default: AxeBuilder } = require(path.join(__dirname,'..','source','node_modules','@axe-core','playwright'));
 const axe=async(p,name)=>{ for(const theme of ['light','dark']){ await p.emulateMedia({colorScheme:theme});
   const r=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).include('#updatebox').analyze();
@@ -18,7 +20,8 @@ const html=fs.readFileSync(PAGE,'utf8'), CURRENT=(html.match(/var APP_VERSION='(
 const Q=path.join(__dirname,'..','cases','quinn');
 (async()=>{ const b=await chromium.launch();
   // site: what the stand-in website says ('down' = no answer)
-  const setup=async site=>{ const ctx=await b.newContext(); await ctx.route('https://dog.ceo/**',r=>r.abort());
+  const setup=async (site,instructor)=>{ const ctx=await b.newContext(); await ctx.route('https://dog.ceo/**',r=>r.abort()); await sheetStandIn(ctx);
+    if(instructor) await ctx.addInitScript(()=>{ try{ localStorage.setItem('auditpup.instructor','1'); }catch(e){} });
     await ctx.route(LIVE+'version.json*',r=>site.v==='down'?r.abort():r.fulfill({contentType:'application/json',body:JSON.stringify({version:site.v})}));
     await ctx.route(new RegExp('^'+LIVE.replace(/[./]/g,'\\$&')+'(\\?.*)?$'),r=>r.fulfill({contentType:'text/html',body:html}));
     const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); return {ctx,p,errs}; };
@@ -81,6 +84,44 @@ const Q=path.join(__dirname,'..','cases','quinn');
     await Promise.all([p.waitForURL(LIVE), p.click('#updatebtn')]);
     expect('downloaded copy: the button opens the Audit Pup website', p.url()===LIVE, p.url());
     expect('no page errors (downloaded copy)', !errs.length, errs.join(';')); await ctx.close(); }
+
+
+  // 6. Instructor mode on the website: a newer version found at the next drop makes no new report; the report on screen stays
+  const I=path.join(__dirname,'fixtures','instructor');
+  const iboxShown=p=>p.$eval('#iupdate',e=>!e.classList.contains('hidden') && e.offsetParent!==null);
+  const iready=p=>p.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ready',null,{timeout:180000});
+  { const site={v:CURRENT}, {ctx,p,errs}=await setup(site,true);
+    await p.goto(LIVE); await started(p); await answered(p,1);
+    expect('instructor, same version: no update box on the Instructor screen', !(await iboxShown(p)));
+    await p.setInputFiles('#ifile',[path.join(I,'JD Quinn.pdf')]); await iready(p);
+    const before=await p.textContent('#ireport');
+    expect('instructor, same version: the report is made', /Quinn/.test(before));
+    site.v='99.0.0';
+    await p.setInputFiles('#ifile',[path.join(I,'JD Parks.pdf')]);
+    await p.waitForFunction(()=>!document.getElementById('iupdate').classList.contains('hidden'),null,{timeout:10000});
+    await iready(p);
+    const t=await p.textContent('#iupdate');
+    expect('instructor, newer version found at the drop: the update box shows on the Instructor screen', await iboxShown(p) && /Please update Audit Pup before you make a report/.test(t) && /99\.0\.0/.test(t), t);
+    const after=await p.textContent('#ireport'); let k=0; while(k<after.length && after[k]===before[k]) k++;
+    expect('instructor, newer version: the dropped PDF makes no new report, and the report on screen stays', after===before && /Quinn \(1 of 5\)/.test(await p.textContent('#icases')), 'differs at '+k+': '+JSON.stringify(after.slice(k,k+120)));
+    expect('instructor, newer version: Choose PDFs is off', await p.$eval('#ichoose',e=>e.disabled));
+    expect('instructor, newer version: Update has the focus', await p.evaluate(()=>document.activeElement && document.activeElement.id==='iupdatebtn'));
+    await (async()=>{ for(const theme of ['light','dark']){ await p.emulateMedia({colorScheme:theme});
+      const r=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).include('#iupdate').analyze();
+      expect(`instructor update box (${theme} theme): no accessibility problems`, !r.violations.length, r.violations.map(v=>v.id).join('; ')); } })();
+    await Promise.all([p.waitForURL(u=>String(u).startsWith(LIVE+'?v=99.0.0')), p.click('#iupdatebtn')]);
+    await started(p);
+    expect('instructor: Update loads the newest page and Instructor mode stays on', await p.$eval('#instructor',e=>!e.classList.contains('hidden')));
+    expect('no page errors (instructor, website)', !errs.length, errs.join(';')); await ctx.close(); }
+
+  // 7. Instructor mode in a downloaded copy with a newer version on the website: told, and still works
+  { const site={v:'99.0.0'}, {ctx,p,errs}=await setup(site,true);
+    await p.goto('file://'+PAGE); await started(p); await answered(p,1);
+    const t=await p.textContent('#iupdate');
+    expect('instructor, downloaded copy: the box says this copy is out of date', await iboxShown(p) && /out of date/.test(t), t);
+    await p.setInputFiles('#ifile',[path.join(I,'JD Quinn.pdf')]); await iready(p);
+    expect('instructor, downloaded copy: a report is still made', /Quinn/.test(await p.textContent('#ireport')));
+    expect('no page errors (instructor, downloaded copy)', !errs.length, errs.join(';')); await ctx.close(); }
 
   console.log(`update check: website and downloaded copy checked against version ${CURRENT}`);
   await b.close(); })().catch(e=>{console.error(e);process.exit(1);});

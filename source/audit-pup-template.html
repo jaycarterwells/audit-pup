@@ -135,6 +135,7 @@
     padding:20px 18px 18px; cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s}
   .drop:hover{background:color-mix(in srgb,var(--gold) 15%,var(--surface))}
   .drop.over{border-color:var(--text); background:color-mix(in srgb,var(--gold) 26%,var(--surface)); box-shadow:0 0 0 5px var(--gold-lt)}
+  .drop.off{opacity:.55; cursor:not-allowed}
   /* a PDF is chosen: the zone shrinks to one gray file bar, so the gold Check button below is clearly next */
   .drop.has{flex-direction:row; flex-wrap:wrap; justify-content:space-between; text-align:left; gap:8px 14px; padding:10px 14px;
     border:2px solid var(--border); background:var(--surface-2)}
@@ -359,6 +360,7 @@
   .wn-rel .wn-t,.wn-rel .wn-l{display:block}
   .wn-rel .wn-l{margin-top:2px}
   .wn-rel h4{margin:10px 0 4px; font-size:14px; text-transform:uppercase; letter-spacing:.07em; color:var(--gold-ink)}
+  .wn-aud{margin:6px 0 2px; font-weight:700; font-size:16px}
   .wn-rel ul{margin:0; padding-left:22px} .wn-rel li{margin:3px 0}
   .wn-note{font-size:15px; color:var(--muted); padding-top:12px}
   /* the Guide window: the counselor guide, built in from docs/chromebook-guide.md */
@@ -501,6 +503,7 @@
   <div class="card hidden" id="instructor">
     <div class="ihead-row"><h2 id="ihead" tabindex="-1">Instructor mode</h2><span class="ilinks"><a class="linkbtn" href="https://github.com/jaycarterwells/audit-pup/blob/main/docs/instructor-guide.md" target="_blank" rel="noopener">Instructor Guide</a> <button type="button" class="linkbtn" id="ileave">Leave instructor mode</button></span></div>
     <p class="ilead">Drop one counselor's Quality Review PDFs, up to 5 (one per case). Each one is compared with that case's golden file.</p>
+    <div class="stepwarn updatebox hidden" id="iupdate" role="alert"></div>
     <div class="drop" id="idrop">
       <div class="big">Drop the counselor's PDFs here</div>
       <div class="small">Drag the PDFs onto this box, or</div>
@@ -1219,6 +1222,7 @@ function showUpdate(){
   }
   box.classList.remove('hidden');
   updateGuide();
+  showInstructorUpdate();   // the same news on the Instructor screen (instructor.js)
 }
 // the release notes, from docs/release-notes.md (put in by build_html.js)
 var CHANGELOG=/*__CHANGELOG__*/[];
@@ -1230,10 +1234,16 @@ function fillWhatsNew(){
   CHANGELOG.forEach(function(r){
     h+='<div class="wn-rel"><h3>Version '+esc(r.version)+(r.version===APP_VERSION?'<span class="cur">You have this one</span>':'')+'</h3><div class="when">'+niceDate(r.date)+'</div>';
     [['added','Added'],['fixed','Fixed'],['changed','Changed'],['includes','What this version includes']].forEach(function(sec){
-      if(r[sec[0]] && r[sec[0]].length){ h+='<h4>'+sec[1]+'</h4><ul>'; r[sec[0]].forEach(function(t){ var l=t.split('\n');
-        // a bug fix: its title, then Symptom, Cause, and Fix each on its own line
-        h+=l.length>1?'<li><b class="wn-t">'+esc(l[0])+'</b>'+l.slice(1).map(function(x){ var m=x.match(/^(\w+): ([\s\S]*)$/);
-          return '<span class="wn-l">'+(m?'<b>'+esc(m[1])+':</b> '+esc(m[2]):esc(x))+'</span>'; }).join('')+'</li>':'<li>'+esc(t)+'</li>'; }); h+='</ul>'; } });
+      if(r[sec[0]] && r[sec[0]].length){ h+='<h4>'+sec[1]+'</h4>';
+        // from the release after 1.1.0, each section is split into the counselors' list and the instructors' list
+        var aud=(r.aud && r.aud[sec[0]]) || [];
+        [[null,''],['counselors','For counselors'],['instructors','For instructors']].forEach(function(a){
+          var items=r[sec[0]].filter(function(t,i){ return (aud[i]||null)===a[0]; }); if(!items.length) return;
+          if(a[1]) h+='<p class="wn-aud">'+a[1]+'</p>';
+          h+='<ul>'; items.forEach(function(t){ var l=t.split('\n');
+            // a bug fix: its title, then Symptom, Cause, and Fix each on its own line
+            h+=l.length>1?'<li><b class="wn-t">'+esc(l[0])+'</b>'+l.slice(1).map(function(x){ var m=x.match(/^(\w+): ([\s\S]*)$/);
+              return '<span class="wn-l">'+(m?'<b>'+esc(m[1])+':</b> '+esc(m[2]):esc(x))+'</span>'; }).join('')+'</li>':'<li>'+esc(t)+'</li>'; }); h+='</ul>'; }); } });
     h+='</div>';
   });
   h+='<div class="wn-note">'+esc(CHANGELOG_EARLIER)+'</div>';
