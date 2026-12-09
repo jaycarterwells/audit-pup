@@ -25,6 +25,10 @@ Nothing open for the next release.
 
 ## Resolved
 
+### 6. Kent FTB 3532 marital status, December 9, 2026
+
+An instructor asked that FTB 3532 Part I line 1 accept both boxes for Kent, and the D23 lead instructor agreed. The Kent golden file checks line 1b (Surviving spouse); line 1a (Not legally married) is also accepted (the instructor's note named them the other way round, and the rule accepts either direction). Carter, December 9: Kent only (Quinn's golden file checks 1a, and only 1a is right there), counted with the unreported differences and named in the Instructor Guide. Rule `kent3532` in `UNREPORTED_PAIRS`; `tests/compare_counselor.js` proves 1c, both boxes, and Quinn are still reported.
+
 ### 5. Release notes layout, December 8, 2026
 
 * From the release after 1.1.0, each section of a version's notes (Added, Changed, Fixed) is split into a For Counselors list and a For Instructors list (Carter's choice: type first, then audience). Everyone sees both lists in What's new. The build refuses an item in neither.

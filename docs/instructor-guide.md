@@ -2,7 +2,7 @@
 
 Instructor mode compares a counselor's final Quality Review PDFs with the instructors' golden files and lists every difference, in place of the manual PDF compare. Counselors never see it.
 
-This guide is for Audit Pup 1.1.1. It changes with every release, so use the guide for the version on the website.
+This guide is for Audit Pup 1.1.2. It changes with every release, so use the guide for the version on the website.
 
 ## Use It
 
@@ -30,6 +30,7 @@ Instructors never comment on these differences, so the report does not list them
 * FORM 8867 (DUE DILIGENCE CHECKLIST) in the list of forms on the Return summary
 * A payer's, employer's, care provider's or charity's name or address (on a W-2, 1099, 1098 or SSA-1099, in Form 2441 Part I, or in Form 8283 Section A, not its property description) whose first 6 characters and every number match the golden file (for example WELLS FARGO BANK for WELLS FARGO BANK NA). Never the taxpayer, spouse or a dependent: their names are always compared exactly.
 * Social Security and railroad retirement benefits entered on one line instead of two (or two instead of one) on page 2 of the return summary, when the amounts add up exactly
+* **Kent only:** on FTB 3532 (Head of Household Filing Status Schedule), Part I marital status checked on line 1a (Not legally married) instead of line 1b (Surviving spouse), as the golden file has it. The instructors accept either for Kent (December 9). Any other box, or both boxes checked, is still reported, and in every other case line 1 must match the golden file.
 
 The instructors own this list. To add or change an item, tell Carter.
 

@@ -99,6 +99,7 @@ These differences are never shown as rows. Each case lists them in a closed list
 | A payer's, provider's or charity's name or address whose first 6 characters and every number match (the instructors, December 8) | W-2, 1099, 1098, SSA-1099, RRB-1099; Form 2441 Part I; Form 8283 Section A | A small typo there does not change the return. Never the filer, spouse or dependents, and never the property description |
 | FORM 8867 (due diligence checklist) listed or not | Return summary | TaxSlayer lists it on its own |
 | Social Security and railroad retirement benefits on one line or on two (the instructors, December 2) | Return summary, page 2 (Graham) | Two rows read together: left out only when the one-line amounts equal the two lines added together, amount by amount. Any other amount is still reported |
+| Kent only: FTB 3532 Part I marital status on line 1a instead of 1b, or the other way round (the instructors, December 9) | FTB 3532 (Kent) | Two rows read together: the golden file checks 1b (surviving spouse) and the instructors also accept 1a (not legally married). Left out only when the X moved between exactly those two lines; any other box, or both, is still reported. Every other case is compared exactly |
 
 Everything else is reported. On Schedule C, a difference on an expense line other than lines 1, 7, 8, 9, 16b, 22, 28 and 31 is reported and tagged **Placement may vary**.
 

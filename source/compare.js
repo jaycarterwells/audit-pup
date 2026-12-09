@@ -308,8 +308,9 @@ function twoForms(its){
 }
 /* The whole comparison of one student PDF with its golden file:
    {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y}], unreported:[...same, rule],
-    unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]} */
-function compareReturn(goldenPages,studentPages){
+    unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]}.
+   caseId (quinn, kent, ...) turns on the unreported rules made for one case only. */
+function compareReturn(goldenPages,studentPages,caseId){
   var golden=formUnits(goldenPages), student=formUnits(studentPages);
   var taxYear=taxYearOf(goldenPages)||taxYearOf(studentPages)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], unidentified:[], printed:printDateOf(studentPages)};
   // pages of the same name (four estimate vouchers) are one row that names each page
@@ -325,8 +326,8 @@ function compareReturn(goldenPages,studentPages){
         golden:rep.map(function(d){ return d.golden; }).filter(Boolean).join(' / '), student:rep.map(function(d){ return d.student; }).filter(Boolean).join(' / ')}]
         .concat(diffs.filter(function(d){ return d.unreported; })); }
     // rules that read two rows together (benefits entered on one line or on two, with the same totals)
-    UNREPORTED_PAIRS.forEach(function(rule){ if(!rule.page.test(name)) return;
-      diffs.forEach(function(a){ if(a.unreported || !a.golden || !a.student) return;
+    UNREPORTED_PAIRS.forEach(function(rule){ if(!rule.page.test(name) || (rule.cases && rule.cases.indexOf(caseId)<0)) return;
+      diffs.forEach(function(a){ if(a.unreported || (rule.oneSided ? !a.golden===!a.student : !a.golden || !a.student)) return;
         for(var k=0;k<diffs.length;k++){ var b=diffs[k];
           if(b===a || b.unreported || !b.golden===!b.student) continue;
           if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
@@ -362,9 +363,9 @@ function goldenVariant(golden,other,spec){
 /* The golden return a counselor's return matches best, when a case has more than one (Graham with or without the Step
    R2 itemized list; Carter, December 8): the one with the fewest reported rows, missing pages and extra pages. A tie
    keeps the first (the golden file). sets: [{id, name, pages}]. Returns {set, result}. */
-function bestGolden(sets,student){
+function bestGolden(sets,student,caseId){
   var best=null;
-  sets.forEach(function(set){ var r=compareReturn(set.pages,student), n=r.rows.length+r.missingPages.length+r.extraPages.length;
+  sets.forEach(function(set){ var r=compareReturn(set.pages,student,caseId), n=r.rows.length+r.missingPages.length+r.extraPages.length;
     if(!best || n<best.n) best={set:set, result:r, n:n}; });
   return best ? {set:best.set, result:best.result} : null;
 }

@@ -93,7 +93,18 @@ var UNREPORTED_PAIRS=[
       if(!ga || !sa) return false;
       if(!b.student){ var gb=lastAmounts(b.golden); return !!gb && sa.every(function(v,i){ return v===ga[i]+gb[i]; }); }
       if(!b.golden){ var sb=lastAmounts(b.student); return !!sb && ga.every(function(v,i){ return v===sa[i]+sb[i]; }); }
-      return false; } }
+      return false; } },
+  /* Kent only (the instructors, December 9): the golden file checks FTB 3532 Part I line 1b (surviving spouse), and line
+     1a (not legally married) is also acceptable. The X printed on one line in one return and on the other line in the
+     other return is left out; any other box, or an X on both lines, is still reported. Never another case: in Quinn only
+     1a is right. */
+  { id:'kent3532', page:/^FTB 3532$/, cases:['kent'], oneSided:true,
+    name:'Kent only: FTB 3532 Part I marital status checked on line 1a (not legally married) instead of line 1b (surviving spouse), or the other way round (the instructors accept either, December 9)',
+    /* a and b: rows each printed with an X on one side only, one on line 1a and one on line 1b, on opposite sides */
+    test:function(a,b){
+      var line=function(d){ var m=String(d.label||'').match(/\b(1[ab])$/); return m ? m[1] : ''; };
+      var xOnly=function(d){ return (d.golden==='X' && d.student==='') || (d.golden==='' && d.student==='X'); };
+      return xOnly(a) && xOnly(b) && a.golden!==b.golden && [line(a),line(b)].sort().join()==='1a,1b'; } }
 ];
 /* the last three whole amounts printed in a row ("T 12500 200 189" gives 12500, 200, 189), or null */
 function lastAmounts(s){ var m=String(s||'').match(/(?:^|\s)(\d+)\s+(\d+)\s+(\d+)$/); return m ? [+m[1],+m[2],+m[3]] : null; }

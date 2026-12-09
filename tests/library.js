@@ -101,7 +101,9 @@ expect('format check: the built-in copy has only its known issues (see docs/open
   expect('a comment added with the form is used at once, Active, after the Comments tab\'s rows', lib.comments.length===built.comments.length+1 && c.comment==='A comment added with the form, $xxxx.' && c.status==='Active' && c.tab==='Form Responses' && c.row===2 && c.id>built.comments[built.comments.length-1].id, JSON.stringify(c));
   expect('a Form Responses row Audit Pup cannot use is listed by its tab and row', JSON.stringify(lib.bad.map(E.libRowName))==='["Form Responses row 3","Form Responses row 4"]', JSON.stringify(lib.bad));
   expect('a Form Responses tab with only its header adds nothing', E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Step,Form,Line or box,Comment\n').comments.length===built.comments.length);
-  expect('the built-in copy of the Form Responses tab reads (header only today)', /^Timestamp,Case,Step,Form,Line or box,Comment\s*$/.test(global.LIBRARY_SNAPSHOT.added));
+  // the built-in copy of the Form Responses tab: every response the instructors sent is a usable comment, after the Comments tab's
+  { const rows=E.parseCsv(global.LIBRARY_SNAPSHOT.added).slice(1).filter(r=>r.some(Boolean)), all=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, global.LIBRARY_SNAPSHOT.added);
+    expect('the built-in copy of the Form Responses tab reads, each response a comment', /^Timestamp,Case,Step,Form,Line or box,Comment\s*$/m.test(global.LIBRARY_SNAPSHOT.added.split('\n')[0]) && all.comments.length===built.comments.length+rows.length && !all.bad.some(b=>b.tab==='Form Responses'), rows.length+' responses, '+(all.comments.length-built.comments.length)+' used'); }
   const broken=E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Comment\nx,Kent,y\n');
   expect('a Form Responses tab missing a column is an error, so the whole Sheet is not used', /Form Responses tab has no column named Step, Form, Line or box/.test(broken.error||'') && !broken.comments.length, broken.error);
   const dup=E.checkLibrary(E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Step,Form,Line or box,Comment\nx,'+[built.comments[0].caseName,built.comments[0].step,built.comments[0].form,built.comments[0].line,'"'+built.comments[0].comment+'"'].join(',')+'\n'),known).filter(x=>x.tab);
@@ -213,7 +215,7 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   expect('no Sheet set: the built-in copy, no warning, no network call', r.from==='built-in' && !r.warning && !asked);
   E.LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; E.LIBRARY_SOURCE.version='https://example.invalid/version.csv'; E.LIBRARY_SOURCE.added='https://example.invalid/added.csv';
   r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
-  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 5 \(December 8, 2026\), built into this version/.test(r.warning||''), r.warning);
+  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && new RegExp('could not be reached\\. Using version '+built.version+' \\(').test(r.warning||'') && /built into this version/.test(r.warning||''), r.warning);
   const sheet=global.LIBRARY_SNAPSHOT.comments+'Kent,A,Form 1040,First name,A new comment from the Sheet.,Active\n';
   const formTab='Timestamp,Case,Step,Form,Line or box,Comment\n12/9/2026 9:00:00,Kent,B,,,Added with the form.\n';
   r=await E.loadLibrary(u=>Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':/added/.test(u)?formTab:sheet),s,global.LIBRARY_SNAPSHOT,NAMES,1000);

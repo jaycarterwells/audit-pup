@@ -118,7 +118,7 @@ async function addInstructorFiles(files,confirmed){
       if(!entry.caseId) throw new Error('Audit Pup could not tell which case this PDF is for from the name on its Form 1040.');
       var sets=goldenSets(entry.caseId);
       if(!sets.length) throw new Error('There is no golden file for this case.');
-      var best=bestGolden(sets,pages); entry.result=best.result; entry.golden=best.set; entry.goldenChoices=sets.length;
+      var best=bestGolden(sets,pages,entry.caseId); entry.result=best.result; entry.golden=best.set; entry.goldenChoices=sets.length;
     }catch(err){ entry.err=err && err.message ? err.message : 'This PDF could not be read.'; }
     instrFiles=instrFiles.filter(function(x){ return !(entry.caseId && x.caseId===entry.caseId) && x.name!==entry.name; });
     instrFiles.push(entry);

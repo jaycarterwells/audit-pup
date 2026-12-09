@@ -8,6 +8,14 @@ From the release after 1.1.0, each section is split for its two audiences: the c
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.1.2, December 9, 2026
+
+### Changed
+
+#### For Instructors
+
+* In the Kent case, FTB 3532 Part I marital status checked on line 1a (Not legally married) instead of line 1b (Surviving spouse) is counted with the unreported differences instead of listed, because the instructors accept either. Any other box is still listed, and every other case must match the golden file.
+
 ## 1.1.1, December 8, 2026
 
 ### Changed

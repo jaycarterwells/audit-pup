@@ -73,6 +73,30 @@ const COMMENTS={
       [{golden:'S 13700 320 534',student:'T 12500 200 189'},{golden:'',student:'2. S U.S. 1200 120 345'},true],
       [{golden:'T 12500 200 189',student:'S 13700 320 534'},{golden:'2. S U.S. 1200 120',student:''},false]])
     expect(`the benefits rule ${want?'accepts':'reports'} ${a.student} against ${a.golden} plus ${b.golden||b.student}`, !!pair.test(a,b)===want);
+  // Kent only (the instructors, December 9): FTB 3532 line 1a instead of 1b is unreported; every other change on line 1 is
+  // reported, and Quinn's line 1 must match exactly
+  {
+    const { goldenPages: gp }=require('./instructor');
+    const moveX=(c,to,also)=>{ const G=gp(c,E), S=G.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>({x:i.x,y:i.y,s:i.s}))}));
+      const pi=G.findIndex(p=>p.items.some(i=>/Head of Household Filing Status Schedule/.test(i.s)));
+      const x=S[pi].items.find(i=>i.s==='X' && i.x>550 && i.y>600 && i.y<640);
+      if(also) S[pi].items.push({x:x.x, y:to, s:'X'}); else x.y=to;
+      return E.compareReturn(G,S,c); };
+    const shown=r=>r.rows.filter(d=>d.name==='FTB 3532').length, hid=r=>r.unreported.filter(d=>d.rule==='kent3532').length;
+    let r=moveX('kent',633);
+    expect('kent: FTB 3532 line 1a instead of 1b is unreported (both rows)', shown(r)===0 && hid(r)===2, JSON.stringify(r.rows));
+    r=moveX('kent',597);
+    expect('kent: FTB 3532 line 1c instead of 1b is reported', shown(r)===2 && hid(r)===0);
+    r=moveX('kent',633,true);
+    expect('kent: FTB 3532 lines 1a and 1b both checked is reported', shown(r)===1 && hid(r)===0);
+    r=moveX('quinn',615);
+    expect('quinn: FTB 3532 line 1b instead of 1a is reported (the Kent rule is Kent only)', shown(r)===2 && hid(r)===0);
+    const G=gp('kent',E), S=G.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>({x:i.x,y:i.y,s:i.s}))}));
+    const pi=G.findIndex(p=>p.items.some(i=>/Head of Household Filing Status Schedule/.test(i.s)));
+    S[pi].items.find(i=>i.s==='X' && i.x>550 && i.y>600 && i.y<640).y=633;
+    r=E.compareReturn(G,S);
+    expect('kent: without the case named, line 1a instead of 1b is reported', shown(r)===2);
+  }
   for(const [label,want] of [['10 Commissions and fees . 10',true],['23 Taxes and licenses 23',true],['b Other 16b',false],['22 Supplies (not included in Part III) 22',false],
       ['8 Advertising . . . 8',false],['9 Car and truck expenses 9',false],['28 Total expenses 28',false],['31 Net profit or (loss) 31',false],['1 Gross receipts or sales 1',false]])
     expect(`Schedule C "${label}" ${want?'is':'is not'} tagged Placement may vary`, E.placementMayVary('Schedule C (Form 1040)',label)===want);
