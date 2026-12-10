@@ -111,6 +111,10 @@ function pairPages(golden,student){
 
 /* Compare one golden page with its student page. Returns the differences, one per printed row:
    {y, label, golden, student, unreported (rule id or null)} */
+/* a check mark TaxSlayer prints in a box */
+var CHECK_MARK=/^[X\u2713\u2714]$/;
+/* a value that is only a check mark, with or without its box's word ("X", "X Yes") */
+function isMarkOnly(v){ return /^[X\u2713\u2714]( [A-Za-z][^ ]*)?$/.test(String(v||'')); }
 function comparePage(g,s,taxYear,info){
   info=info||{};
   var gi=joinBoxes(itemsOf(g)), si=joinBoxes(itemsOf(s));
@@ -149,13 +153,22 @@ function comparePage(g,s,taxYear,info){
     var x0=Math.min.apply(null,r.g.concat(r.s).map(function(i){ return i.x; }));
     var line=lines.filter(function(l){ return Math.abs(l.y-r.y)<=3; })[0];
     var labelWords=line ? line.items.filter(function(i){ return i.matched && i.x<x0; }).map(function(i){ return i.s; }) : [];
+    /* a box printed on a line of its own, between two lines of its question ("(2) Did the student receive Form 1098-T" /
+       "from this institution for 2025?" on Form 8863): the question beside it, above then below, is the label */
+    if(!labelWords.length) labelWords=gi.filter(function(i){ var dy=Math.abs(i.y-r.y); return dy>3 && dy<=12 && i.x<x0 && /[A-Za-z]{2}/.test(i.s); })
+      .sort(function(a,b){ return b.y-a.y || a.x-b.x; }).map(function(i){ return i.s; });
     var label=labelWords.join(' ').replace(/(\s*\.){2,}/g,' ').replace(/_{2,}/g,' ').replace(/\s+/g,' ').trim();
     if(label.length>48){ label=label.slice(-48); label=label.slice(label.indexOf(' ')+1); }
     var near=gi.filter(function(i){ return Math.abs(i.y-r.y)<=14; }).map(function(i){ return i.s; }).join(' ');
-    var shown=function(list){ return list.map(function(i){ return i.s; }).join(' ').replace(/_{4,}/g,'___'); };
+    /* a check mark is shown with its box's word, the word printed just right of it ("X Yes", "X No"), so a mark moved from
+       one box to the other reads as what changed instead of "X" and "X" */
+    var boxWord=function(i,items){ if(!CHECK_MARK.test(i.s)) return '';
+      var w=items.filter(function(o){ return Math.abs(o.y-i.y)<=3 && o.x>i.x+2 && o.x<i.x+30 && /^[A-Za-z]/.test(o.s); }).sort(function(a,b){ return a.x-b.x; })[0];
+      return w ? ' '+w.s : ''; };
+    var shown=function(list,items){ return list.map(function(i){ return i.s+boxWord(i,items); }).join(' ').replace(/_{4,}/g,'___'); };
     /* where the difference ends on the counselor's page (about 6 points a letter), for the outline on the spot */
     var ends=(r.s.length?r.s:r.g).map(function(i){ return i.x+String(i.s).length*6; });
-    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g), student:shown(r.s), unreported:null};
+    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g,gi), student:shown(r.s,si), unreported:null};
     d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
       form:info.form||'', person:info.person, field:fieldOf(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
     return d;
@@ -337,7 +350,7 @@ function compareReturn(goldenPages,studentPages,caseId){
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is
       // one row that names every page it is on
-      var key=diffKey(d.golden,d.student);
+      var key=rowKey(d);
       if(seen[key]){ if(seen[key].page!==row.page && seen[key].also.indexOf(row.page)<0) seen[key].also.push(row.page); seen[key].count++; return; }
       row.count=1; seen[key]=row; out.rows.push(row); }); });
   return out;
@@ -346,6 +359,9 @@ var NOTES_PAGE='TaxSlayer notes (file copy)';
 /* What makes two rows the same difference: the words that differ, when they are words (FREMONT for FREEMONT, wherever the
    address prints and whatever is printed beside it; Carter, December 8), else the whole text, so two amounts that are
    wrong on two lines stay two rows */
+/* What makes two report rows one difference: the words that differ (diffKey); check marks are never the same difference by
+   their value alone ("X" is every box), only with the same label (December 10) */
+function rowKey(d){ return diffKey(d.golden,d.student)+(isMarkOnly(d.golden) || isMarkOnly(d.student) ? '\u0000'+d.label : ''); }
 function diffKey(g,s){
   var gw=String(g).split(/\s+/).filter(Boolean), sw=String(s).split(/\s+/).filter(Boolean), gl=gw.slice(), sl=sw.slice();
   gw.forEach(function(w){ var k=sl.indexOf(w); if(k>=0){ sl.splice(k,1); gl.splice(gl.indexOf(w),1); } });

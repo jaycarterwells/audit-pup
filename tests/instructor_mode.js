@@ -119,11 +119,11 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
   expect('when the library cannot be reached, a yellow warning says which copy is used: the one saved in this browser',
-    new RegExp('could not be reached\\. Using '+LIBV+', saved in this browser, which may be out of date\\.').test(await p.textContent('.iwarn')), await p.textContent('.iwarn'));
+    new RegExp('could not be reached\\. Using '+LIBV+', saved in this browser, which may be out of date\\.').test(await p.textContent('.iwarn:not(.inewlib)')), await p.textContent('.iwarn:not(.inewlib)'));
   await p.evaluate(()=>{ localStorage.removeItem(LIBRARY_KEY); instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
   expect('with nothing saved in this browser, the warning names the copy built into this version',
-    new RegExp('could not be reached\\. Using '+LIBV+', built into this version of Audit Pup, which may be out of date\\.').test(await p.textContent('.iwarn')));
+    new RegExp('could not be reached\\. Using '+LIBV+', built into this version of Audit Pup, which may be out of date\\.').test(await p.textContent('.iwarn:not(.inewlib)')));
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments=LIBRARY_SHEET+'?gid=225978384&single=true&output=csv'; instrLibLoading=null; });
   // a file named any other way gives Unknown initials
   await p.setInputFiles('#ifile',[{name:'final return.pdf', mimeType:'application/pdf', buffer:fs.readFileSync(files[0])}]); await reportReady(p);
@@ -141,7 +141,7 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   const ctx2=await b.newContext({viewport:{width:1366,height:768}}); await ctx2.route('https://dog.ceo/**',r=>r.abort()); await noUpdateCheck(ctx2);
   const bait='<img src=x onerror="window.__x=1">';
   await sheetStandIn(ctx2,{'added.csv':'Timestamp,Case,Step,Form,Line or box,Comment\n'+
-    `x,Parks,M,Schedule A,Line 7,"${bait.replace(/"/g,'""')} Check line 7, $xxxx."\nx,"<b>Parks</b>",M,,,"${bait.replace(/"/g,'""')}"\nx,Baylor,S,,,A planted comment for a step Baylor does not have.\n`});
+    `x,Parks,M,Schedule A,Line 7,"${bait.replace(/"/g,'""')} Check line 7, $xxxx."\nx,"<b>Parks</b>",M,,,"${bait.replace(/"/g,'""')}"\nx,Baylor,S,,,A planted comment for a step Baylor does not have.\nx,Parks,K,Form 1099-R,Box 2b,Forgot to check the Taxable amount not determined box.\n`});
   const p2=await ctx2.newPage(); p2.on('pageerror',e=>errs.push(e.message));
   await open(p2,await servePage(ctx2,PAGE)); await p2.click('#instrlink'); await p2.fill('#pcinput','aarp'); await p2.click('#pcform button[type=submit]');
   await p2.setInputFiles('#ifile',[files[3]]); await reportReady(p2);
@@ -151,8 +151,24 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   expect('a comment added with the form is offered at once on its row', /Check line 7, (\$[\d,]+|blank)\./.test(shown.text));
   expect('markup typed into a library comment is shown as text, never run', !shown.imgs && !shown.ran && shown.text.indexOf(bait+' Check line 7')>=0, JSON.stringify({imgs:shown.imgs, ran:shown.ran}));
   expect('the format check lists the library rows to fix, with their tab and row number',
-    /^1 library row to fix$/.test((await p2.textContent('.ichk summary')).trim()) && /Form Responses row 4 \(Baylor\): Step "S"/.test(await p2.textContent('.ichk')), await p2.textContent('.ichk summary'));
+    /^1 library row to fix, 1 to check$/.test((await p2.textContent('.ichk summary')).trim()) && /Form Responses row 4 \(Baylor\): Step "S"/.test(await p2.textContent('.ichk')), await p2.textContent('.ichk summary'));
   expect('markup in a library row Audit Pup cannot use is shown as text', !shown.bolds && /Form Responses row 3: unknown case "<b>Parks<\/b>"/.test(shown.text));
+  // comments just sent with Add to library that need a look are listed first, in yellow (December 10: three of six this week
+  // repeated a library comment, and one was filed with "Line 0")
+  const fresh=(await p2.textContent('.inewlib'))||'';
+  expect('a yellow box at the top lists the new comments that need a look: cannot use, wrong step, and a repeat',
+    /3 comments added with Add to library need a look/.test(fresh) && /Form Responses row 3: Audit Pup cannot use it: unknown case/.test(fresh) && /Form Responses row 4 \(Baylor\): Step "S"/.test(fresh) &&
+    /Form Responses row 5 \(Parks\): Much like row \d+ \(Step K, Form 1099-R\)/.test(fresh), fresh);
+  // Add to library with a comment much like one the library has asks first, and Cancel opens nothing
+  let opened=0; ctx2.on('page',()=>{ opened++; });
+  const dupBox=p2.locator('.isug').filter({has:p2.locator('.iaddlib')}).first();
+  await dupBox.locator('.iwrite').click();
+  await dupBox.locator('.ictext').fill('See answer sheet page 3, Note N7. Line 7 should be $921; your return has $970. This comes from entering $10,000 on the Taxes You Paid screen.');
+  const dupAsk=p2.waitForEvent('dialog',{timeout:10000}).then(async d=>{ const t=d.message(); await d.dismiss(); return t; }).catch(()=>'');
+  await dupBox.locator('.iaddlib').click({noWaitAfter:true}); const question=await dupAsk;
+  await p2.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r())));
+  expect('Add to library with a comment much like a library one asks first, naming it, and Cancel adds nothing',
+    /already has a comment much like this one \(Step L, Schedule A\)/.test(question) && opened===0, JSON.stringify({question:question.slice(0,90), opened}));
   expect('no page errors with the stand-in Sheet', !errs.length, errs.join(' | '));
   // a copy of the page opened from a file: Google does not answer it, so it does not ask, and says why
   const p3=await ctx2.newPage(); p3.on('pageerror',e=>errs.push(e.message));
@@ -160,7 +176,7 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   await open(p3,'file://'+PAGE); if(await p3.isHidden('#instructor')){ await p3.click('#instrlink'); await p3.fill('#pcinput','aarp'); await p3.click('#pcform button[type=submit]'); }
   await p3.setInputFiles('#ifile',[files[3]]); await reportReady(p3);
   expect('a copy opened from a file does not ask Google, and its yellow box says to use the website',
-    !asked && new RegExp('^This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library\\. Using '+LIBV+', (saved in this browser|built into this version of Audit Pup), which may be out of date\\. Open Instructor mode on the website for the latest comments\\.$').test((await p3.textContent('.iwarn')).trim()), await p3.textContent('.iwarn'));
+    !asked && new RegExp('^This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library\\. Using '+LIBV+', (saved in this browser|built into this version of Audit Pup), which may be out of date\\. Open Instructor mode on the website for the latest comments\\.$').test((await p3.textContent('.iwarn:not(.inewlib)')).trim()), await p3.textContent('.iwarn:not(.inewlib)'));
   // one report is one counselor (Carter, December 8): files dropped one at a time add to it while their initials match;
   // other initials start a new report and say what the cleared one had; one drop with two counselors' files says so
   const st=async()=>p3.evaluate(()=>({who:document.querySelector('.iwho').textContent, cases:document.querySelector('#icases').textContent,

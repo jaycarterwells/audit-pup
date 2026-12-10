@@ -1,5 +1,2 @@
 Timestamp,Case,Step,Form,Line or box,Comment
-12/9/2026 11:08:18,Baylor,C,Form W-2,Box 13,Retirement box in Box 13 was not checked
-12/9/2026 14:28:19,Graham,K,Simplified Method Worksheet,,"The Simplified Method Worksheet in TaxSlayer needs be filled out so TS will carry forward the information. The Bogart tool is required also, as the TS worksheet does not calculate all of the information needed.  It is a two-step process."
-12/9/2026 14:29:30,Graham,,FTB 3805P,,There was an additional blank form 5805P for Additional Taxes on an IRA.  Not sure why that was there.
-12/9/2026 14:34:12,Graham,M,"Return summary, page 2",Line 0,If there is no state tax withheld on a 1099-R you don’t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.
+12/9/2026 14:49:01,Graham,J,Form 1099-R,5,Entered the incorrect amount in box 5.  It should be $550.

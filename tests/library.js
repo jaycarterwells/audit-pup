@@ -84,10 +84,10 @@ expect('format check: the likely name never guesses another form number', !E.lib
 {
   const row={name:'Form 1099-R', label:'Boxes 14 to 16', golden:'500', student:''};
   const all=E.suggestionsFor(built,'Graham',row), list=all.top.concat(all.more), state=list.filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
-  expect('the 1099-R state boxes comment is offered once, with Steps C to J', state.length===1 && JSON.stringify(state[0].steps)==='["C","D","E","F","G","H","I","J"]', JSON.stringify(state.map(c=>c.steps||c.step)));
+  expect('the 1099-R state boxes comment is offered once, with Steps C to J and M', state.length===1 && JSON.stringify(state[0].steps)==='["C","D","E","F","G","H","I","J","M"]', JSON.stringify(state.map(c=>c.steps||c.step)));
   const other=E.otherComments(built,'Graham',[]).filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
-  expect('Other comments lists it once too, with its steps', other.length===1 && other[0].steps.length===8);
-  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===8);
+  expect('Other comments lists it once too, with its steps', other.length===1 && other[0].steps.length===9);
+  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===9);
 }
 expect('format check: every problem is found', found.length===6 && found.every(x=>x.level==='fix'), JSON.stringify(found));
 // the built-in copy: these are known and listed in docs/open-issues.md; any other row with a problem fails here
@@ -95,6 +95,14 @@ const KNOWN_ISSUES=[];
 const builtIssues=E.checkLibrary(built,known).map(x=>x.row+' '+x.level);
 expect('format check: the built-in copy has only its known issues (see docs/open-issues.md)', JSON.stringify(builtIssues)===JSON.stringify(KNOWN_ISSUES), JSON.stringify(builtIssues));
 
+// ----- a new comment much like one the library has (December 10: three of the six comments sent that week repeated one) -----
+{ const real=[['Baylor','Retirement box in Box 13 was not checked',/Retirement plan box in Box 13/],
+    ['Graham','The Simplified Method Worksheet in TaxSlayer needs be filled out so TS will carry forward the information. The Bogart tool is required also, as the TS worksheet does not calculate all of the information needed.  It is a two-step process.',/Simplified Method Worksheet/],
+    ['Graham','If there is no state tax withheld on a 1099-R you don\u2019t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.',/no state tax withheld on a 1099-R/]];
+  for(const [c,t,like] of real){ const m=E.similarComment(built.comments,c,t); expect(`a repeat of a library comment is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment), m && m.comment); }
+  for(const [c,t] of [['Graham','Forgot to enter the amount in Box 7.'],['Baylor','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','Forgot to enter the amount in Box 1a.']])
+    expect(`a new comment is not called a repeat: "${t.slice(0,40)}"`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t), (E.similarComment(built.comments,c,t)||{}).comment);
+}
 // ----- the Form Responses tab: comments added with the Add to library form -----
 { const ADDED='Timestamp,Case,Step,Form,Line or box,Comment\n12/6/2026 10:15:00,Kent,B,Form 1040,Line 1a,"A comment added with the form, $xxxx."\n12/6/2026 10:20:00,Kenty,A,,,Bad case.\n12/6/2026 10:21:00,Kent,A,Form 1040,Line 1a,\n';
   const lib=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, ADDED), c=lib.comments[lib.comments.length-1];

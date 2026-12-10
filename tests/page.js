@@ -39,7 +39,9 @@ async function sheetStandIn(ctx, tabs){
   await ctx.route('https://docs.google.com/**',r=>{
     const gid=(r.request().url().match(/[?&]gid=(\d+)/)||[])[1], f=SHEET_TABS[gid];
     if(!f) return r.abort();
-    const body=(tabs&&tabs[f]!=null) ? tabs[f] : fs.readFileSync(path.join(__dirname,'..','source','library',f),'utf8');
+    /* the built-in copy's Comments and Version tabs; the Form Responses tab empty unless a test gives one, so no test depends on
+       what the instructors happen to have sent with Add to library */
+    const body=(tabs&&tabs[f]!=null) ? tabs[f] : f==='added.csv' ? 'Timestamp,Case,Step,Form,Line or box,Comment\n' : fs.readFileSync(path.join(__dirname,'..','source','library',f),'utf8');
     return r.fulfill({status:200, contentType:'text/csv; charset=utf-8', headers:{'access-control-allow-origin':'*'}, body}); });
   await ctx.route('https://*.googleusercontent.com/**',r=>r.abort());
 }

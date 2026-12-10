@@ -25,6 +25,10 @@ Nothing open for the next release.
 
 ## Resolved
 
+### 7. An instructor's rerun of counselor RK's returns, December 10, 2026
+
+An instructor reran RK's five returns with 1.1.1. Settled: Kent misspelled names stay reported (both instructors agree); the Graham railroad payer name stays reported (US RAILROAD is not UNITED STATES RAILROAD in the first 6 characters; Carter: a 1099 payer name must match). Fixed in 1.1.2: the Baylor Form 8863 1098-T box looked unreported because the row read X and X with no line name; the day care name was unreported on Form 2441 but reported on FTB 3506 (Carter: treat FTB 3506 like Form 2441). Found while fixing: check mark rows were merged across pages (counselor CD's Form 1040 QCD box), and Add to library filled in Line 0. Why the instructors sent repeats and misfiled comments: the link's line guess, the form name taken from the page the difference printed on, no word that a comment was already in the library, and freely typed Google Form fields. Fixed in 1.1.2 except the last; turning the Google Form's Case, Form and Step into drop-down lists is held until it proves needed (Carter, December 10). Open: an instructor's Graham Step J comment says Box 5 should be $550; the golden file and the library say $650 (asked of the instructor).
+
 ### 6. Kent FTB 3532 marital status, December 9, 2026
 
 An instructor asked that FTB 3532 Part I line 1 accept both boxes for Kent, and the D23 lead instructor agreed. The Kent golden file checks line 1b (Surviving spouse); line 1a (Not legally married) is also accepted (the instructor's note named them the other way round, and the rule accepts either direction). Carter, December 9: Kent only (Quinn's golden file checks 1a, and only 1a is right there), counted with the unreported differences and named in the Instructor Guide. Rule `kent3532` in `UNREPORTED_PAIRS`; `tests/compare_counselor.js` proves 1c, both boxes, and Quinn are still reported.

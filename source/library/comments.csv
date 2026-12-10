@@ -165,3 +165,6 @@ Kent,K,Form 8949,Code W,Forgot to enter code W for the wash sale on the 34 share
 Kent,K,Form 8949,Date acquired,Use 'Various-LT' for the acquired date when you are summarizing.,Active
 Kent,K,Form 8949,Description,"Please use the suggested description for the transactions as stated in the problem. Doing this, you would have a line for 'Schwab ST box A', 'Schwab LT box D', and 'Schwab LT box E'.",Active
 Kent,K,Schedule D (Form 1040),Lines 8b to 10,"You entered both of the LT transactions shown in the Year End Summary as having the cost basis reported to the IRS. The $15,000 did, and is correctly reported on the form with Box D checked. The $27,403 cost basis was not reported, and should be listed on the form with Box E checked.",Active
+Graham,,FTB 3805P,Whole page,Extra form: the return has a blank CA FTB 3805P (Additional Taxes on Qualified Plans). Unused forms should always be deleted.,Active
+Graham,M,Form 1099-R,Boxes 14 to 16,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
+Baylor,O,Form 8863,Line 22,The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.,Active

@@ -12,9 +12,10 @@ var FORM_1040=/^Form 1040(-SR)?$/;
 /* the tax forms the counselor copies from (W-2s, 1099s, 1098s): the first 6 characters rule covers their names and addresses */
 var SOURCE_FORMS=/^Form (W-2G?|1099-[A-Z]+|1098(-[A-Z]+)?|SSA-1099|RRB-1099)$/;
 /* the parts of other forms where a name or address is copied from the provider's or charity's own papers (the instructors,
-   December 8: every form but the filer, spouse and dependents): Form 2441 Part I (care providers) and Form 8283 Section A
+   December 8: every form but the filer, spouse and dependents): Form 2441 Part I (care providers), its California copy FTB 3506
+   Part II (Carter, December 10: one typo is graded the same on both), and Form 8283 Section A
    left of the property description (the charity's name and address). Each is the rows between two labels. */
-var SOURCE_AREAS={'Form 2441':{from:/^Part I$/, to:/^Part II$/}, 'Form 8283':{from:/^Section A\./, to:/^Section B\./, xMax:400}};
+var SOURCE_AREAS={'Form 2441':{from:/^Part I$/, to:/^Part II$/}, 'FTB 3506':{from:/^Part II$/, to:/^Part III$/}, 'Form 8283':{from:/^Section A\./, to:/^Section B\./, xMax:400}};
 var UNREPORTED=[
   { id:'date', name:'Dates after the tax year (when the return was printed, prepared or signed)',
     test:function(g,s,taxYear){ var dg=datesIn(g), ds=datesIn(s);
@@ -103,8 +104,8 @@ var UNREPORTED_PAIRS=[
     /* a and b: rows each printed with an X on one side only, one on line 1a and one on line 1b, on opposite sides */
     test:function(a,b){
       var line=function(d){ var m=String(d.label||'').match(/\b(1[ab])$/); return m ? m[1] : ''; };
-      var xOnly=function(d){ return (d.golden==='X' && d.student==='') || (d.golden==='' && d.student==='X'); };
-      return xOnly(a) && xOnly(b) && a.golden!==b.golden && [line(a),line(b)].sort().join()==='1a,1b'; } }
+      var x=function(v){ return /^X( [A-Za-z].*)?$/.test(v); }, xOnly=function(d){ return (x(d.golden) && d.student==='') || (d.golden==='' && x(d.student)); };
+      return xOnly(a) && xOnly(b) && !a.golden!==!b.golden && [line(a),line(b)].sort().join()==='1a,1b'; } }
 ];
 /* the last three whole amounts printed in a row ("T 12500 200 189" gives 12500, 200, 189), or null */
 function lastAmounts(s){ var m=String(s||'').match(/(?:^|\s)(\d+)\s+(\d+)\s+(\d+)$/); return m ? [+m[1],+m[2],+m[3]] : null; }
@@ -115,6 +116,12 @@ function lastAmounts(s){ var m=String(s||'').match(/(?:^|\s)(\d+)\s+(\d+)\s+(\d+
    match exactly; any other expense line (10 to 27) can hold a cost another counselor reasonably put on a different line. */
 var MAY_VARY=[{ form:/^Schedule C\b/, lines:/^(1\d|2[0-7])[a-z]?$/, exact:['16b','22'] }];
 /* the line number a row's label names: the number printed at the end of the label (the line's box), else at its start */
-function lineNumberOf(label){ var s=String(label||'').trim(), m=s.match(/(?:^|\s)(\d{1,2}[a-z]?)$/)||s.match(/^(\d{1,2}[a-z]?)(?=\s|$)/); return m ? m[1] : ''; }
+function lineNumberOf(label){
+  var s=String(label||'').trim(), w=s.split(/\s+/), end=w.length-1, m=null;
+  /* the number at the end, unless it is an amount (after two other numbers: "4762 4762 0 0" on a list of payers) or a reference
+     to another line ("go to line 8b"; December 10: the Add to library link filled in "Line 0") */
+  if(/^\d{1,2}[a-z]?$/.test(w[end]) && !(end>1 && /^lines?$/i.test(w[end-1])) && !(/^-?\d[\d,.]*$/.test(w[end-1]||'') && /^-?\d[\d,.]*$/.test(w[end-2]||''))) m=w[end];
+  else if(/^\d{1,2}[a-z]?$/.test(w[0])) m=w[0];
+  return m && !/^0/.test(m) ? m : ''; }
 function placementMayVary(form,label){ var n=lineNumberOf(label);
   return !!n && MAY_VARY.some(function(r){ return r.form.test(form) && r.lines.test(n) && r.exact.indexOf(n)<0; }); }

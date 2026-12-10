@@ -8,13 +8,32 @@ From the release after 1.1.0, each section is split for its two audiences: the c
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
-## 1.1.2, December 9, 2026
+## 1.1.2, December 10, 2026
 
 ### Changed
 
 #### For Instructors
 
 * In the Kent case, FTB 3532 Part I marital status checked on line 1a (Not legally married) instead of line 1b (Surviving spouse) is counted with the unreported differences instead of listed, because the instructors accept either. Any other box is still listed, and every other case must match the golden file.
+* A care provider's name or address on FTB 3506 Part II follows the same first 6 characters rule as Form 2441 Part I, so one typo is treated the same on both forms.
+* A comment sent with Add to library that needs a look (one Audit Pup cannot use, a misspelled form, a line with no word, or one much like a library comment) is listed at the top of the Instructor screen in a yellow box. Add to library also says when the library already has a comment much like the one written for the row.
+
+### Fixed
+
+#### For Instructors
+
+* Check Box Rows Name Boxes
+  Symptom: A box checked Yes in the golden file and No in the counselor's return showed as X and X with no line name, so the row was easy to miss.
+  Cause: The report showed only the check mark and took the line name from words on the same printed line, and a check mark printed between two lines of its question had none.
+  Fix: Each check mark is shown with its box's word, such as X Yes and X No, and the question beside it is the line name.
+* Check Marks Kept Apart
+  Symptom: A box left out on Form 1040 was shown only as another page of a 1099-R box row.
+  Cause: Rows were joined across pages when their values were the same, and every check mark reads X.
+  Fix: Check marks are joined only when their line names match too.
+* Add To Library Line Fixed
+  Symptom: Add to library filled in Line 0 for a row on the list of income forms.
+  Cause: The last number of the row, an amount, was read as its line number.
+  Fix: A number after other amounts, or after the word line in a sentence, is not read as a line number.
 
 ## 1.1.1, December 8, 2026
 

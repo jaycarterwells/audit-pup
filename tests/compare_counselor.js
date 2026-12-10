@@ -14,10 +14,10 @@ const COMMENTS={
     ['Step A: Willie entered instead of William', r=>r.rows.some(d=>/^WILLIAM\b/.test(d.golden) && /^WILLIE\b/.test(d.student) && [d.page].concat(d.also).indexOf(6)>=0)],
     ['Step I: the Preparer Note for election worker pay is missing', missing(/^Preparer Notes$/)],
     ['Step N: the HSA interest was made taxable for California by a manual entry', row(/Schedule CA/,/./,/HSA INTEREST/)],
-    ['Step O: the 1098-T prior year box was checked Yes', row(/Form 8863/,/^X$/,/^X$/)]],
+    ['Step O: the 1098-T prior year box was checked Yes', row(/Form 8863/,/^X Yes$/,/^X No$/)]],
   graham:[
     ['Step A: Stacey misspelled as Stacy', row(/./,/STACEY/,/STACY\b/)],
-    ['Step B: the first-year-in-business box was not checked', row(/Schedule C/,/^X$/,/^$/)],
+    ['Step B: the first-year-in-business box was not checked', row(/Schedule C/,/^X\b/,/^$/)],
     ['Step H: 1099-R box 5 left blank', row(/Form 1099-R/,/^283$/,/^$/)],
     ['Step K: 1099-R box 9b left blank', row(/Form 1099-R/,/^(60499|5864)$/,/^$/)],
     ['Step O: the railroad retirement payer name is not as on the form', row(/Form 1099-R/,/UNITED STATES RAILROAD/,/US RAILROAD/)],
@@ -37,7 +37,7 @@ const COMMENTS={
     const r=E.compareReturn(goldenPages(c,E), await readPdf(studentFile(c),E));
     if(c==='quinn') expect('quinn: the return the instructor called perfect shows no rows or page changes', !r.rows.length && !r.missingPages.length && !r.extraPages.length, r.rows.map(d=>d.golden+'/'+d.student).join(' | '));
     for(const [what,found] of list){ n++; expect(`${c} ${what}: shown in the report`, found(r)); }
-    expect(`${c}: each distinct difference is one row`, new Set(r.rows.map(d=>E.diffKey(d.golden,d.student))).size===r.rows.length);
+    expect(`${c}: each distinct difference is one row`, new Set(r.rows.map(d=>E.rowKey(d))).size===r.rows.length);
     // two amounts wrong on two lines stay two rows: only differences in words merge
     if(c==='baylor') expect('baylor: an amount difference is keyed by its whole text, a word difference by the changed words',
       !/^words/.test(E.diffKey('75','')) && !/^words/.test(E.diffKey('LINE 23 75','LINE 23 125')) && E.diffKey('ADDRESS : 516 FREMONT RD','ADDRESS : 516 FREEMONT RD')===E.diffKey('FREMONT RD','FREEMONT RD'));
@@ -97,6 +97,30 @@ const COMMENTS={
     r=E.compareReturn(G,S);
     expect('kent: without the case named, line 1a instead of 1b is reported', shown(r)===2);
   }
+  // FTB 3506 Part II care providers follow the first 6 characters rule like Form 2441 Part I (Carter, December 10): a typo after
+  // the first 6 characters is unreported, a change in them, a digit, or the ID number is still reported
+  {
+    const { goldenPages: gp }=require('./instructor');
+    const G=gp('baylor',E), pi=G.findIndex(p=>E.shownName(p)==='FTB 3506');
+    const plant=(from,to)=>{ const S=G.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>({x:i.x,y:i.y,s:i.s}))}));
+      const it=S[pi].items.find(i=>i.s===from); it.s=to; const r=E.compareReturn(G,S,'baylor');
+      return {shown:r.rows.filter(d=>d.name==='FTB 3506').length, six:r.unreported.filter(d=>d.name==='FTB 3506' && d.rule==='six').length}; };
+    let r=plant('GRANNYS DAY CARE','GRANNYS DAYCARE');
+    expect('FTB 3506: a care provider typo after the first 6 characters is unreported', r.shown===0 && r.six===1, JSON.stringify(r));
+    r=plant('GRANNYS DAY CARE','GRANDYS DAY CARE');
+    expect('FTB 3506: a change in the first 6 characters is reported', r.shown===1 && r.six===0, JSON.stringify(r));
+    r=plant('124-11-1111','124-11-1112');
+    expect('FTB 3506: a changed provider ID number is reported', r.shown===1 && r.six===0, JSON.stringify(r));
+    r=plant('777 BERRY DR','778 BERRY DR');
+    expect('FTB 3506: a changed number in the provider address is reported', r.shown>=1, JSON.stringify(r));
+  }
+  // the line number a row's label names (comment matching, Placement may vary, the Add to library link): never an amount at the
+  // end of a list row and never a line the label only refers to (December 10: an instructor's comment was filed as "Line 0")
+  for(const [label,want] of [['11. T 12-9111111 HOME DEPOT 4762 4762 0 0',''],['leave this line blank and go to line 8b',''],['12. S 36-3314600',''],
+      ['exception number from the instructions: 23 2','2'],['You must attach Form 8283 if over $500 12','12'],['23 Taxes and licenses 23','23'],
+      ['Form(s) W-2, box 16 \u25cf 12','12'],['a Not legally married/RDP during 2025 1a','1a'],['5a Pensions and annuities 5a','5a'],['7 Routing number','7']])
+    expect(`the line number of "${label}" is ${want||'none'}`, E.lineNumberOf(label)===want, E.lineNumberOf(label));
+  expect('the Add to library link fills in no line for a list row ending in amounts', !/entry\.551876375=/.test(E.libraryFormLink({caseName:'Graham', form:'Return summary, page 2', line:'11. T 12-9111111 HOME DEPOT 4762 4762 0 0', comment:'x'})||''));
   for(const [label,want] of [['10 Commissions and fees . 10',true],['23 Taxes and licenses 23',true],['b Other 16b',false],['22 Supplies (not included in Part III) 22',false],
       ['8 Advertising . . . 8',false],['9 Car and truck expenses 9',false],['28 Total expenses 28',false],['31 Net profit or (loss) 31',false],['1 Gross receipts or sales 1',false]])
     expect(`Schedule C "${label}" ${want?'is':'is not'} tagged Placement may vary`, E.placementMayVary('Schedule C (Form 1040)',label)===want);
@@ -170,7 +194,11 @@ const COMMENTS={
   // forms and lists in any order (the D23 lead instructor, December 8): CD entered the 1099-Rs and the dependents in another order
   expect('CD graham: 1099-Rs printed two to a page in another order pair by payer (no payer name rows)', !cd.graham.rows.some(d=>/Form 1099-R/.test(d.name) && /BANK/.test(d.golden+d.student)));
   expect('CD graham: the return summary list in another order shows no row for its order', !cd.graham.rows.some(d=>/Return summary/.test(d.name) && /BANK/.test(d.golden+d.student)));
-  expect('CD graham: dependents entered in another order show no row on Form 1040 or CA Form 540', !cd.graham.rows.some(d=>/^(Form 1040|CA Form 540)/.test(d.name)));
+  expect('CD graham: dependents entered in another order show no row on Form 1040 or CA Form 540', !cd.graham.rows.some(d=>/^(Form 1040|CA Form 540)/.test(d.name) && !/QCD/.test(d.golden)));
+  // a check mark left out is its own row, never folded into another page's check mark (December 10: CD's missing QCD box on
+  // Form 1040 line 4c was shown only as "also p. 13" of a 1099-R box, since both read "X")
+  expect('CD graham: the QCD box on Form 1040 line 4c is its own row', cd.graham.rows.some(d=>/^Form 1040/.test(d.name) && d.golden==='X QCD' && d.student===''));
+  expect('CD graham: no check mark row names another page as the same difference', !cd.graham.rows.some(d=>/^X/.test(d.golden+d.student) && d.also.length));
   expect('CD graham: a row on the second 1099-R of a page is drawn on its own page and place', cd.graham.rows.some(d=>/Form 1099-R/.test(d.name) && d.golden==='650' && d.y<400));
   { const g=goldenPages('graham',E), copy=()=>JSON.parse(JSON.stringify(g,(k,v)=>k==='cmpItems' ? undefined : v)), swap=copy(), f=swap[12];
     // the two SSNs swapped but not the names: a real difference, reported
