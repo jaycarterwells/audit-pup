@@ -71,6 +71,23 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
     const u=E.compareReturn(G,S);
     expect(`${c}: changes of the unreported kinds only produce no rows`, !u.rows.length, u.rows.slice(0,3).map(d=>`${d.name}: ${d.golden} / ${d.student}`).join(' | '));
   }
+  // a check mark moved to the other box of its question (Yes to No, Person to Organization; RK's Form 8863, December 10): every
+  // one is reported, names both boxes, and has a label, so it never reads as "X" and "X" with nothing beside it
+  { let boxes=0, bad=[];
+    for(const c of CASES){ const G=goldenPages(c,E), taxYear=E.taxYearOf(G);
+      G.forEach(g=>{ const its=g.items;
+        its.forEach(x=>{ if(!/^X$/.test(x.s)) return;
+          const word=its.filter(o=>Math.abs(o.y-x.y)<=3 && o.x>x.x+2 && o.x<x.x+30 && /^[A-Za-z]/.test(o.s)).sort((a,b)=>a.x-b.x)[0];
+          if(!word || !/^(Yes|No|Person|Organization)$/.test(word.s)) return;
+          const other=its.find(o=>Math.abs(o.y-word.y)<=3 && o!==word && /^(Yes|No|Person|Organization)$/.test(o.s) && o.s!==word.s && Math.abs(o.x-word.x)<120);
+          if(!other) return; boxes++;
+          const sp={page:g.page, form:g.form, items:its.map(i=>({x:i===x?other.x-(word.x-x.x):i.x, y:i.y, s:i.s}))};
+          const rows=E.comparePage(g,sp,taxYear,{form:E.shownName(g), person:E.personTest(G)}).filter(d=>!d.unreported);
+          const ok=rows.length===1 && rows[0].golden==='X '+word.s && rows[0].student==='X '+other.s && rows[0].label;
+          if(!ok) bad.push(`${c} p.${g.page} ${E.shownName(g)} y${Math.round(x.y)} ${word.s}: `+rows.map(d=>`[${d.label}] ${d.golden} / ${d.student}`).join(' | ')); }); }); }
+    expect('a check mark moved to the other box is one labeled row naming both boxes', !bad.length, bad.slice(0,6).join(' || '));
+    expect('the check mark sweep found boxes to move', boxes>0, String(boxes));
+    console.log(`CHECK MARK SWEEP: ${boxes} check marks moved to the other box, ${bad.length} not shown clearly`); }
   expect('every planted difference is reported', !missed, `${missed} of ${planted} hidden`);
   expect('the first 6 characters rule covers some planted letters on the W-2s and 1099s, so the sweep runs it', sixCovered>0);
   console.log(`COMPARE SWEEP: ${planted} differences planted, ${missed} hidden (${sixCovered} letters in payer, provider and charity names left out by the first 6 characters rule)`);

@@ -84,10 +84,10 @@ expect('format check: the likely name never guesses another form number', !E.lib
 {
   const row={name:'Form 1099-R', label:'Boxes 14 to 16', golden:'500', student:''};
   const all=E.suggestionsFor(built,'Graham',row), list=all.top.concat(all.more), state=list.filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
-  expect('the 1099-R state boxes comment is offered once, with Steps C to J', state.length===1 && JSON.stringify(state[0].steps)==='["C","D","E","F","G","H","I","J"]', JSON.stringify(state.map(c=>c.steps||c.step)));
+  expect('the 1099-R state boxes comment is offered once, with Steps C to J and M', state.length===1 && JSON.stringify(state[0].steps)==='["C","D","E","F","G","H","I","J","M"]', JSON.stringify(state.map(c=>c.steps||c.step)));
   const other=E.otherComments(built,'Graham',[]).filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
-  expect('Other comments lists it once too, with its steps', other.length===1 && other[0].steps.length===8);
-  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===8);
+  expect('Other comments lists it once too, with its steps', other.length===1 && other[0].steps.length===9);
+  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===9);
 }
 expect('format check: every problem is found', found.length===6 && found.every(x=>x.level==='fix'), JSON.stringify(found));
 // the built-in copy: these are known and listed in docs/open-issues.md; any other row with a problem fails here
@@ -95,13 +95,23 @@ const KNOWN_ISSUES=[];
 const builtIssues=E.checkLibrary(built,known).map(x=>x.row+' '+x.level);
 expect('format check: the built-in copy has only its known issues (see docs/open-issues.md)', JSON.stringify(builtIssues)===JSON.stringify(KNOWN_ISSUES), JSON.stringify(builtIssues));
 
+// ----- a new comment much like one the library has (December 10: three of the six comments sent that week repeated one) -----
+{ const real=[['Baylor','Retirement box in Box 13 was not checked',/Retirement plan box in Box 13/],
+    ['Graham','The Simplified Method Worksheet in TaxSlayer needs be filled out so TS will carry forward the information. The Bogart tool is required also, as the TS worksheet does not calculate all of the information needed.  It is a two-step process.',/Simplified Method Worksheet/],
+    ['Graham','If there is no state tax withheld on a 1099-R you don\u2019t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.',/no state tax withheld on a 1099-R/]];
+  for(const [c,t,like] of real){ const m=E.similarComment(built.comments,c,t); expect(`a repeat of a library comment is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment), m && m.comment); }
+  for(const [c,t] of [['Graham','Forgot to enter the amount in Box 7.'],['Baylor','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','Forgot to enter the amount in Box 1a.']])
+    expect(`a new comment is not called a repeat: "${t.slice(0,40)}"`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t), (E.similarComment(built.comments,c,t)||{}).comment);
+}
 // ----- the Form Responses tab: comments added with the Add to library form -----
 { const ADDED='Timestamp,Case,Step,Form,Line or box,Comment\n12/6/2026 10:15:00,Kent,B,Form 1040,Line 1a,"A comment added with the form, $xxxx."\n12/6/2026 10:20:00,Kenty,A,,,Bad case.\n12/6/2026 10:21:00,Kent,A,Form 1040,Line 1a,\n';
   const lib=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, ADDED), c=lib.comments[lib.comments.length-1];
   expect('a comment added with the form is used at once, Active, after the Comments tab\'s rows', lib.comments.length===built.comments.length+1 && c.comment==='A comment added with the form, $xxxx.' && c.status==='Active' && c.tab==='Form Responses' && c.row===2 && c.id>built.comments[built.comments.length-1].id, JSON.stringify(c));
   expect('a Form Responses row Audit Pup cannot use is listed by its tab and row', JSON.stringify(lib.bad.map(E.libRowName))==='["Form Responses row 3","Form Responses row 4"]', JSON.stringify(lib.bad));
   expect('a Form Responses tab with only its header adds nothing', E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Step,Form,Line or box,Comment\n').comments.length===built.comments.length);
-  expect('the built-in copy of the Form Responses tab reads (header only today)', /^Timestamp,Case,Step,Form,Line or box,Comment\s*$/.test(global.LIBRARY_SNAPSHOT.added));
+  // the built-in copy of the Form Responses tab: every response the instructors sent is a usable comment, after the Comments tab's
+  { const rows=E.parseCsv(global.LIBRARY_SNAPSHOT.added).slice(1).filter(r=>r.some(Boolean)), all=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, global.LIBRARY_SNAPSHOT.added);
+    expect('the built-in copy of the Form Responses tab reads, each response a comment', /^Timestamp,Case,Step,Form,Line or box,Comment\s*$/m.test(global.LIBRARY_SNAPSHOT.added.split('\n')[0]) && all.comments.length===built.comments.length+rows.length && !all.bad.some(b=>b.tab==='Form Responses'), rows.length+' responses, '+(all.comments.length-built.comments.length)+' used'); }
   const broken=E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Comment\nx,Kent,y\n');
   expect('a Form Responses tab missing a column is an error, so the whole Sheet is not used', /Form Responses tab has no column named Step, Form, Line or box/.test(broken.error||'') && !broken.comments.length, broken.error);
   const dup=E.checkLibrary(E.readLibrary(global.LIBRARY_SNAPSHOT.comments,'',NAMES,'Timestamp,Case,Step,Form,Line or box,Comment\nx,'+[built.comments[0].caseName,built.comments[0].step,built.comments[0].form,built.comments[0].line,'"'+built.comments[0].comment+'"'].join(',')+'\n'),known).filter(x=>x.tab);
@@ -213,7 +223,7 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   expect('no Sheet set: the built-in copy, no warning, no network call', r.from==='built-in' && !r.warning && !asked);
   E.LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; E.LIBRARY_SOURCE.version='https://example.invalid/version.csv'; E.LIBRARY_SOURCE.added='https://example.invalid/added.csv';
   r=await E.loadLibrary(fail,s,global.LIBRARY_SNAPSHOT,NAMES);
-  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && /could not be reached\. Using version 5 \(December 8, 2026\), built into this version/.test(r.warning||''), r.warning);
+  expect('Sheet unreachable, nothing saved: the built-in copy with a yellow warning naming its version', r.from==='built-in' && new RegExp('could not be reached\\. Using version '+built.version+' \\(').test(r.warning||'') && /built into this version/.test(r.warning||''), r.warning);
   const sheet=global.LIBRARY_SNAPSHOT.comments+'Kent,A,Form 1040,First name,A new comment from the Sheet.,Active\n';
   const formTab='Timestamp,Case,Step,Form,Line or box,Comment\n12/9/2026 9:00:00,Kent,B,,,Added with the form.\n';
   r=await E.loadLibrary(u=>Promise.resolve(/version/.test(u)?'Version,Date\n8,2026-12-09\n':/added/.test(u)?formTab:sheet),s,global.LIBRARY_SNAPSHOT,NAMES,1000);

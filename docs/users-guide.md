@@ -2,7 +2,7 @@
 
 Audit Pup checks your TaxSlayer Practice Lab PDF for one step of a training case against the answer key, and gives a hint for every line that needs another look. It runs in Chrome on your Chromebook, and nothing is uploaded.
 
-This guide is for Audit Pup 1.1.1. Audit Pup also works in Safari on a Mac, with the same steps.
+This guide is for Audit Pup 1.1.2. Audit Pup also works in Safari on a Mac, with the same steps.
 
 **Open it here:** https://jaycarterwells.github.io/audit-pup/ (press **Ctrl + D** to bookmark it). The **Users Guide** button at the top of Audit Pup opens this guide; **Close** (or Esc) goes back.
 

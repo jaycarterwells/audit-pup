@@ -111,6 +111,10 @@ function pairPages(golden,student){
 
 /* Compare one golden page with its student page. Returns the differences, one per printed row:
    {y, label, golden, student, unreported (rule id or null)} */
+/* a check mark TaxSlayer prints in a box */
+var CHECK_MARK=/^[X\u2713\u2714]$/;
+/* a value that is only a check mark, with or without its box's word ("X", "X Yes") */
+function isMarkOnly(v){ return /^[X\u2713\u2714]( [A-Za-z][^ ]*)?$/.test(String(v||'')); }
 function comparePage(g,s,taxYear,info){
   info=info||{};
   var gi=joinBoxes(itemsOf(g)), si=joinBoxes(itemsOf(s));
@@ -149,13 +153,22 @@ function comparePage(g,s,taxYear,info){
     var x0=Math.min.apply(null,r.g.concat(r.s).map(function(i){ return i.x; }));
     var line=lines.filter(function(l){ return Math.abs(l.y-r.y)<=3; })[0];
     var labelWords=line ? line.items.filter(function(i){ return i.matched && i.x<x0; }).map(function(i){ return i.s; }) : [];
+    /* a box printed on a line of its own, between two lines of its question ("(2) Did the student receive Form 1098-T" /
+       "from this institution for 2025?" on Form 8863): the question beside it, above then below, is the label */
+    if(!labelWords.length) labelWords=gi.filter(function(i){ var dy=Math.abs(i.y-r.y); return dy>3 && dy<=12 && i.x<x0 && /[A-Za-z]{2}/.test(i.s); })
+      .sort(function(a,b){ return b.y-a.y || a.x-b.x; }).map(function(i){ return i.s; });
     var label=labelWords.join(' ').replace(/(\s*\.){2,}/g,' ').replace(/_{2,}/g,' ').replace(/\s+/g,' ').trim();
     if(label.length>48){ label=label.slice(-48); label=label.slice(label.indexOf(' ')+1); }
     var near=gi.filter(function(i){ return Math.abs(i.y-r.y)<=14; }).map(function(i){ return i.s; }).join(' ');
-    var shown=function(list){ return list.map(function(i){ return i.s; }).join(' ').replace(/_{4,}/g,'___'); };
+    /* a check mark is shown with its box's word, the word printed just right of it ("X Yes", "X No"), so a mark moved from
+       one box to the other reads as what changed instead of "X" and "X" */
+    var boxWord=function(i,items){ if(!CHECK_MARK.test(i.s)) return '';
+      var w=items.filter(function(o){ return Math.abs(o.y-i.y)<=3 && o.x>i.x+2 && o.x<i.x+30 && /^[A-Za-z]/.test(o.s); }).sort(function(a,b){ return a.x-b.x; })[0];
+      return w ? ' '+w.s : ''; };
+    var shown=function(list,items){ return list.map(function(i){ return i.s+boxWord(i,items); }).join(' ').replace(/_{4,}/g,'___'); };
     /* where the difference ends on the counselor's page (about 6 points a letter), for the outline on the spot */
     var ends=(r.s.length?r.s:r.g).map(function(i){ return i.x+String(i.s).length*6; });
-    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g), student:shown(r.s), unreported:null};
+    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g,gi), student:shown(r.s,si), unreported:null};
     d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
       form:info.form||'', person:info.person, field:fieldOf(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
     return d;
@@ -308,8 +321,9 @@ function twoForms(its){
 }
 /* The whole comparison of one student PDF with its golden file:
    {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y}], unreported:[...same, rule],
-    unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]} */
-function compareReturn(goldenPages,studentPages){
+    unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]}.
+   caseId (quinn, kent, ...) turns on the unreported rules made for one case only. */
+function compareReturn(goldenPages,studentPages,caseId){
   var golden=formUnits(goldenPages), student=formUnits(studentPages);
   var taxYear=taxYearOf(goldenPages)||taxYearOf(studentPages)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], unidentified:[], printed:printDateOf(studentPages)};
   // pages of the same name (four estimate vouchers) are one row that names each page
@@ -325,8 +339,8 @@ function compareReturn(goldenPages,studentPages){
         golden:rep.map(function(d){ return d.golden; }).filter(Boolean).join(' / '), student:rep.map(function(d){ return d.student; }).filter(Boolean).join(' / ')}]
         .concat(diffs.filter(function(d){ return d.unreported; })); }
     // rules that read two rows together (benefits entered on one line or on two, with the same totals)
-    UNREPORTED_PAIRS.forEach(function(rule){ if(!rule.page.test(name)) return;
-      diffs.forEach(function(a){ if(a.unreported || !a.golden || !a.student) return;
+    UNREPORTED_PAIRS.forEach(function(rule){ if(!rule.page.test(name) || (rule.cases && rule.cases.indexOf(caseId)<0)) return;
+      diffs.forEach(function(a){ if(a.unreported || (rule.oneSided ? !a.golden===!a.student : !a.golden || !a.student)) return;
         for(var k=0;k<diffs.length;k++){ var b=diffs[k];
           if(b===a || b.unreported || !b.golden===!b.student) continue;
           if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
@@ -336,7 +350,7 @@ function compareReturn(goldenPages,studentPages){
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is
       // one row that names every page it is on
-      var key=diffKey(d.golden,d.student);
+      var key=rowKey(d);
       if(seen[key]){ if(seen[key].page!==row.page && seen[key].also.indexOf(row.page)<0) seen[key].also.push(row.page); seen[key].count++; return; }
       row.count=1; seen[key]=row; out.rows.push(row); }); });
   return out;
@@ -345,6 +359,9 @@ var NOTES_PAGE='TaxSlayer notes (file copy)';
 /* What makes two rows the same difference: the words that differ, when they are words (FREMONT for FREEMONT, wherever the
    address prints and whatever is printed beside it; Carter, December 8), else the whole text, so two amounts that are
    wrong on two lines stay two rows */
+/* What makes two report rows one difference: the words that differ (diffKey); check marks are never the same difference by
+   their value alone ("X" is every box), only with the same label (December 10) */
+function rowKey(d){ return diffKey(d.golden,d.student)+(isMarkOnly(d.golden) || isMarkOnly(d.student) ? '\u0000'+d.label : ''); }
 function diffKey(g,s){
   var gw=String(g).split(/\s+/).filter(Boolean), sw=String(s).split(/\s+/).filter(Boolean), gl=gw.slice(), sl=sw.slice();
   gw.forEach(function(w){ var k=sl.indexOf(w); if(k>=0){ sl.splice(k,1); gl.splice(gl.indexOf(w),1); } });
@@ -362,9 +379,9 @@ function goldenVariant(golden,other,spec){
 /* The golden return a counselor's return matches best, when a case has more than one (Graham with or without the Step
    R2 itemized list; Carter, December 8): the one with the fewest reported rows, missing pages and extra pages. A tie
    keeps the first (the golden file). sets: [{id, name, pages}]. Returns {set, result}. */
-function bestGolden(sets,student){
+function bestGolden(sets,student,caseId){
   var best=null;
-  sets.forEach(function(set){ var r=compareReturn(set.pages,student), n=r.rows.length+r.missingPages.length+r.extraPages.length;
+  sets.forEach(function(set){ var r=compareReturn(set.pages,student,caseId), n=r.rows.length+r.missingPages.length+r.extraPages.length;
     if(!best || n<best.n) best={set:set, result:r, n:n}; });
   return best ? {set:best.set, result:best.result} : null;
 }

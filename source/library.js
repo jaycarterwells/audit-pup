@@ -177,9 +177,27 @@ function checkLibrary(lib, known){
     if(/^\d{1,2}[a-z]?$/i.test(lb)) add(c,'Line or box "'+lb+'" has no word in front: write "Line '+lb+'" or "Box '+lb+'", so it can match the report line.');
     if(/\$\s*x{1,2}(?!x)|(^|[^$])\bx{3,}\b/i.test(c.comment)) add(c,'The counselor\'s value is written as $xxxx (a dollar sign and at least three x\'s); this comment has a different spelling, so it is not filled in.');
     var key=[c.caseName,c.step,c.form,lb,c.comment].join('|').toLowerCase();
-    if(seen[key]) add(c,'Same as '+seen[key]+': the comment would be suggested twice.'); else seen[key]=libRowName(c).replace(/^Row/,'row');
+    var twice=!!seen[key];
+    if(twice) add(c,'Same as '+seen[key]+': the comment would be suggested twice.'); else seen[key]=libRowName(c).replace(/^Row/,'row');
+    /* a comment sent with the Add to library form that says much the same as one the library has (December 10: three of six
+       did): checked only for new comments, so the instructors decide which one to keep */
+    if(!twice && c.tab===LIBRARY_ADDED_TAB){ var like=similarComment(lib.comments.filter(function(o){ return o!==c; }), c.caseName, c.comment);
+      if(like) add(c,'Much like '+libRowName(like).replace(/^Row/,'row')+' ('+(like.step?'Step '+like.step+', ':'')+(like.form||'no form')+'): "'+like.comment.slice(0,70)+(like.comment.length>70?'...':'')+'" If it says the same thing, delete one of them, so the comment is not offered twice.','note'); }
   });
   return out;
+}
+/* The library comment for a case most like a comment's words, or null: share of the words the two have in common (numbers and
+   words of three letters or more, without the most common words, dollar amounts and $xxxx, since the library fills $xxxx in
+   with the counselor's value) at least 0.7. Used for new comments only. */
+var LIB_COMMON=libSet('the and for was were are this that with you your from not but have has had its it be on in of to a an is as at by or if so no do did does should would could will can been than then there their they them which what when where who why how into out only also any all each per');
+function libSet(t){ var o={}; String(t).split(' ').forEach(function(w){ o[w]=1; }); return o; }
+function libWordSet(t){ var o={}; String(t||'').toLowerCase().replace(/[^a-z0-9$ ]+/g,' ').split(/\s+/).forEach(function(w){ if((w.length>=3 || /\d/.test(w)) && w.charAt(0)!=='$' && !/^x{3,}$/.test(w) && !(LIB_COMMON && LIB_COMMON[w])) o[w]=1; }); return o; }
+function libSimilarity(a,b){ var A=libWordSet(a), B=libWordSet(b), na=Object.keys(A).length, nb=Object.keys(B).length, n=0;
+  if(!na || !nb) return 0; Object.keys(A).forEach(function(w){ if(B[w]) n++; }); return n/(na+nb-n); }
+function similarComment(comments, caseName, text){
+  var best=null, score=0.7;
+  comments.forEach(function(o){ if(o.caseName!==caseName) return; var x=libSimilarity(text,o.comment); if(x>=score){ score=x; best=o; } });
+  return best;
 }
 /* A form name that is probably what was meant. Both names are compared without "Form", "(Form 1040)" and "(540)", with Sch
    and Sched read as Schedule and hyphens dropped ("Sch E" and "Schedule E (Form 1040)", "CA 540" and "CA Form 540", "W2"

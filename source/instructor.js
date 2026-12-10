@@ -118,7 +118,7 @@ async function addInstructorFiles(files,confirmed){
       if(!entry.caseId) throw new Error('Audit Pup could not tell which case this PDF is for from the name on its Form 1040.');
       var sets=goldenSets(entry.caseId);
       if(!sets.length) throw new Error('There is no golden file for this case.');
-      var best=bestGolden(sets,pages); entry.result=best.result; entry.golden=best.set; entry.goldenChoices=sets.length;
+      var best=bestGolden(sets,pages,entry.caseId); entry.result=best.result; entry.golden=best.set; entry.goldenChoices=sets.length;
     }catch(err){ entry.err=err && err.message ? err.message : 'This PDF could not be read.'; }
     instrFiles=instrFiles.filter(function(x){ return !(entry.caseId && x.caseId===entry.caseId) && x.name!==entry.name; });
     instrFiles.push(entry);
@@ -154,6 +154,12 @@ function libraryLine(){
     L.lib.bad.map(function(b){ return '<li>'+esc(libRowName(b))+': '+esc(b.why)+'</li>'; }).join('')+'</ul></details>';
   /* the format check: rows Audit Pup uses, but the wrong way or never (Carter, December 4: nothing goes silent) */
   var chk=checkLibrary(L.lib, libraryKnown(CASES, function(c){ return goldenPages(c.id); })), fix=chk.filter(function(x){ return x.level==='fix'; });
+  /* comments just sent with Add to library that need a look (a repeat, a misspelled form, a line with no word) come first, in
+     yellow, so the instructor who sent one sees it (December 10) */
+  var fresh=L.lib.bad.filter(function(b){ return b.tab===LIBRARY_ADDED_TAB; }).map(function(b){ return {row:b.row, tab:b.tab, problem:'Audit Pup cannot use it: '+b.why+'.'}; })
+    .concat(chk.filter(function(x){ return x.tab===LIBRARY_ADDED_TAB; }));
+  if(fresh.length) h='<div class="iwarn inewlib" role="status"><strong>'+(fresh.length===1?'A comment':fresh.length+' comments')+' added with Add to library '+(fresh.length===1?'needs':'need')+' a look.</strong> Fix '+(fresh.length===1?'it':'them')+' in the comment library Sheet, Form Responses tab:<ul>'+
+    fresh.map(function(x){ return '<li>'+esc(libRowName(x))+(x.caseName?' ('+esc(x.caseName)+')':'')+': '+esc(x.problem)+'</li>'; }).join('')+'</ul></div>'+h;
   if(chk.length) h+='<details class="ibadrows ichk"><summary>'+(fix.length ? fix.length+' library row'+(fix.length===1?'':'s')+' to fix' : '')+
     (fix.length && chk.length>fix.length ? ', ' : '')+(chk.length>fix.length ? (chk.length-fix.length)+' to check' : '')+'</summary><ul>'+
     chk.map(function(x){ return '<li>'+esc(libRowName(x))+' ('+esc(x.caseName)+(x.level==='note'?', check':'')+'): '+esc(x.problem)+'</li>'; }).join('')+'</ul></details>';
@@ -337,7 +343,12 @@ instrReport.addEventListener('change',function(e){
   if(e.target.classList && e.target.classList.contains('istepsel')) e.target.closest('.ipick').querySelector('.ipickbox').dataset.step=e.target.value;
 });
 instrReport.addEventListener('click',function(e){
-  var a=e.target.closest ? e.target.closest('.iaddlib') : null; if(a){ addLibLink(a); return; }
+  var a=e.target.closest ? e.target.closest('.iaddlib') : null;
+  if(a){ addLibLink(a);
+    /* the comment written for this row is much like one the library has: say which, so it is not added twice (December 10) */
+    var text=new URL(a.href).searchParams.get(LIBRARY_FORM.fields.comment)||'', like=text && instrLib ? similarComment(instrLib.lib.comments, caseShort(a.dataset.case), text) : null;
+    if(like && !window.confirm('The comment library already has a comment much like this one ('+(like.step?'Step '+like.step+', ':'')+(like.form||'no form')+'):\n\n"'+like.comment+'"\n\nTo use that one instead, click Cancel and tick it under the row, in More comments, or in Other comments. To add yours anyway, click OK.')) e.preventDefault();
+    return; }
   var b=e.target.closest ? e.target.closest('.iwrite') : null; if(!b) return;
   var box=writeBox(b.dataset.case); b.parentNode.parentNode.insertBefore(box,b.parentNode.nextSibling); box.querySelector('textarea').focus();
 });
