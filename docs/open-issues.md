@@ -18,7 +18,8 @@ Nothing open for the next release.
 * After this release: the D23 lead instructor checks the unreported list in the published Instructor Guide (Carter, December 8), mainly the first 6 characters rule.
 * Settled (Carter, December 8): the Graham itemized golden file prints Schedule A line 5a $1,437 and line 17 $10,912, while the instructors' note with it says $1,635 and $11,110. Audit Pup relies on the PDF.
 
-* Backlog (Carter, December 6): at each new build, move the comments added with the form from the Sheet's Form Responses tab into its Comments tab, so the instructors keep one list. Today Audit Pup reads both tabs, so nothing is lost meanwhile. When this is done, `check_library.js` could do the move (or list the rows to move) as part of copying the Sheet at release.
+* An instructor's Graham Step J comment (in the Form Responses tab) says Box 5 should be $550; the golden file and the library say $650. Asked of the instructor, December 10; the comment stays flagged until answered.
+* Backlog (Carter, December 6; done by hand for library version 7, December 10): at each new build, move the comments added with the form from the Sheet's Form Responses tab into its Comments tab, so the instructors keep one list. Today Audit Pup reads both tabs, so nothing is lost meanwhile. When this is done, `check_library.js` could do the move (or list the rows to move) as part of copying the Sheet at release.
 
 * Instructor mode phase 2 was released as 1.1.0 on December 8 (the saved-progress record for 1.1.0 is in `tests/fixtures/storage/`).
 * 1.1.1 (December 8): Instructor mode checks for a new version before each report, and the release notes are split for counselors and instructors.
