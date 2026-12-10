@@ -22,14 +22,14 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 
 #### For Instructors
 
-* Check Box Rows Name Boxes
-  Symptom: A box checked Yes in the golden file and No in the counselor's return showed as X and X with no line name, so the row was easy to miss.
-  Cause: The report showed only the check mark and took the line name from words on the same printed line, and a check mark printed between two lines of its question had none.
-  Fix: Each check mark is shown with its box's word, such as X Yes and X No, and the question beside it is the line name.
-* Check Marks Kept Apart
-  Symptom: A box left out on Form 1040 was shown only as another page of a 1099-R box row.
-  Cause: Rows were joined across pages when their values were the same, and every check mark reads X.
-  Fix: Check marks are joined only when their line names match too.
+* Yes And No Boxes Labeled
+  Symptom: When the golden file had Yes checked and the counselor checked No, the report row showed only "X" and "X" with no line name, so it was easy to miss.
+  Cause: The report showed the check mark but not which box it was in. It also could not find the question when the question was printed on a different line from the box.
+  Fix: The row now shows which box is checked, such as "X Yes" and "X No", and uses the question beside the box as the line name.
+* Missing Check Marks Shown
+  Symptom: A check mark missing on Form 1040 did not get its own row. It was listed only as an extra page of a Form 1099-R row.
+  Cause: Differences that look the same on several pages are joined into one row, and every check mark looks the same ("X").
+  Fix: Check marks are joined into one row only when their line names also match.
 * Add To Library Line Fixed
   Symptom: Add to library filled in Line 0 for a row on the list of income forms.
   Cause: The last number of the row, an amount, was read as its line number.
