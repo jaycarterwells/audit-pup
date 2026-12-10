@@ -7,6 +7,10 @@ const { chromium }=require('playwright'); const path=require('path'), fs=require
 const PAGE=path.join(__dirname,'..','source','tax-aide-quinn-checker.html'), OUT=path.join(__dirname,'output'); fs.mkdirSync(OUT,{recursive:true});
 const JD=path.join(__dirname,'fixtures','instructor');
 const { open, reload, offline, sheetStandIn, noUpdateCheck, servePage }=require('./page');
+// the built-in comment library's version, as the page names it ("version 6 \(December 9, 2026\)", escaped for a pattern)
+const LIBV=(()=>{ const [v,d]=fs.readFileSync(path.join(__dirname,'..','source','library','version.csv'),'utf8').trim().split(/\r?\n/)[1].split(',');
+  const [y,m,day]=d.split('-').map(Number), month=['January','February','March','April','May','June','July','August','September','October','November','December'][m-1];
+  return `version ${v} \\(${month} ${day}, ${y}\\)`; })();
 // waits for the report; when another counselor's file asks whether to start a new report, answers yes
 const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(document.getElementById('ireport').dataset.state),null,{timeout:180000});
   if(await p.evaluate(()=>document.getElementById('ireport').dataset.state==='ask')){ await p.click('#iasknew');
@@ -44,7 +48,7 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   expect('Copy report puts the report on the clipboard as text', /^Audit Pup Instructor report\nCounselor: JD/.test(text) && /Parks: /.test(text) && await p.isVisible('#icopied'), text.slice(0,80));
   // ----- comments from the library, the TS Notes checklist, and the feedback letter -----
   expect('the header names the comment library in use, read just now from the Sheet (a stand-in), with no warning',
-    /^Comment library version 5 \(December 8, 2026\), read just now\. \d+ comments\.$/.test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
+    new RegExp('^Comment library '+LIBV+', read just now\\. \\d+ comments\\.$').test(await p.textContent('.ilib')) && !(await p.$('.iwarn')), await p.textContent('.ilib'));
   const add=await p.getAttribute('a.ilink[href*="docs.google.com/forms"]','href').catch(()=>null);
   expect('each row offers Add to library: the instructors\' Google Form with the case and form filled in',
     !!add && /^https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQLSdqwl0hc71BeBxXIcpGFGduwUnL6k_nwxBfpW81ws_qratAEQ\/viewform\?usp=pp_url&entry\.229447433=\w+&entry\.979135167=/.test(add), add);
@@ -115,11 +119,11 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments='https://example.invalid/comments.csv'; instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
   expect('when the library cannot be reached, a yellow warning says which copy is used: the one saved in this browser',
-    /could not be reached\. Using version 5 \(December 8, 2026\), saved in this browser, which may be out of date\./.test(await p.textContent('.iwarn')), await p.textContent('.iwarn'));
+    new RegExp('could not be reached\\. Using '+LIBV+', saved in this browser, which may be out of date\\.').test(await p.textContent('.iwarn')), await p.textContent('.iwarn'));
   await p.evaluate(()=>{ localStorage.removeItem(LIBRARY_KEY); instrLibLoading=null; });
   await p.setInputFiles('#ifile',[files[3]]); await reportReady(p);
   expect('with nothing saved in this browser, the warning names the copy built into this version',
-    /could not be reached\. Using version 5 \(December 8, 2026\), built into this version of Audit Pup, which may be out of date\./.test(await p.textContent('.iwarn')));
+    new RegExp('could not be reached\\. Using '+LIBV+', built into this version of Audit Pup, which may be out of date\\.').test(await p.textContent('.iwarn')));
   await p.evaluate(()=>{ LIBRARY_SOURCE.comments=LIBRARY_SHEET+'?gid=225978384&single=true&output=csv'; instrLibLoading=null; });
   // a file named any other way gives Unknown initials
   await p.setInputFiles('#ifile',[{name:'final return.pdf', mimeType:'application/pdf', buffer:fs.readFileSync(files[0])}]); await reportReady(p);
@@ -156,7 +160,7 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   await open(p3,'file://'+PAGE); if(await p3.isHidden('#instructor')){ await p3.click('#instrlink'); await p3.fill('#pcinput','aarp'); await p3.click('#pcform button[type=submit]'); }
   await p3.setInputFiles('#ifile',[files[3]]); await reportReady(p3);
   expect('a copy opened from a file does not ask Google, and its yellow box says to use the website',
-    !asked && /^This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library\. Using version 5 \(December 8, 2026\), (saved in this browser|built into this version of Audit Pup), which may be out of date\. Open Instructor mode on the website for the latest comments\.$/.test((await p3.textContent('.iwarn')).trim()), await p3.textContent('.iwarn'));
+    !asked && new RegExp('^This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library\\. Using '+LIBV+', (saved in this browser|built into this version of Audit Pup), which may be out of date\\. Open Instructor mode on the website for the latest comments\\.$').test((await p3.textContent('.iwarn')).trim()), await p3.textContent('.iwarn'));
   // one report is one counselor (Carter, December 8): files dropped one at a time add to it while their initials match;
   // other initials start a new report and say what the cleared one had; one drop with two counselors' files says so
   const st=async()=>p3.evaluate(()=>({who:document.querySelector('.iwho').textContent, cases:document.querySelector('#icases').textContent,
