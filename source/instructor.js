@@ -345,8 +345,10 @@ instrReport.addEventListener('change',function(e){
 instrReport.addEventListener('click',function(e){
   var a=e.target.closest ? e.target.closest('.iaddlib') : null;
   if(a){ addLibLink(a);
-    /* the comment written for this row is much like one the library has: say which, so it is not added twice (December 10) */
-    var text=new URL(a.href).searchParams.get(LIBRARY_FORM.fields.comment)||'', like=text && instrLib ? similarComment(instrLib.lib.comments, caseShort(a.dataset.case), text) : null;
+    /* the comment written for this row is much like one the library has for the same step and form: say which, so it is not
+       added twice (December 10 and 11) */
+    var q=new URL(a.href).searchParams, text=q.get(LIBRARY_FORM.fields.comment)||'',
+      like=text && instrLib ? similarComment(instrLib.lib.comments, caseShort(a.dataset.case), text, q.get(LIBRARY_FORM.fields.step), q.get(LIBRARY_FORM.fields.form)) : null;
     if(like && !window.confirm('The comment library already has a comment much like this one ('+(like.step?'Step '+like.step+', ':'')+(like.form||'no form')+'):\n\n"'+like.comment+'"\n\nTo use that one instead, click Cancel and tick it under the row, in More comments, or in Other comments. To add yours anyway, click OK.')) e.preventDefault();
     return; }
   var b=e.target.closest ? e.target.closest('.iwrite') : null; if(!b) return;

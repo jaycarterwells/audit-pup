@@ -96,12 +96,21 @@ const builtIssues=E.checkLibrary(built,known).map(x=>x.row+' '+x.level);
 expect('format check: the built-in copy has only its known issues (see docs/open-issues.md)', JSON.stringify(builtIssues)===JSON.stringify(KNOWN_ISSUES), JSON.stringify(builtIssues));
 
 // ----- a new comment much like one the library has (December 10: three of the six comments sent that week repeated one) -----
-{ const real=[['Baylor','Retirement box in Box 13 was not checked',/Retirement plan box in Box 13/],
-    ['Graham','The Simplified Method Worksheet in TaxSlayer needs be filled out so TS will carry forward the information. The Bogart tool is required also, as the TS worksheet does not calculate all of the information needed.  It is a two-step process.',/Simplified Method Worksheet/],
-    ['Graham','If there is no state tax withheld on a 1099-R you don\u2019t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.',/no state tax withheld on a 1099-R/]];
-  for(const [c,t,like] of real){ const m=E.similarComment(built.comments,c,t); expect(`a repeat of a library comment is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment), m && m.comment); }
-  for(const [c,t] of [['Graham','Forgot to enter the amount in Box 7.'],['Baylor','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','Forgot to enter the amount in Box 1a.']])
-    expect(`a new comment is not called a repeat: "${t.slice(0,40)}"`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t), (E.similarComment(built.comments,c,t)||{}).comment);
+// Only the same step and form make a repeat (an instructor, December 11): the same words for another step, form or box, or on the
+// Return summary as well as the 1099-R where the mistake can be caught too, are meant
+{ const SMW='The Simplified Method Worksheet in TaxSlayer needs be filled out so TS will carry forward the information. The Bogart tool is required also, as the TS worksheet does not calculate all of the information needed.  It is a two-step process.';
+  const STATE='If there is no state tax withheld on a 1099-R you don\u2019t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.';
+  const real=[['Baylor','B','Form W-2','Retirement box in Box 13 was not checked',/Retirement plan box in Box 13/],
+    ['Graham','K','form 1099-r',SMW,/Simplified Method Worksheet/],
+    ['Graham','M','Form 1099-R',STATE,/no state tax withheld on a 1099-R/]];
+  for(const [c,st,f,t,like] of real){ const m=E.similarComment(built.comments,c,t,st,f); expect(`a repeat of a library comment for the same step and form is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment) && m.step===st, m && m.comment); }
+  for(const [c,st,f,t] of [['Graham','K','Simplified Method Worksheet',SMW],['Graham','M','Return summary, page 2',STATE],['Baylor','A','Form W-2','Retirement box in Box 13 was not checked'],
+      ['Graham','F','Form 1099-R','Forgot to enter the amount in Box 7.'],['Baylor','J','Form 8863','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','B','Form 1040','Forgot to enter the amount in Box 1a.']])
+    expect(`not a repeat (another step or form, or new words): "${t.slice(0,40)}" (Step ${st}, ${f})`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t,st,f), (E.similarComment(built.comments,c,t,st,f)||{}).comment);
+  // the same words for two steps and two forms, both sent with Add to library (Parks, December 11): neither is called a repeat
+  const ADD2='Timestamp,Case,Step,Form,Line or box,Comment\n12/11/2026 9:00:00,Parks,I,Schedule 1,Line 8z,"The $100 from 1099-MISC Box 3 was incorrectly entered directly under Other income."\n12/11/2026 9:05:00,Parks,D,Schedule 1,Line 8j,"The $30 from 1099-NEC Box 1 was incorrectly entered directly under Other income."\n12/11/2026 9:10:00,Parks,D,Schedule 1,Line 8j,"The $30 from the 1099-NEC Box 1 was entered directly under Other income, which is incorrect."\n';
+  const lib2=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, ADD2), notes=E.checkLibrary(lib2,known).filter(x=>/Much like/.test(x.problem)).map(x=>x.row);
+  expect('format check: the same words for another step are not a repeat, the same step and form are', JSON.stringify(notes)==='[3,4]', JSON.stringify(notes));
 }
 // ----- the Form Responses tab: comments added with the Add to library form -----
 { const ADDED='Timestamp,Case,Step,Form,Line or box,Comment\n12/6/2026 10:15:00,Kent,B,Form 1040,Line 1a,"A comment added with the form, $xxxx."\n12/6/2026 10:20:00,Kenty,A,,,Bad case.\n12/6/2026 10:21:00,Kent,A,Form 1040,Line 1a,\n';
