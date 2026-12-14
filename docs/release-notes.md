@@ -25,6 +25,7 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 #### For Instructors
 
 * The Instructor link at the bottom of the page is now an outlined button, Instructor mode, so it is clear that it is a button.
+* The comment library is version 11: an instructor's Parks Step G comment on the date won on the CA State Lottery Form W-2G is complete (05/15/2025) and in the Comments tab.
 * Each case in the report starts with a gold banner and more space above it, so the cases are easy to tell apart, and the top of the Instructor screen is shorter (a one-line introduction and a one-line golden PDFs box).
 
 ### Fixed
