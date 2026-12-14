@@ -87,7 +87,7 @@ expect('format check: the likely name never guesses another form number', !E.lib
   expect('the 1099-R state boxes comment is offered once, with Steps C to J and M', state.length===1 && JSON.stringify(state[0].steps)==='["C","D","E","F","G","H","I","J","M"]', JSON.stringify(state.map(c=>c.steps||c.step)));
   const other=E.otherComments(built,'Graham',[]).filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
   expect('Other comments lists it once too, with its steps', other.length===1 && other[0].steps.length===9);
-  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===9);
+  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===10);   // 9 on Form 1099-R and Step M's twin on the Return summary (an instructor, December 11)
 }
 expect('format check: every problem is found', found.length===6 && found.every(x=>x.level==='fix'), JSON.stringify(found));
 // the built-in copy: these are known and listed in docs/open-issues.md; any other row with a problem fails here
@@ -104,7 +104,7 @@ expect('format check: the built-in copy has only its known issues (see docs/open
     ['Graham','K','form 1099-r',SMW,/Simplified Method Worksheet/],
     ['Graham','M','Form 1099-R',STATE,/no state tax withheld on a 1099-R/]];
   for(const [c,st,f,t,like] of real){ const m=E.similarComment(built.comments,c,t,st,f); expect(`a repeat of a library comment for the same step and form is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment) && m.step===st, m && m.comment); }
-  for(const [c,st,f,t] of [['Graham','M','Simplified Method Worksheet',SMW],['Graham','M','Return summary, page 2',STATE],['Baylor','A','Form W-2','Retirement box in Box 13 was not checked'],
+  for(const [c,st,f,t] of [['Graham','M','Simplified Method Worksheet',SMW],['Graham','M','Form W-2',STATE],['Baylor','A','Form W-2','Retirement box in Box 13 was not checked'],
       ['Graham','F','Form 1099-R','Forgot to enter the amount in Box 7.'],['Baylor','J','Form 8863','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','B','Form 1040','Forgot to enter the amount in Box 1a.']])
     expect(`not a repeat (another step or form, or new words): "${t.slice(0,40)}" (Step ${st}, ${f})`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t,st,f), (E.similarComment(built.comments,c,t,st,f)||{}).comment);
   // the same words for two steps and two forms, both sent with Add to library (Parks, December 11): neither is called a repeat

@@ -178,3 +178,15 @@ Baylor,R,Form 1040-V,Whole page,"The Interview Notes say that if he owes, the am
 Kent,R,FTB 3853,Whole page,"Since the household has full insurance, you do not have to enter any information in the CA Coverage or Exemption TaxSlayer screens.",Active
 Baylor,A,Form 1040,Occupation,The occupation was not filled in on the Basic Information screen.,Active
 Graham,A,Form 1040,Occupation,The occupation for both the taxpayer and the spouse was not filled in on the Basic Information screen.,Active
+Parks,G,Form W-2G,Box 2,Form W-2G Box 2: typo in the date won. It should be 06/14/2026.,Active
+Parks,G,Form W-2G,Payer's telephone number,"The payer's telephone number on Form W-2G is not a required field in TaxSlayer, so it does not have to be entered.",Active
+Parks,I,Schedule 1,Line 8i,The $100 from 1099-MISC Box 3 was entered directly under Other Income in TaxSlayer instead of on a Form 1099-MISC in TaxSlayer.,Active
+Parks,D,Schedule 1,Line 8j,The $30 from 1099-NEC Box 1 was entered directly under Other Income in TaxSlayer instead of on Form 1099-MISC Box 3 in TaxSlayer. The Other Income screen is for income that is not associated with a tax form.,Active
+Parks,K,Form 8606,,"The TaxSlayer screen for Form 8606 (Nondeductible IRAs) has these errors: Total Basis in Traditional IRAs was entered as $110,000 instead of $22,343 ($110,000 is the total value of her IRAs, not the basis). Nondeductible Contributions for 2025 was entered as $22,343; there were no nondeductible IRA contributions for 2025, so this box should be blank. Total value of all your IRAs as of Dec. 31, 2025 should be $110,000, not $95,000. These entries made the total basis on Form 8606 line 14 $117,343; the updated basis for next year should be $19,658. Please watch the training video for this step or review Pub 4012 on handling an IRA with a cost basis. Note N6 on the answer sheet for this step gives the exact Form 8606 entries.",Active
+Graham,M,"Return summary, page 2",,"If there is no state tax withheld on a 1099-R you don't have to enter anything in the state section, even if Boxes 15 and 16 are filled in on the paper form.",Active
+Graham,F,Form 1040,Line 4c,"When dealing with a QCD, you must check the box for a QCD under Nontaxable Distributions.",Active
+Parks,A,Return summary,,Devon should be listed on the return. See the Parks Answer Sheet page 1 Note N1. He is a qualifying child for EIC.,Active
+Graham,Q,Schedule 1,Line 19b,Did not enter the correct SSN for the alimony recipient.,Active
+Graham,K,Simplified Method Worksheet,Line 6,The amount recovered tax free in years after 1986 entered on the Simplified Method Worksheet was incorrect. This number comes directly from the Colorado Annuity/Pension Exclusion Calculator.,Active
+Parks,H,Form W-2G,Box 3,"Box 3 should be exactly what is on the paper W-2G. Since the CA Lottery is treated differently than other lotteries, it is important to match the paper form.",Active
+Parks,L,Schedule A,Line 5a,"When you entered the Sales Tax Worksheet, you entered that Camino has the additional 1.0% sales tax. Placerville might have this additional tax, but Mary lived in Camino.",Active

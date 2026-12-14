@@ -10,6 +10,12 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 
 ## 1.1.3, December 14, 2026
 
+### Changed
+
+#### For Counselors
+
+* Quinn Step E: the hints for California wages (CA 540 line 12, FTB 3514 lines 13 and 19) and for the refund check now quote the small print at the bottom of the MWP Worksheet: when all options have been tried, return to the MWP Detail handout Section D, because there are more steps before the process is complete.
+
 ### Fixed
 
 #### For Instructors
@@ -33,7 +39,7 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 * Better Comment Suggestions
   Symptom: A middle initial left out was offered a comment about a misspelled name, the occupation by the signature was offered a QCD comment, and a missing or extra page such as the Simplified Method Worksheet had no suggestion.
   Cause: Suggestions matched any shared word, even an ordinary one, and no library comment was filed under those page names.
-  Fix: A middle initial or an occupation row is offered only a comment about it, and the comment library (version 9) has comments filed under the Simplified Method Worksheet, FTB 8455, Form 1040-V, and FTB 3853 pages and for the occupation.
+  Fix: A middle initial or an occupation row is offered only a comment about it, and the comment library (version 10) has comments filed under the Simplified Method Worksheet, FTB 8455, Form 1040-V, and FTB 3853 pages and for the occupation.
 
 ## 1.1.2, December 10, 2026
 
