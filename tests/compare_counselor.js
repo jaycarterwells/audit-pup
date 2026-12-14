@@ -52,7 +52,11 @@ const COMMENTS={
       expect('parks: four extra voucher pages of the same name are one row naming its other pages', x.length===1 && x[0].name==='Form 1040-ES voucher' && x[0].also.length===3, JSON.stringify(x));
     }
     if(c==='graham') expect('graham: 56TH STREET for 56TH ST, a street type written out, is unreported', !r.rows.some(d=>/56TH ST/.test(d.golden)) && r.unreported.some(d=>d.rule==='street' && /56TH STREET/.test(d.golden)));
-    if(c==='graham') expect('graham: the TaxSlayer notes page is one row with both sets of notes', r.rows.filter(d=>d.name==='TaxSlayer notes (file copy)').length===1);
+    if(c==='graham') expect('graham: the Supporting Notes for SCHEDULE A page is one row with both sets of notes', r.rows.filter(d=>d.name==='Supporting Notes for SCHEDULE A').length===1);
+    // a Supporting Notes page the golden file does not have is extra, by its own title (an instructor, December 14)
+    if(c==='graham') expect('graham: the counselor\'s Supporting Notes for SCHEDULE C is an extra page by its title', r.extraPages.some(x=>x.name==='Supporting Notes for SCHEDULE C'), JSON.stringify(r.extraPages));
+    if(c==='baylor') expect('baylor: the Supporting Notes for WAGES page is extra and Preparer Notes missing', r.extraPages.some(x=>/^Supporting Notes for WAGES/.test(x.name)) && r.missingPages.some(x=>x.name==='Preparer Notes'), JSON.stringify([r.extraPages,r.missingPages]));
+    if(c==='kent') expect('kent: a Supporting Statements page is never named after its form', r.extraPages.some(x=>x.name==='Supporting Statements for Schedule CA') && !r.extraPages.some(x=>x.name==='Schedule CA'), JSON.stringify(r.extraPages));
     if(c==='graham'){
       // Social Security and railroad retirement on one line (JD) or two (the golden file): accepted when the totals match
       // exactly (the instructors, December 2)

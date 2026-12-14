@@ -252,3 +252,8 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
 
   console.log(`comment library checked (${built.comments.length} built-in comments)`);
 })().catch(e=>{ console.error(e); process.exit(1); });
+// ----- the instructors' notepad comment (December 14): offered on an extra Supporting Notes for SCHEDULE A page in every case
+// with a Schedule A except Graham, whose golden return has that page -----
+{ const row={name:'Supporting Notes for SCHEDULE A', label:'Whole page', golden:'', student:''};
+  for(const c of ['Baylor','Kent','Parks']) expect(`${c}: the notepad comment is offered on an extra Supporting Notes for SCHEDULE A page`, (E.suggestionsFor(built,c,row).top||[]).some(x=>/Itemized Amounts.{0,5} notepads/.test(x.comment)), JSON.stringify(E.suggestionsFor(built,c,row).top));
+  expect('Graham: the notepad comment is not offered', !(E.suggestionsFor(built,'Graham',row).top||[]).some(x=>/notepads/.test(x.comment))); }

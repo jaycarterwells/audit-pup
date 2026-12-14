@@ -8,6 +8,21 @@ From the release after 1.1.0, each section is split for its two audiences: the c
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.1.3, December 14, 2026
+
+### Fixed
+
+#### For Instructors
+
+* Supporting Pages Named Correctly
+  Symptom: A TaxSlayer Supporting Notes page was reported as "TaxSlayer notes", whatever screen it came from, and a Supporting Statements page was named after its form alone, so an extra statement read as an extra Schedule CA.
+  Cause: Audit Pup gave every Supporting Notes page the same name and named a statement by the first form it found in its title. Pages with the same name could also be compared with each other, such as Schedule C notes with Schedule A notes.
+  Fix: Supporting Notes and Supporting Statements pages are shown by their printed title, such as "Supporting Notes for SCHEDULE A", and are compared only with a page of the same title. A Supporting Notes page only the golden return has is missing, and one only the counselor's return has is extra.
+* Library Repeats Matched Better
+  Symptom: A comment added with Add to library was called much like a library comment for another step, form, or box, and the yellow box could not be cleared without deleting a comment the instructors wanted.
+  Cause: The repeat check compared only the words of the two comments.
+  Fix: A comment is called a repeat only when the case, the step, and the form match too.
+
 ## 1.1.2, December 10, 2026
 
 ### Changed

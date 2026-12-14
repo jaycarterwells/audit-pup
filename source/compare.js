@@ -40,15 +40,29 @@ var FORM_NAMES={fed:'Form 1040', sch1:'Schedule 1', sch2:'Schedule 2', sch3:'Sch
 /* TaxSlayer's own Quality Review pages, named by how they start */
 var LEAD_NAMES=[[/^TAX YEAR/,'Return summary'],[/^CLIENT\b/,'Return summary, page 2'],[/^a Employee.s social security number/,'Form W-2'],
   [/^THREE YEAR TAX COMPARISON/,'Three year tax comparison'],[/^Consent to Disclose/,'Consent to disclose'],[/^PIN Date/,'Consent signature page'],
-  [/^Preparer Notes/,'Preparer Notes'],[/^Supporting Statements/,'Supporting statements'],
-  [/FILE COPY ONLY.*SUPPORTING NOTES/,'TaxSlayer notes (file copy)'],[/^Estimated Tax/,'Form 1040-ES voucher'],
+  [/^Preparer Notes/,'Preparer Notes'],[/^Estimated Tax/,'Form 1040-ES voucher'],
   [/refund is taxable/,'State and local income tax refund worksheet'],[/^TIP QNA/,'Sales tax worksheet']];
+/* TaxSlayer's supporting pages, named by their own printed title, the words after "for" exactly as printed (an instructor,
+   December 14): Supporting Notes (the notepad on an entry screen: "SUPPORTING NOTES FOR SCHEDULE A", one page for each
+   screen), Supporting Statements ("Supporting Statements for Schedule CA") and other statements ("STATEMENT OF PUBLICLY
+   TRADED PARTNERSHIPS FOR:"). Neither kind is e-filed: both are for the taxpayer's records and quality review. Each title is
+   its own name, so a Schedule C notes page never pairs with a Schedule A one and a statement never takes its form's name. */
+function printedTitle(lead){
+  var m=lead.match(/SUPPORTING NOTES FOR\s+(.+?)(?=\s+_{3,}|\s+\d{3}-\d{2}-\d{4}|$)/);
+  if(m) return 'Supporting Notes for '+m[1].trim();
+  m=lead.match(/^Supporting Statements for\s+(.+?)(?=\s+Client\b|\s+_{3,}|\s+\d{3}-\d{2}-\d{4}|$)/i);
+  if(m) return 'Supporting Statements for '+m[1].trim();
+  m=lead.match(/^STATEMENT OF\s+([A-Z][A-Z ]*?[A-Z])(?=\s+FOR\b|\s*:|\s+\d|$)/);
+  if(m) return 'Statement of '+m[1].toLowerCase().replace(/\b[a-z]/g,function(c){ return c.toUpperCase(); });
+  return null;
+}
 /* A page's name and whether Audit Pup is sure of it: sure when it comes from the form header or a known first line;
    otherwise it is a guess (a Worksheet line, the first words, or "Page with no readable title") */
 function pageNaming(pg){
   if(pg.naming) return pg.naming;
   if(FORM_NAMES[pg.form]) return {name:FORM_NAMES[pg.form], sure:true};
   var lead=pageItems(pg).slice(0,8).map(function(i){ return i.s; }).join(' ').replace(/\s+/g,' ').trim();
+  var titled=printedTitle(lead); if(titled) return {name:titled, sure:true};
   var m=lead.match(/\b(Form|FORM|Schedule|SCHEDULE|FTB)\s+(?!\(|Department|DEPARTMENT)[0-9A-Z][\w-]*(\s*\(Form 1040\)|\s*\(540\))?/);
   if(m && lead.indexOf(m[0])<48) return {name:m[0].replace(/^FORM/,'Form').replace(/^SCHEDULE/,'Schedule'), sure:true};
   for(var k=0;k<LEAD_NAMES.length;k++){ if(LEAD_NAMES[k][0].test(lead)) return {name:LEAD_NAMES[k][1], sure:true}; }
@@ -333,8 +347,8 @@ function compareReturn(goldenPages,studentPages,caseId){
   p.extra.forEach(function(i){ addPage(out.extraPages,i,student); if(!pageNaming(student[i]).sure && out.unidentified.indexOf(student[i].pageNo)<0) out.unidentified.push(student[i].pageNo); });
   var seen={}, person=personTest(goldenPages);
   p.pairs.forEach(function(pr){ var name=shownName(golden[pr.g]), diffs=comparePage(golden[pr.g],student[pr.s],taxYear,{form:name, person:person});
-    // TaxSlayer's notes page holds each counselor's own wording: it is one row, the two sets of notes side by side
-    if(name===NOTES_PAGE){ var rep=diffs.filter(function(d){ return !d.unreported; });
+    // a Supporting Notes page holds each counselor's own wording: it is one row, the two sets of notes side by side
+    if(isNotesPage(name)){ var rep=diffs.filter(function(d){ return !d.unreported; });
       if(rep.length) diffs=[{y:rep[0].y, x:rep[0].x, label:'', unreported:null,
         golden:rep.map(function(d){ return d.golden; }).filter(Boolean).join(' / '), student:rep.map(function(d){ return d.student; }).filter(Boolean).join(' / ')}]
         .concat(diffs.filter(function(d){ return d.unreported; })); }
@@ -355,7 +369,8 @@ function compareReturn(goldenPages,studentPages,caseId){
       row.count=1; seen[key]=row; out.rows.push(row); }); });
   return out;
 }
-var NOTES_PAGE='TaxSlayer notes (file copy)';
+/* a Supporting Notes page (the notepad of one TaxSlayer screen) */
+function isNotesPage(name){ return /^Supporting Notes for /.test(name); }
 /* What makes two rows the same difference: the words that differ, when they are words (FREMONT for FREEMONT, wherever the
    address prints and whatever is printed beside it; Carter, December 8), else the whole text, so two amounts that are
    wrong on two lines stay two rows */

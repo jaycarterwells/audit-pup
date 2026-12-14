@@ -1,2 +1,20 @@
 Timestamp,Case,Step,Form,Line or box,Comment
-12/9/2026 14:49:01,Graham,J,Form 1099-R,5,Entered the incorrect amount in box 5.  It should be $550.
+12/10/2026 11:27:28,Parks,G,Form W-2G,Box 2,"Form W-2G Box 2: Typo in Date Won, should be 06/14/2026"
+12/10/2026 11:31:56,Parks,G,Form W-2G,payer's telephone number ,Form W-2G Payer's telephone number is not a required field in TaxSlayer so this information does not have to be entered.
+12/10/2026 12:08:54,Parks,G,Form W-2G CA State Lottery,Box 2,"Form W-2G Box 2: Typo in Date Won, should be 05/15/"
+12/10/2026 12:18:01,Parks,I,Schedule 1,Line 8i,The $100 from 1099-MISC Box 3 was incorrectly entered directly under Other Income in TaxSlayer instead of being recorded on a Form 1099-Misc in TaxSlayer.
+12/10/2026 12:21:00,Parks,D,Schedule 1,Line 8j,The $30 from 1099-NEC Box 1 was incorrectly entered directly under Other Income in TaxSlayer instead of being recorded on Form 1099-Misc Box 3 in TaxSlayer. The Other Income screen is for income that is not associated with a tax form.
+12/10/2026 13:00:16,Parks,K,Form 8606,,"On the TaxSlayer screen for Form 8606 – Nondeductible IRAs are the following errors:
+Total Basis in Traditional IRA’s entered as $110,000 instead of $22,343
+$110,000 is the total value in her IRA’s, not the basis which is $22,343
+Non-deductible Contributions for 2025 entered as $22,343, there were no nondeductible IRA contributions for 2025. This box should be blank.
+Total value of all your IRAs as of Dec. 31, 2025 should be $110,000  
+$95,000 was entered in this box?
+The incorrect entries on Form 8606 resulted in an incorrect total basis on Form 8606 Line 14 of $117,343.  The updated basis for next year should be $19,658.  Please watch the training video for this step of the exercise or review Pub 4012 to learn how to correctly handle an IRA with a cost basis.  Note N6 on the answer sheet for this step gives you the exact Form 8606 entries."
+12/10/2026 14:13:32,Graham,M,"Return summary, page 2",,If there is no state tax withheld on a 1099-R you don’t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.  
+12/10/2026 14:26:12,Graham,F,Form 1040,Line 2,"When dealing with a QCD, you must check the box for a QCD under NonTaxable Distributions"
+12/12/2026 14:25:00,Parks,A,Return summary,,Devon should be listed on the return.  See the Parks Answer Sheet page 1 Note N1.  He is a qualifying child for EIC.
+12/13/2026 15:21:53,Graham,Q,Schedule 1,,Did not enter the correct SSN for the Alimony recipient
+12/13/2026 15:30:25,Graham,K,Simplified Method Worksheet,line 6,The amount of recovered tax free in years after 1986 you entered on the Simplified Worksheet was incorrect.  This number comes directly off the Colorado Annuity/Pension Exclusion Calculator.
+12/13/2026 15:53:10,Parks,H,Form W-2G,box 3,Box 3 should be exactly what was entered on the W-2G
+12/13/2026 15:59:17,Parks,L,Schedule A,Line 5a,"When you entered the Sales Tax Worksheet, you entered incorrectly that Camino has the additional 1.0 sales tax.  Placerville might have this additional tax, but Mary lived in Camino."

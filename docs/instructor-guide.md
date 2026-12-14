@@ -2,7 +2,7 @@
 
 Instructor mode compares a counselor's final Quality Review PDFs with the instructors' golden files and lists every difference, in place of the manual PDF compare. Counselors never see it.
 
-This guide is for Audit Pup 1.1.2. It changes with every release, so use the guide for the version on the website.
+This guide is for Audit Pup 1.1.3. It changes with every release, so use the guide for the version on the website.
 
 ## Use It
 
@@ -39,7 +39,7 @@ The instructors own this list. To add or change an item, tell Carter.
 * A checked box that moved to another box of the same question shows each box's word, for example "X Yes" in the golden file and "X No" in the counselor's, with the question as the line. A box checked or left out is one row of its own, never folded into a check mark on another page.
 * A difference printed on several pages (an address on every form) is one row that names its other pages, even when each form prints it a little differently (with ADDRESS : in front, or the house number in its own box). Wrong amounts on different lines stay separate rows.
 * Numbers and names TaxSlayer prints one character per box (Form 8949 totals, CA 540 names and SSNs) are compared as whole numbers and names. Pages of the same name, such as four estimate vouchers, are one row.
-* TaxSlayer's notes page is one row with both sets of notes, since every counselor words notes differently.
+* TaxSlayer's Supporting Notes (the notepad on an entry screen, one page for each screen) and Supporting Statements pages are shown by their printed title, such as "Supporting Notes for SCHEDULE A" or "Supporting Statements for Schedule CA", and compared only with a page of the same title. A Supporting Notes page the golden return has and the counselor's does not is missing (Graham's Schedule A notes list the PSO and OPM premiums, a best practice); one only the counselor's return has is extra, for you to decide whether it needs a comment. Each Supporting Notes page is one row with both sets of notes, since every counselor words notes differently. Preparer Notes keep their name.
 * TS Notes are not printed in any PDF. Check them in TaxSlayer.
 * Some TaxSlayer pages print their title in a font Audit Pup cannot read. Every such page in the golden files has been named by hand (for example Form 8962 in Kent), so the report shows its real name. When a counselor's return has an extra page like this that is not in the golden file, a yellow box at the top of the case says "A page Audit Pup cannot identify" and gives the page number. Audit Pup cannot compare that page line by line, so check it by hand, and send Carter the case and page number so it can be named.
 * Forms and lists can be entered in any order. Repeated forms (W-2s, 1099-Rs, even two 1099-Rs printed on one page) pair by the payer or employer, and lists (the forms on the Return summary, payers, sales, providers, dependents on Form 1040 and CA Form 540) pair by who each entry is. A wrong amount is then one row, not a row for every entry that moved. A taxpayer and spouse entered the other way round is still reported.
