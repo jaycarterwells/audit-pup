@@ -111,26 +111,35 @@ function groupHandled(g){
   if(g.querySelector('.inocombox:checked') || g.querySelector('.ipickbox:checked')) return true;
   return Array.prototype.some.call(g.querySelectorAll('.ictext'),function(t){ return t.value.trim(); });
 }
+/* a case's count: every row reviewed and every TS Note marked (Found, Needs improvement or Missing) is one item, so a case
+   is done (green) only when its TS Notes are too (Carter, December 14: count each TS Note as an item) */
+function caseCounts(sec){
+  var gs=sec.querySelectorAll('tbody.igroup'), ts=sec.querySelectorAll('.itsrow');
+  var c={n:sec.querySelectorAll('tbody.igroup.handled').length, rows:gs.length, tn:0, ts:ts.length};
+  Array.prototype.forEach.call(ts,function(r){ if(r.querySelector('input:checked')) c.tn++; });
+  c.done=c.n===c.rows && c.tn===c.ts;
+  return c;
+}
+function countWords(c){ return (c.n+c.tn)+' of '+(c.rows+c.ts)+' reviewed'; }
 function updateHandled(sec){
-  var gs=sec.querySelectorAll('tbody.igroup'), n=0;
-  Array.prototype.forEach.call(gs,function(g){ var on=groupHandled(g); g.classList.toggle('handled',on); if(on) n++; });
-  var c=sec.querySelector('.icount');
-  if(c){ c.textContent=n+' of '+gs.length+' row'+(gs.length===1?'':'s')+' reviewed'; c.classList.toggle('all',n===gs.length); }
+  Array.prototype.forEach.call(sec.querySelectorAll('tbody.igroup'),function(g){ g.classList.toggle('handled',groupHandled(g)); });
+  var c=sec.querySelector('.icount'), k=caseCounts(sec);
+  if(c){ c.textContent=countWords(k); c.classList.toggle('all',k.done); }
   /* Clear this review shows while the case has anything marked */
   var cl=sec.querySelector('.iclear'); if(cl && !cl.querySelector('.iclearask')) cl.classList.toggle('hidden',!reviewOf(sec));
   updateReviewSummary();
 }
-/* the live summary at the top (Carter, December 14): each case's rows reviewed, a button that goes to the case, and the total */
+/* the live summary at the top (Carter, December 14): each case's count, a button that goes to the case, and the total */
 function updateReviewSummary(){
   var box=document.getElementById('ichips'); if(!box) return;
-  var h='', tn=0, tall=0;
+  var h='', t={n:0, rows:0, tn:0, ts:0};
   Array.prototype.forEach.call(instrReport.querySelectorAll('.icase'),function(sec){
     var f=secFile(sec); if(!f || !f.caseId) return;
-    var gs=sec.querySelectorAll('tbody.igroup'), n=sec.querySelectorAll('tbody.igroup.handled').length; tn+=n; tall+=gs.length;
-    h+='<button type="button" class="ichip'+(n===gs.length?' all':'')+'" data-f="'+sec.dataset.f+'">'+(n===gs.length?'&#10003; ':'')+esc(caseShort(f.caseId))+': '+
-      (gs.length ? n+' of '+gs.length+' reviewed' : 'nothing to review')+'</button> ';
+    var k=caseCounts(sec); t.n+=k.n; t.rows+=k.rows; t.tn+=k.tn; t.ts+=k.ts;
+    h+='<button type="button" class="ichip'+(k.done?' all':'')+'" data-f="'+sec.dataset.f+'">'+(k.done?'&#10003; ':'')+esc(caseShort(f.caseId))+': '+
+      (k.rows||k.ts ? esc(countWords(k)) : 'nothing to review')+'</button> ';
   });
-  box.innerHTML=h+'<span class="itotal">In all: '+tn+' of '+tall+' row'+(tall===1?'':'s')+' reviewed.</span>';
+  box.innerHTML=h+'<span class="itotal">In all: '+esc(countWords(t))+'.</span>';
 }
 instrReport.addEventListener('click',function(e){
   var b=e.target.closest ? e.target.closest('.ichip') : null; if(!b) return;
