@@ -322,6 +322,33 @@ function formUnits(pages){
     out.push(unit(its.filter(function(a){ return a.y<split.at || shared(a); }),split.dy)); });
   return out;
 }
+/* TaxSlayer reports that run on from page to page (the Return summary and its continuation pages): one entry more or
+   less (no direct deposit lines, a form left out) moves every later line, across the page breaks, so comparing them
+   page by page paired the wrong lines (an instructor, December 13: KM's Graham). Each side's report is joined into one
+   long page, with the header repeated at the top of each later continuation page (CLIENT, SPOUSE, PREPARER, DATE, down
+   to the rule under it) left out when it is exactly the first continuation page's header; rows are mapped back to the page they print on. A different number of report pages is then not
+   a difference of its own: what moved shows as the rows that differ. */
+var FLOWING=/^Return summary/, FLOW_GAP=1000;
+function flowUnits(units){
+  var out=[], cur=null;
+  units.forEach(function(u){
+    if(!FLOWING.test(u.naming.name) || u.back){ cur=null; out.push(u); return; }
+    if(!cur){ cur={page:u.page, pageNo:u.pageNo, back:0, form:u.form, title:u.title, pairTitle:'Return summary', naming:{name:'Return summary', sure:true},
+      items:[], cmpItems:[], parts:[]}; out.push(cur); }
+    var k=cur.parts.length, its=u.cmpItems, cut=Infinity;
+    if(k){ var date=its.filter(function(i){ return i.y>600 && (/^DATE\b/.test(i.s) || /^PREPARER\b/.test(i.s)); }).map(function(i){ return i.y; });
+      if(date.length){ var low=Math.min.apply(null,date), rule=its.filter(function(i){ return /^_{10,}$/.test(i.s) && i.y<low; }).sort(function(a,b){ return b.y-a.y; })[0];
+        cut=rule ? rule.y : low; }
+      // only a header printed exactly as on the first continuation page is left out: that one stays, so a header that
+      // differs is still compared and never hidden
+      var head=its.filter(function(i){ return i.y>=cut; }).map(function(i){ return Math.round(i.x)+','+Math.round(i.y)+','+i.s; }).sort().join('|');
+      if(k===1){ cur.head=head; cut=Infinity; } else if(head!==cur.head) cut=Infinity; }
+    cur.parts.push({pageNo:u.pageNo, name:u.naming.name, title:u.title});
+    its.forEach(function(i){ if(i.y>=cut) return; var c={x:i.x, y:i.y-k*FLOW_GAP, s:i.s}; cur.cmpItems.push(c); cur.items.push(c); }); });
+  return out;
+}
+/* the part of a joined report a row prints on, from its place on the joined page */
+function flowPart(unit,y){ var k=Math.max(0,Math.min(unit.parts.length-1,Math.round((400-y)/FLOW_GAP))); return {k:k, part:unit.parts[k], y:y+k*FLOW_GAP}; }
 function twoForms(its){
   var byText={}, count={};
   its.forEach(function(a){ (byText[a.s]=byText[a.s]||[]).push(a); });
@@ -338,7 +365,7 @@ function twoForms(its){
     unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]}.
    caseId (quinn, kent, ...) turns on the unreported rules made for one case only. */
 function compareReturn(goldenPages,studentPages,caseId){
-  var golden=formUnits(goldenPages), student=formUnits(studentPages);
+  var golden=flowUnits(formUnits(goldenPages)), student=flowUnits(formUnits(studentPages));
   var taxYear=taxYearOf(goldenPages)||taxYearOf(studentPages)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], unidentified:[], printed:printDateOf(studentPages)};
   // pages of the same name (four estimate vouchers) are one row that names each page
   function addPage(list,i,pages){ var name=shownName(pages[i]), n=pages[i].pageNo, same=list.filter(function(x){ return x.name===name; })[0];
@@ -360,6 +387,9 @@ function compareReturn(goldenPages,studentPages,caseId){
           if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
     diffs.forEach(function(d){
       var row={page:student[pr.s].pageNo, goldenPage:golden[pr.g].pageNo, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, xr:d.xr, y:d.y+student[pr.s].back, also:[]};
+      // a joined report: the row's own page, and that page's name (Return summary, page 2), as it was before the join
+      if(student[pr.s].parts){ var at=flowPart(student[pr.s],d.y); row.page=at.part.pageNo; row.y=at.y; row.name=at.part.name; }
+      if(golden[pr.g].parts) row.goldenPage=flowPart(golden[pr.g],d.y).part.pageNo;
       if(placementMayVary(name,d.label)) row.mayVary=true;
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is

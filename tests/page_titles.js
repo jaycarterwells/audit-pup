@@ -18,7 +18,7 @@ const leadOf=p=>p.items.slice(0,8).map(i=>i.s).join(' ').replace(/\s+/g,' ').tri
     expect(`${label} p${p.page}: a supporting page is named for sure by its printed title, never a form's name`, n.sure && /^(Supporting Notes for|Supporting Statements for|Statement of) /.test(n.name), n.name);
     (byName[n.name]=byName[n.name]||new Set()).add(title); });
   for(const c of CASES) for(const s of goldenSets(c,E)) look(`golden ${c}${s.id?' '+s.id:''}`, s.pages);
-  for(const who of ['JD','AB','CD']) for(const c of CASES){ const f=studentFile(c,who); if(fs.existsSync(f)) look(`${who} ${c}`, await readPdf(f,E)); }
+  for(const who of ['JD','AB','CD','EF']) for(const c of CASES){ const f=studentFile(c,who); if(fs.existsSync(f)) look(`${who} ${c}`, await readPdf(f,E)); }
   expect('supporting pages were found in the returns', all.length>=25, all.length);
   for(const [name,titles] of Object.entries(byName)) expect(`"${name}" is the name of one printed title only`, titles.size===1, [...titles].join(' | '));
   // a counselor's Schedule C notes page never pairs with the golden return's Schedule A notes page (planted: the Schedule A

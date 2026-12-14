@@ -104,7 +104,7 @@ expect('format check: the built-in copy has only its known issues (see docs/open
     ['Graham','K','form 1099-r',SMW,/Simplified Method Worksheet/],
     ['Graham','M','Form 1099-R',STATE,/no state tax withheld on a 1099-R/]];
   for(const [c,st,f,t,like] of real){ const m=E.similarComment(built.comments,c,t,st,f); expect(`a repeat of a library comment for the same step and form is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment) && m.step===st, m && m.comment); }
-  for(const [c,st,f,t] of [['Graham','K','Simplified Method Worksheet',SMW],['Graham','M','Return summary, page 2',STATE],['Baylor','A','Form W-2','Retirement box in Box 13 was not checked'],
+  for(const [c,st,f,t] of [['Graham','M','Simplified Method Worksheet',SMW],['Graham','M','Return summary, page 2',STATE],['Baylor','A','Form W-2','Retirement box in Box 13 was not checked'],
       ['Graham','F','Form 1099-R','Forgot to enter the amount in Box 7.'],['Baylor','J','Form 8863','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','B','Form 1040','Forgot to enter the amount in Box 1a.']])
     expect(`not a repeat (another step or form, or new words): "${t.slice(0,40)}" (Step ${st}, ${f})`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t,st,f), (E.similarComment(built.comments,c,t,st,f)||{}).comment);
   // the same words for two steps and two forms, both sent with Add to library (Parks, December 11): neither is called a repeat
@@ -149,6 +149,9 @@ Object.assign(E.LIBRARY_FORM, FORM);
 const letter=E.feedbackLetter('JD',[{caseName:'Parks', step:'L', stepName:'Step L: Itemized deductions', text:'Two.'},{caseName:'Baylor', step:'I', stepName:'Step I: Election worker pay', text:'Three.'},
   {caseName:'Parks', step:'A', stepName:'Step A: Basic information', text:'One.'},{caseName:'Parks', step:'L', stepName:'Step L: Itemized deductions', text:'Two b.'}]);
 expect('the letter groups comments by case (alphabetical) and step (in order)', letter==='Homework Problem Review\nCounselor: JD\n\nBaylor:\nStep I: Election worker pay\n\tThree.\n\nParks:\nStep A: Basic information\n\tOne.\n\nStep L: Itemized deductions\n\tTwo.\n\tTwo b.\n', JSON.stringify(letter));
+expect('a comment chosen twice for the same step is written once (an instructor, December 13: EF\'s Step K comment twice)',
+  E.feedbackLetter('EF',[{caseName:'Graham', step:'K', stepName:'Step K', text:'Same.'},{caseName:'Graham', step:'K', stepName:'Step K', text:'Same.'},{caseName:'Graham', step:'M', stepName:'Step M', text:'Same.'}])===
+  'Homework Problem Review\nCounselor: EF\n\nGraham:\nStep K\n\tSame.\n\nStep M\n\tSame.\n');
 expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') && E.stepOrder('R2')<E.stepOrder('S'));
 
 (async()=>{
@@ -257,3 +260,16 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
 { const row={name:'Supporting Notes for SCHEDULE A', label:'Whole page', golden:'', student:''};
   for(const c of ['Baylor','Kent','Parks']) expect(`${c}: the notepad comment is offered on an extra Supporting Notes for SCHEDULE A page`, (E.suggestionsFor(built,c,row).top||[]).some(x=>/Itemized Amounts.{0,5} notepads/.test(x.comment)), JSON.stringify(E.suggestionsFor(built,c,row).top));
   expect('Graham: the notepad comment is not offered', !(E.suggestionsFor(built,'Graham',row).top||[]).some(x=>/notepads/.test(x.comment))); }
+// ----- two kinds of row only a comment about them fits (an instructor's review of counselor EF, December 13) -----
+{ const dep={name:'Form 1040', label:'(see instructions) (1) First name Last name', golden:'JOSHUA W JEREMY L GAIL M', student:'JOSHUA JEREMY GAIL'};
+  expect('a middle initial left out gets the middle initial comment first', /Middle initials/.test(((E.suggestionsFor(built,'Graham',dep).top||[])[0]||{}).comment), JSON.stringify(E.suggestionsFor(built,'Graham',dep).top));
+  expect('Kent: a dependent\'s middle initial left out gets the middle initial comment', /Middle initials/.test(((E.suggestionsFor(built,'Kent',{name:'Form 1040', label:'(see instructions) (1) First name', golden:'JANE B', student:'JANE'}).top||[])[0]||{}).comment));
+  const occ={name:'Form 1040', label:'signature. If a joint return, both must sign.', golden:'10/03/26 TEACHER/TUTOR', student:'12/13/26 TEACHER'};
+  const lib=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, global.LIBRARY_SNAPSHOT.added);
+  const occTop=E.suggestionsFor(lib,'Graham',occ).top||[];
+  expect('the occupation by the signature gets the occupation comment, never one that only shares an ordinary word (the QCD comment, "must")', occTop.length===1 && /occupation/.test(occTop[0].comment), JSON.stringify(occTop));
+  const noOcc={comments:lib.comments.filter(c=>!/occupation/i.test(c.comment))};
+  expect('with no occupation comment, nothing is offered for the occupation row', !(E.suggestionsFor(noOcc,'Graham',occ).top||[]).length, JSON.stringify(E.suggestionsFor(noOcc,'Graham',occ).top));
+  for(const [c,name] of [['Graham','Simplified Method Worksheet'],['Baylor','FTB 8455'],['Kent','FTB 3853']])
+    expect(`${c}: a missing or extra ${name} page is offered the instructors' comment filed under it (December 14)`, (E.suggestionsFor(built,c,{name, label:'Whole page', golden:'', student:''}).top||[]).length>0);
+  expect('an occupation comment is offered on the occupation row', (E.suggestionsFor({comments:[{id:1, caseName:'Graham', step:'A', form:'Form 1040', line:'Occupation', comment:'Enter the occupation as the problem gives it.'}]},'Graham',occ).top||[]).length===1); }

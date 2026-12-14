@@ -74,9 +74,11 @@ function libRowName(x){ return x.tab ? x.tab+' row '+x.row : 'Row '+x.row; }
 /* How a comment is matched to a report row (December 2, from MP's and JD's reviews). Words are numbers and words of
    4 or more letters; dates become one word (09-08-1951 and 9/8/1951 are the same), and so do SSNs. A comment's word that is in the
    difference itself (in one value and not the other) counts 3; a topic word counts 2 (ROUTING, ACCOUNT and DIRECT for a
-   bank number, SSN, BIRTH, DATE, ADDRESS, STATE for a CA that differs, CHECKED for a box that is ticked on one side); a
+   bank number, SSN, BIRTH, DATE, ADDRESS, STATE for a CA that differs, CHECKED for a box that is ticked on one side,
+   MIDDLE and INITIAL for a middle initial, OCCUPATION for the occupation by the signature); a
    word elsewhere in the row counts 1. Same form: 1 more, 3 more when the comment's line or box is the row's line, 2 more
-   for a comment on the whole form. A comment on another form counts only when it names the difference or its topic. */
+   for a comment with no line, or a Whole page comment on a missing or extra page (on a line of the page it does not
+   outrank a comment about that line). A comment on another form counts only when it names the difference or its topic. */
 var LIB_SKIP={FORM:1,LINE:1,LINES:1,BOXES:1,ENTER:1,ENTERED:1,SHOULD:1,THIS:1,THAT:1,WITH:1,FROM:1,WAS:1,NOT:1,THE:1,TAXSLAYER:1,
   RETURN:1,PAPER:1,AMOUNT:1,FORGOT:1,BECAUSE:1,SINCE:1,THERE:1,WHICH:1,THEY:1,THEIR:1,HAVE:1,WHOLE:1,PAGE:1,WERE:1,BEEN:1,
   INTO:1,ALSO:1,ONLY:1,WHEN:1,WHAT:1,EVEN:1,SAYS:1,NOTE:1,NOTES:1,ANSWER:1,SHEET:1,STEP:1,PROBLEM:1,INTERVIEW:1,CORRECT:1,
@@ -102,6 +104,13 @@ function libScore(c, row, form){
   g.forEach(function(w){ if(!inS[w]) diff[w]=1; }); st.forEach(function(w){ if(!inG[w]) diff[w]=1; });
   [label,g,st].forEach(function(ws){ libTopics(ws).forEach(function(t){ topic[t]=1; }); ws.forEach(function(w){ near[w]=1; }); });
   if(diff.CA) topic.STATE=1;
+  /* two kinds of row that only a comment about them fits (an instructor's review, December 13): a middle initial added or
+     left out (every word that differs is one letter), and the occupation printed by the signature (Form 1040 or 540:
+     the label is the signature line). A comment that shares only an ordinary word with the row is not offered for them. */
+  var dw=Object.keys(diff), kind=false;
+  var named=function(ws){ return ws.some(function(w){ return /^[A-Z]{2,}$/.test(w); }); };
+  if(dw.length && named(g) && named(st) && dw.every(function(w){ return /^[A-Z]$/.test(w); })){ topic.MIDDLE=topic.INITIAL=topic.INITIALS=1; kind=true; }
+  if(/ (SIGNATURE|SIGN|OCCUPATION) /.test(' '+label.join(' ')+' ') && dw.some(function(w){ return /^[A-Z]{4,}$/.test(w); })){ topic.OCCUPATION=1; kind=true; }
   var gv=String(row.golden||'').trim(), sv=String(row.student||'').trim();
   if((gv==='X' && !sv) || (sv==='X' && !gv)){ topic.CHECKED=1; topic.CHECK=1; }
   var same=!!c.form && c.form.toLowerCase()===form, score=0, hit=false, nearHit=false, seen={};
@@ -112,13 +121,13 @@ function libScore(c, row, form){
   });
   var n=lineNumberOf(row.label), cl=(/^(?:Lines?|Box(?:es)?)\s+(\d{1,2}[a-z]?)/i.exec(c.line)||[])[1];
   var lineHit=false;
-  if(same){ score+=1; if(n && cl && cl.toLowerCase()===n.toLowerCase()){ score+=3; lineHit=true; } if(!c.line || /^whole page$/i.test(c.line)) score+=2; }
+  if(same){ score+=1; if(n && cl && cl.toLowerCase()===n.toLowerCase()){ score+=3; lineHit=true; } if(!c.line || (/^whole page$/i.test(c.line) && /^whole page$/i.test(String(row.label||'')))) score+=2; }
   else if(c.form && (' '+gv+' '+sv+' ').toUpperCase().indexOf(c.form.toUpperCase())>=0){ score+=3; hit=true; }
   /* a comment is offered only when one of its words is in the row, or it names this line of this form, or it is about the
      whole page or a whole part of it (Section A, Part II). Being on the same form is not enough when the comment names
      another line or topic (Carter, December 8: the direct debit comment on an address row). */
   var general=!c.line || /^(whole page|(section|part) [a-z0-9]+)$/i.test(String(c.line).trim());
-  return {c:c, score:(hit || lineHit || (same && (nearHit || general))) ? score : 0, same:same};
+  return {c:c, score:(hit || lineHit || (!kind && same && (nearHit || general))) ? score : 0, same:same};
 }
 /* The library's comments for one report row. row: {name, label, golden, student} as compare.js makes it.
    top: the best match (two when they tie), only when a comment really matches: 2 or more on the row's form (1 when the
@@ -308,7 +317,7 @@ function feedbackLetter(who, picks){
   Object.keys(byCase).sort().forEach(function(cn){
     out.push(cn+':');
     var steps={}, list=[];
-    byCase[cn].forEach(function(p){ if(!steps[p.step]){ steps[p.step]={step:p.step, name:p.stepName, items:[]}; list.push(steps[p.step]); } steps[p.step].items.push(p.text); });
+    byCase[cn].forEach(function(p){ if(!steps[p.step]){ steps[p.step]={step:p.step, name:p.stepName, items:[]}; list.push(steps[p.step]); } if(steps[p.step].items.indexOf(p.text)<0) steps[p.step].items.push(p.text); });   // the same comment chosen for two rows of a step (one mistake shown on two forms) is written once
     list.sort(function(a,b){ return stepOrder(a.step)-stepOrder(b.step); });
     list.forEach(function(s){ out.push(s.name || (s.step ? 'Step '+s.step : 'Other comments')); s.items.forEach(function(t){ out.push('\t'+t); }); out.push(''); });
   });

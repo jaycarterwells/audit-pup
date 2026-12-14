@@ -22,6 +22,18 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
   Symptom: A comment added with Add to library was called much like a library comment for another step, form, or box, and the yellow box could not be cleared without deleting a comment the instructors wanted.
   Cause: The repeat check compared only the words of the two comments.
   Fix: A comment is called a repeat only when the case, the step, and the form match too.
+* Return Summary Compared Whole
+  Symptom: When a counselor's Return summary left out a few lines, such as the direct deposit lines, many rows after them paired the wrong lines, until the report reached the forms.
+  Cause: The Return summary runs on from page to page, but Audit Pup compared it one page at a time, so every line that moved to the next page looked missing on one page and extra on the other.
+  Fix: The Return summary is compared as one report across its pages. Only the lines that really differ are rows, each shown on the page where it prints.
+* Letter Lists Comments Once
+  Symptom: The feedback letter could show the same comment twice under one step.
+  Cause: The same comment ticked for two rows of a step (one mistake that shows on two forms) was written once for each row.
+  Fix: Each comment is written once per step.
+* Better Comment Suggestions
+  Symptom: A middle initial left out was offered a comment about a misspelled name, the occupation by the signature was offered a QCD comment, and a missing or extra page such as the Simplified Method Worksheet had no suggestion.
+  Cause: Suggestions matched any shared word, even an ordinary one, and no library comment was filed under those page names.
+  Fix: A middle initial or an occupation row is offered only a comment about it, and the comment library (version 9) has comments filed under the Simplified Method Worksheet, FTB 8455, Form 1040-V, and FTB 3853 pages and for the occupation.
 
 ## 1.1.2, December 10, 2026
 

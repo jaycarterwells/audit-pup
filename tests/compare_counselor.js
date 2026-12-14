@@ -243,5 +243,16 @@ const COMMENTS={
   expect('CD graham: the missing page is named Simplified Method Worksheet', cd.graham.missingPages.length===1 && cd.graham.missingPages[0].name==='Simplified Method Worksheet', JSON.stringify(cd.graham.missingPages));
   const abG=E.compareReturn(goldenPages('graham',E), await readPdf(studentFile('graham','AB'),E));
   expect('AB graham: the blank Form 2106, in a font Audit Pup cannot read, is the one page to check by hand', JSON.stringify(abG.unidentified)==='[34]', JSON.stringify(abG.unidentified));
+  // the Return summary is one report across its pages (an instructor, December 13: EF's Graham left out the direct deposit
+  // lines, and every later summary line was paired with the wrong one across the page break). Each return's summary
+  // shows only what really differs; the numbers were checked line by line against the PDFs (December 14).
+  const SUMMARY={ 'EF graham':[11,/DIRECT DEPOSIT|Direct Deposit|HOME DEPOT|RAILRO|U\.S\.|TOTALS|RTN|^10\. /], 'EF quinn':[4,/DIRECT DEPOSIT|Direct Deposit|RTN/],
+    'EF baylor':[6,/DIRECT DEBIT|Direct Debit|RTN|QUICK SUMMARY/], 'AB parks':[10,/APT 101|1040-ES|ARTS COUNC|CUPPA|TOTALS|VOUCHER|ENTITY|TYPE|FEDERAL/],
+    'AB quinn':[4,/JAMES QUINN|RTN|BETTS|TOTALS/] };
+  for(const [key,[want,about]] of Object.entries(SUMMARY)){ const [who,c]=key.split(' ');
+    const r=E.bestGolden(goldenSets(c,E), await readPdf(studentFile(c,who),E), c).result, sum=r.rows.filter(d=>/^Return summary/.test(d.name));
+    const off=sum.filter(d=>!about.test(d.label+' '+d.golden+' '+d.student));
+    expect(`${key}: the Return summary shows only its ${want} real differences`, sum.length===want && !off.length, `${sum.length} rows; `+off.slice(0,3).map(d=>`p${d.page} ${d.golden} / ${d.student}`).join(' | '));
+    expect(`${key}: a summary page is never missing or extra`, !r.missingPages.concat(r.extraPages).some(p=>/^Return summary/.test(p.name))); }
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });
