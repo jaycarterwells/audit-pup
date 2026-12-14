@@ -60,7 +60,7 @@ var B_LINES = {
   sch3_3:  {form:'sch3', line:'Line 3',   name:'Education credit', read:['box','sch3','3'],
     hint:"Line 3 is the education credit from Form 8863 for the Step O Form 1098-T. Read the Step O notes to decide which credit Michael qualifies for, and do not rely on the TaxSlayer pop-up."},
   schA_5a: {form:'schA', line:'Line 5a',  name:'State and local income tax', read:['box','schA','5a'],
-    hint:"Schedule A, line 5a picks up California withholding (box 17) and CASDI (box 14) from the W-2s. Compare boxes 14 and 17 on each W-2 you entered with the problem."},
+    hint:"Schedule A, line 5a is state income tax: California withholding (box 17) and CASDI (box 14) from the W-2s, not general sales tax, so do not add the sales tax worksheet. Compare boxes 14 and 17 on each W-2 you entered with the problem."},
   schA_17: {form:'schA', line:'Line 17',  name:'Total itemized deductions', read:['box','schA','17'],
     hint:"Schedule A, line 17 totals the itemized deductions entered. Only the state taxes from the W-2s belong here in this case."},
   f8880_2: {form:'f8880', line:'Line 2',  name:'Elective deferrals', read:['box','f8880','2',400,440],

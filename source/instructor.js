@@ -12,6 +12,7 @@ function showInstructor(on){
   document.querySelectorAll('.student-only').forEach(function(el){ el.classList.toggle('hidden',on); });
   document.getElementById('instrlink').classList.toggle('hidden',on);
   try{ if(on) localStorage.setItem(INSTR_KEY,'1'); else localStorage.removeItem(INSTR_KEY); }catch(e){}
+  if(on) setTimeout(goldInit,0);   /* the golden PDFs kept in this browser, for Show both pages (review.js) */
 }
 /* the golden return for a case, as pages the engine and compare.js read (built from cases/<case>/golden.json) */
 function goldenPages(caseId){
@@ -279,8 +280,9 @@ function askNewReport(files,oldWho,newWho,had){
 function casesLine(){
   var have={}; instrFiles.forEach(function(f){ if(f.caseId) have[caseShort(f.caseId)]=1; });
   var all=caseNames().slice().sort(), inn=all.filter(function(c){ return have[c]; }), out=all.filter(function(c){ return !have[c]; });
-  return '<div class="icases" id="icases">Cases in this report: <b>'+(inn.length?esc(listWords(inn)):'none')+'</b> ('+inn.length+' of '+all.length+').'+
-    (out.length?' Not added yet: '+esc(listWords(out))+'.':'')+'</div>';
+  /* the review summary buttons go in #ichips (review.js, updateReviewSummary) */
+  return '<div class="icases" id="icases"><span id="icasestext">Cases in this report: <b>'+(inn.length?esc(listWords(inn)):'none')+'</b> ('+inn.length+' of '+all.length+').'+
+    (out.length?' Not added yet: '+esc(listWords(out))+'.':'')+'</span><div class="ichips" id="ichips" role="status"></div></div>';
 }
 function listWords(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
 function noticeHtml(){
@@ -301,22 +303,24 @@ function renderInstructor(){
     '<div class="ibtns"><button type="button" class="choose" id="icopy">Copy report</button> <button type="button" class="choose" id="iletterbtn">Copy feedback letter</button></div></div>'+
     noticeHtml()+casesLine()+libraryLine()+'<div class="icopied hidden" id="icopied" role="status">Report copied.</div><pre class="iletter hidden" id="iletter" tabindex="0" aria-label="The feedback letter"></pre>';
   reportOrder().forEach(function(f,fi){
-    h+='<section class="icase">';
+    h+='<section class="icase" data-f="'+fi+'">';
     if(f.err){ h+='<h3>'+esc(f.name)+'</h3><p class="ierr">'+esc(f.err)+'</p></section>'; return; }
     var r=f.result, forms={};
-    h+='<h3>'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3><div class="ifile">'+esc(f.name)+'</div>';
+    h+='<div class="ihead3"><h3 tabindex="-1">'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3>'+handledCountHtml(fi)+'</div><div class="ifile">'+esc(f.name)+'</div>';
     if(f.goldenChoices>1) h+='<div class="ifile igolden">'+esc(goldenLine(f))+'</div>';
     if(r.unidentified.length) h+='<div class="ireview iunknown" role="note"><b>'+unknownTitle(r)+'</b> '+esc(unknownText(r))+'</div>';
     if(r.missingPages.length||r.extraPages.length||r.rows.length){
-      h+='<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th></tr></thead><tbody>';
+      h+=hideHandledHtml(fi)+'<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th></tr></thead>';
+      /* each row is its own group (tbody): the difference, its picture, its comments, and No comment needed with Show both pages */
       var sug=function(row,value){ forms[row.name]=1; return '<tr class="isugrow"><td colspan="4">'+suggestionHtml(f.caseId,row,value)+'</td></tr>'; };
-      r.missingPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (golden p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>printed</td><td class="ibad">missing</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
-      r.extraPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
+      var group=function(kind,i,key){ return '<tbody class="igroup" data-f="'+fi+'" data-kind="'+kind+'" data-i="'+i+'" data-key="'+esc(key)+'">'; };
+      r.missingPages.forEach(function(p,pi){ h+=group('m',pi,handledKey('m',p))+'<tr class="idiff"><td>'+esc(p.name)+' (golden p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>printed</td><td class="ibad">missing</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},'')+reviewActionsHtml()+'</tbody>'; });
+      r.extraPages.forEach(function(p,pi){ h+=group('e',pi,handledKey('e',p))+'<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},'')+reviewActionsHtml()+'</tbody>'; });
       r.rows.forEach(function(d,di){
-        h+='<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td></tr>'+
+        h+=group('r',di,handledKey('r',d))+'<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td></tr>'+
            /* the whole printed line across the page, the difference outlined (Carter, December 8) */
-           '<tr class="ispotrow"><td colspan="4"><img class="ispot" alt="The whole line on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student); });
-      h+='</tbody></table></div>';
+           '<tr class="ispotrow"><td colspan="4"><img class="ispot" alt="The whole line on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student)+reviewActionsHtml()+'</tbody>'; });
+      h+='</table></div>';
     }
     if(instrLib){
       var other=otherComments(instrLib.lib, caseShort(f.caseId), Object.keys(forms));
@@ -325,6 +329,7 @@ function renderInstructor(){
     }
     h+=tsHtml(fi,f.caseId);
     h+='<div class="iacts"><button type="button" class="ilink iwrite" data-case="'+esc(f.caseId)+'">Write a comment for '+esc(caseShort(f.caseId))+'</button></div>';
+    h+=clearHtml();   /* Clear this review (review.js) */
     if(r.unreported.length){
       h+='<details class="iunrep"><summary>'+r.unreported.length+' unreported difference'+(r.unreported.length===1?'':'s')+'</summary><ul>';
       r.unreported.forEach(function(d){ h+='<li>'+esc(d.name)+' (p. '+d.page+'): '+esc(d.golden||'blank')+' / '+esc(d.student||'blank')+' <span class="irule">('+esc(ruleName(d.rule))+')</span></li>'; });
@@ -333,6 +338,7 @@ function renderInstructor(){
     h+='</section>';
   });
   instrReport.innerHTML=h;
+  applyHandled();
   document.getElementById('icopy').addEventListener('click',copyReport);
   document.getElementById('iletterbtn').addEventListener('click',copyLetter);
 }
@@ -370,7 +376,7 @@ instrReport.addEventListener('change',refreshAddLib);
 /* the report as plain text, for notes or an email */
 function reportText(){
   var s=studentLine(), out=['Audit Pup Instructor report','Counselor: '+s.who+(s.printed.length?' (printed '+s.printed.join(', ')+')':''),
-    document.getElementById('icases') ? document.getElementById('icases').textContent : '',''];
+    document.getElementById('icasestext') ? document.getElementById('icasestext').textContent : '',''];   /* not the review summary */
   reportOrder().forEach(function(f){
     if(f.err){ out.push(f.name+': '+f.err,''); return; }
     var r=f.result; out.push(caseShort(f.caseId)+': '+caseHeadline(r)); if(f.goldenChoices>1) out.push(goldenLine(f));

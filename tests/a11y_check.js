@@ -37,9 +37,17 @@ const TAGS=['wcag2a','wcag2aa','wcag21a','wcag21aa'];
     // Instructor mode: the passcode window, then a report for student JD's Parks and Kent returns
     await p.keyboard.press('Escape'); await p.click('#instrlink'); await scan('Instructor passcode window');
     await p.fill('#pcinput','AARP'); await p.click('#pcform button[type=submit]');
+    // the golden PDFs kept in the browser, for Show both pages (review.js)
+    await p.waitForSelector('#igchoose'); await scan('Instructor golden files box, none kept');
+    await p.setInputFiles('#igfile',['parks/Parks_Golden.pdf','kent/Kent_Golden.pdf'].map(f=>require('path').join(__dirname,'..','cases',f)));
+    await p.waitForFunction(()=>/2 of 6 remembered/.test(document.getElementById('igset').textContent),null,{timeout:120000});
     await p.setInputFiles('#ifile',['Parks','Kent'].map(c=>require('path').join(__dirname,'fixtures','instructor',`JD ${c}.pdf`)));
     await p.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ready',null,{timeout:180000});
+    await p.locator('.inocombox').first().check();
     await p.click('.iunrep summary'); await scan('Instructor mode report');
+    await p.locator('.ishow').first().click(); await p.waitForFunction(()=>document.getElementById('bpback').dataset.state==='ready',null,{timeout:60000});
+    await scan('Show both pages window'); await p.keyboard.press('Escape');
+    await p.evaluate(()=>new Promise(r=>{ const q=indexedDB.deleteDatabase('auditpup-golden'); q.onsuccess=q.onerror=q.onblocked=()=>r(); }));   // the next theme starts with none kept
     await p.locator('.isug > .ipick input.ipickbox').first().check(); await p.locator('.iwrite').first().click();
     await p.locator('.iother summary').first().click(); await p.locator('.itsrow input[value="missing"]').first().check();
     await p.click('#iletterbtn'); await scan('Instructor comments, TS Notes checklist and feedback letter');

@@ -1,6 +1,6 @@
 # Audit Pup hints for review
 
-Every hint a counselor can see, for every case, as Audit Pup 1.1.3 shows it. Made from the case files by `source/tools/hints_report.js`, so it always matches the page: change a hint in `source/cases/<case>.js`, then run the tool.
+Every hint a counselor can see, for every case, as Audit Pup 1.2.0 shows it. Made from the case files by `source/tools/hints_report.js`, so it always matches the page: change a hint in `source/cases/<case>.js`, then run the tool.
 
 How hints work: when a line fails, the counselor opens one hint. It shows the answer key value ("Answer key: ...") and the text below, which says where to look in the problem. Lines that are blank on the answer sheet are checked together in one row, "Lines that should be blank"; when it fails, its hint lists each line that has an amount, with that line's hint below. A step can replace a line's hint with an answer sheet note for that step only. Answer key notes have their own text.
 
@@ -148,7 +148,7 @@ Steps: A, B, C, E, F, G, H, I, J, L, M, N, O, P, R.
 
 | Line | What it is | Hint |
 | --- | --- | --- |
-| Line 5a | State and local income tax | Schedule A, line 5a picks up California withholding (box 17) and CASDI (box 14) from the W-2s. Compare boxes 14 and 17 on each W-2 you entered with the problem. |
+| Line 5a | State and local income tax | Schedule A, line 5a is state income tax: California withholding (box 17) and CASDI (box 14) from the W-2s, not general sales tax, so do not add the sales tax worksheet. Compare boxes 14 and 17 on each W-2 you entered with the problem. |
 | Line 17 | Total itemized deductions | Schedule A, line 17 totals the itemized deductions entered. Only the state taxes from the W-2s belong here in this case. |
 
 ### Form 8880

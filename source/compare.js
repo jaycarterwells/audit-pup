@@ -41,7 +41,9 @@ var FORM_NAMES={fed:'Form 1040', sch1:'Schedule 1', sch2:'Schedule 2', sch3:'Sch
 var LEAD_NAMES=[[/^TAX YEAR/,'Return summary'],[/^CLIENT\b/,'Return summary, page 2'],[/^a Employee.s social security number/,'Form W-2'],
   [/^THREE YEAR TAX COMPARISON/,'Three year tax comparison'],[/^Consent to Disclose/,'Consent to disclose'],[/^PIN Date/,'Consent signature page'],
   [/^Preparer Notes/,'Preparer Notes'],[/^Estimated Tax/,'Form 1040-ES voucher'],
-  [/refund is taxable/,'State and local income tax refund worksheet'],[/^TIP QNA/,'Sales tax worksheet']];
+  [/refund is taxable/,'State and local income tax refund worksheet'],[/^TIP QNA/,'Sales tax worksheet'],
+  /* California's payment voucher for an e-filed return: its form number prints after its instructions (December 14) */
+  [/\bPayment Voucher for Individual e-filed Returns FTB 3582\b/,'FTB 3582']];
 /* TaxSlayer's supporting pages, named by their own printed title, the words after "for" exactly as printed (an instructor,
    December 14): Supporting Notes (the notepad on an entry screen: "SUPPORTING NOTES FOR SCHEDULE A", one page for each
    screen), Supporting Statements ("Supporting Statements for Schedule CA") and other statements ("STATEMENT OF PUBLICLY
@@ -182,7 +184,8 @@ function comparePage(g,s,taxYear,info){
     var shown=function(list,items){ return list.map(function(i){ return i.s+boxWord(i,items); }).join(' ').replace(/_{4,}/g,'___'); };
     /* where the difference ends on the counselor's page (about 6 points a letter), for the outline on the spot */
     var ends=(r.s.length?r.s:r.g).map(function(i){ return i.x+String(i.s).length*6; });
-    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g,gi), student:shown(r.s,si), unreported:null};
+    var gEnds=r.g.map(function(i){ return i.x+String(i.s).length*6; });
+    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), gxr:gEnds.length?Math.max.apply(null,gEnds):Math.max.apply(null,ends), label:label, golden:shown(r.g,gi), student:shown(r.s,si), unreported:null};
     d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
       form:info.form||'', person:info.person, field:fieldOf(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
     return d;
@@ -361,7 +364,9 @@ function twoForms(its){
   return lowTop>highBot ? {dy:+dy, at:(lowTop+highBot)/2, top:Math.max.apply(null,tops), bottom:Math.min.apply(null,bots)} : null;
 }
 /* The whole comparison of one student PDF with its golden file:
-   {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y}], unreported:[...same, rule],
+   {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y, goldenPage, gy, gxr}], unreported:[...same, rule],
+    (page, x, xr, y: where the row prints on the counselor's page; goldenPage, gy, gxr: where it prints on the golden page, for
+    Show both pages)
     unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]}.
    caseId (quinn, kent, ...) turns on the unreported rules made for one case only. */
 function compareReturn(goldenPages,studentPages,caseId){
@@ -386,10 +391,10 @@ function compareReturn(goldenPages,studentPages,caseId){
           if(b===a || b.unreported || !b.golden===!b.student) continue;
           if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
     diffs.forEach(function(d){
-      var row={page:student[pr.s].pageNo, goldenPage:golden[pr.g].pageNo, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, xr:d.xr, y:d.y+student[pr.s].back, also:[]};
+      var row={page:student[pr.s].pageNo, goldenPage:golden[pr.g].pageNo, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, xr:d.xr, y:d.y+student[pr.s].back, gxr:d.gxr, gy:d.y+golden[pr.g].back, also:[]};
       // a joined report: the row's own page, and that page's name (Return summary, page 2), as it was before the join
       if(student[pr.s].parts){ var at=flowPart(student[pr.s],d.y); row.page=at.part.pageNo; row.y=at.y; row.name=at.part.name; }
-      if(golden[pr.g].parts) row.goldenPage=flowPart(golden[pr.g],d.y).part.pageNo;
+      if(golden[pr.g].parts){ var gat=flowPart(golden[pr.g],d.y); row.goldenPage=gat.part.pageNo; row.gy=gat.y; }
       if(placementMayVary(name,d.label)) row.mayVary=true;
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is

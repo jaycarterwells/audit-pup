@@ -176,5 +176,5 @@ CASES.push({id:'kent', label:'Case: Kent (Karl Kent, 2025)', short:'Kent', lastN
   /* Instructor mode: the golden file's pages whose title Audit Pup cannot read (a font it cannot read, or a sentence
      instead of a form name), named by hand from the page itself (Carter, December 5). The counselor's page paired with
      one of them takes this name. */
-  goldenPageNames:{28:'Form 8962', 34:'Qualified Dividends and Capital Gain Tax Worksheet', 35:'28% Rate Gain Worksheet', 36:'Unrecaptured Section 1250 Gain Worksheet', 37:'Capital Loss Carryover Worksheet', 38:'Form 2441 Credit Limit Worksheet', 39:'Credit Limit Worksheet A (Schedule 8812)', 42:'IRA Deduction Worksheet', 43:'IRA Deduction Worksheet', 64:'FTB 3582', 65:'CA 540 AGI Limitation Worksheet'},
+  goldenPageNames:{28:'Form 8962', 34:'Qualified Dividends and Capital Gain Tax Worksheet', 35:'28% Rate Gain Worksheet', 36:'Unrecaptured Section 1250 Gain Worksheet', 37:'Capital Loss Carryover Worksheet', 38:'Form 2441 Credit Limit Worksheet', 39:'Credit Limit Worksheet A (Schedule 8812)', 42:'IRA Deduction Worksheet', 43:'IRA Deduction Worksheet', 65:'CA 540 AGI Limitation Worksheet'},
   lines:K_LINES, steps:K_STEPS, order:K_ORDER, notes:K_NOTES, worksheet:null, extract:function(pages){ return extractByLines(K_LINES,pages); }});

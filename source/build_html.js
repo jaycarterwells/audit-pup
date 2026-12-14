@@ -46,7 +46,8 @@ const tplC=tplB.replace('/*__CHANGELOG__*/[]',()=>'[\n'+notes.list.map(r=>JSON.s
   .replace("/*__CHANGELOG_EARLIER__*/''",()=>JSON.stringify(notes.earlier));
 // Instructor mode's screen (instructor.js) goes into the page script at its marker
 if(!tplC.includes('/*__INSTRUCTOR_SCREEN__*/')) throw new Error('The template has no /*__INSTRUCTOR_SCREEN__*/ marker');
-const tplD=tplC.replace(/\/\*__INSTRUCTOR_SCREEN__\*\/[^\n]*/,()=>fs.readFileSync('instructor.js','utf8'));
+// (and after it review.js, the review aids: No comment needed and Show both pages)
+const tplD=tplC.replace(/\/\*__INSTRUCTOR_SCREEN__\*\/[^\n]*/,()=>fs.readFileSync('instructor.js','utf8')+'\n'+fs.readFileSync('review.js','utf8'));
 const out=tplD.split('__PDFJS_LIB__').join(lib).split('__PDFJS_WORKER__').join(wrk).split('__APP_VERSION__').join(version).split('__BUILD_DATE__').join(stamp);
 const name=`Audit Pup ${version} ${stamp}.html`;
 // Rule: the page file stays under 10 MB, so it loads quickly on school Wi-Fi and the downloaded copy stays usable
