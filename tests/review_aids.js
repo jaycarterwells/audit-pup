@@ -103,7 +103,7 @@ async function run(type){
   expect('after a reload the cleared case stays clear and the other case keeps its tick', await graham.locator('.inocombox:checked').count()===0 && await graham.locator('.icustom').count()===0 && await baylor.locator('.inocombox:checked').count()===1);
   await baylor.locator('.inocombox').first().uncheck();
   await graham.locator('.inocombox').nth(0).check(); await graham.locator('.inocombox').nth(2).check();
-  expect('the ticks never go into the report text', !/No comment needed|reviewed/.test(await p.evaluate(()=>reportText())));
+  expect('the No comment needed checkboxes never go into the report text', !/No comment needed|reviewed/.test(await p.evaluate(()=>reportText())));
   // Show both pages
   const row=graham.locator('tbody.igroup[data-kind="r"]').first();
   await row.locator('.ishow').click();

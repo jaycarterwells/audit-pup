@@ -64,7 +64,7 @@ An instructor drops a counselor's final PDFs and sees every difference from the 
 1. Click **Instructor** at the bottom of the page and enter the passcode. It stays on in that browser until **Leave instructor mode**.
 2. Drop one counselor's Quality Review PDFs, up to 5, all at once or one at a time. Each file's case is picked from the 1040 name. One report is one counselor: the report lists which of the five cases it has so far. A file named for another counselor starts a new report, and Audit Pup asks first when the report on screen does not have all five cases.
 3. While it works, the screen says which file and case it is reading and comparing. Then read the report: one section per case, in alphabetical order, as in the example below.
-4. Under each row, pick a suggested comment, write one, or add a new one to the library. Tick each TS Note Found, Needs improvement, or Missing.
+4. Under each row, pick a suggested comment, write one, or add a new one to the library. Mark each TS Note Found, Needs improvement, or Missing.
 5. Click **Copy report** to paste the report into notes or an email, or **Copy feedback letter** for the letter to the counselor.
 
 ![Instructor mode report: an example for one counselor, made-up values](architecture/instructor-report.png)
@@ -113,10 +113,10 @@ Each report row gets the best matching comment from a library the instructors ke
 
 ### What the instructor gets
 
-- Under each row, the library's best matching comment (two when tied), with the counselor's value filled in where a comment says $xxxx. A comment matches when it names a word of the row, its line number, or the whole page or part on that form. Tick one to use it, edit its words, or write a new one. A comment written for several steps is offered once, with a step menu.
+- Under each row, the library's best matching comment (two when tied), with the counselor's value filled in where a comment says $xxxx. A comment matches when it names a word of the row, its line number, or the whole page or part on that form. Check one to use it, edit its words, or write a new one. A comment written for several steps is offered once, with a step menu.
 - **Add to library** opens the Google Form with the case, form, line and the comment written for the row already filled in; the instructor submits it, and Audit Pup uses it at once (it reads the form's responses too). There is no approval step.
-- **Copy feedback letter** gives the ticked comments grouped by case and step, in the style of the instructors' comments document.
-- **TS Notes checklist:** TaxSlayer does not print TS Notes, so instructors check them live in TaxSlayer. For each case, the screen lists every TS Note the case expects (the case files already name them, for example Graham Steps C, E, F, G, K, L, M and P). The instructor ticks each one Found, Needs improvement, or Missing, and the letter quotes the answer sheet's example note for each one not found.
+- **Copy feedback letter** gives the checked comments grouped by case and step, in the style of the instructors' comments document.
+- **TS Notes checklist:** TaxSlayer does not print TS Notes, so instructors check them live in TaxSlayer. For each case, the screen lists every TS Note the case expects (the case files already name them, for example Graham Steps C, E, F, G, K, L, M and P). The instructor marks each one Found, Needs improvement, or Missing, and the letter quotes the answer sheet's example note for each one not found.
 
 ### The library
 
@@ -170,7 +170,7 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Form | A tax form or schedule as TaxSlayer prints it, such as Form 1040, Schedule A, California Form 540, or a W-2. Audit Pup knows each page's form from its printed header |
 | Line | One entry Audit Pup checks, such as Form 1040 line 1a, plus where to find it on the page |
 | Answer key | The correct value of every line at every step, imported from the case's answer sheet |
-| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor ticks |
+| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor checks |
 | Hint | The one message under a failed line. It teaches how to find the problem rather than how to fix it, and gives the answer key value from the published key |
 | Step printout | TaxSlayer's PDF of one step (`Quinn_Sec_A.pdf` and so on). Used only by the tests, to prove each step's answer key and reading |
 | Golden file | The instructors' final printout of a case ("JA &lt;Case&gt; GOLDEN"), kept as `cases/<case>/<Case>_Golden.pdf`. Instructor mode compares counselors' returns with it |
@@ -185,13 +185,13 @@ Two additions to Instructor mode, proposed December 14, 2026, approved by the D2
 
 ### No Comment Needed
 
-Each row gets one small tick, **No comment needed**, so an instructor can mark a difference as looked at and fine. A Graham report can have 40 rows; today nothing shows which ones the instructor has already decided on, so after a break, or on a long report, it is easy to lose the place or skip a row.
+Each row gets one small checkbox, **No comment needed**, so an instructor can mark a difference as looked at and fine. A Graham report can have 40 rows; today nothing shows which ones the instructor has already decided on, so after a break, or on a long report, it is easy to lose the place or skip a row.
 
-* A row is **reviewed** when the instructor ticks No comment needed or picks or writes a comment for it. A reviewed row is grayed as a whole, and its tick can still be taken off.
+* A row is **reviewed** when the instructor checks No comment needed or picks or writes a comment for it. A reviewed row is grayed as a whole, and its box can still be unchecked.
 * The case heading counts them, with every TS Note marked in the TS Notes checklist as one more item, for example **3 of 49 reviewed** (41 rows and 8 TS Notes; Carter, December 14), so the instructor knows when the case is done. Each case heading is a gold banner with space above it, so the five cases are easy to tell apart (Carter, December 14).
 * A live summary at the top of the report has one button per case ("Baylor: 3 of 21 reviewed", green when done) that goes to that case, and the total for the counselor (Carter, December 14).
 * **Hide reviewed rows** (off at first) leaves only the rows still to decide visible.
-* The whole review is kept in the browser (local storage, `auditpup.review.v1`) by counselor and case: the ticks, the comments ticked (as edited, with their step), the comments written, and the TS Notes checklist, so it is all there when the instructor drops the same counselor's PDF again later (the lead instructor and Carter, December 14). A row is known by what it shows (its form, line, golden and counselor values), never its place in the list, so a fixed row drops out with its marks. A fully marked counselor (five cases, every row) takes about 50 KB, so a browser holds about a hundred; a review not opened for 200 days is dropped, and when storage is full the oldest review makes room. **Clear this review** clears one case after a yes or no question. The ticks never go into the copied report or the feedback letter.
+* The whole review is kept in the browser (local storage, `auditpup.review.v1`) by counselor and case: the No comment needed checkboxes, the comments checked (as edited, with their step), the comments written, and the TS Notes checklist, so it is all there when the instructor drops the same counselor's PDF again later (the lead instructor and Carter, December 14). A row is known by what it shows (its form, line, golden and counselor values), never its place in the list, so a fixed row drops out with its marks. A fully marked counselor (five cases, every row) takes about 50 KB, so a browser holds about a hundred; a review not opened for 200 days is dropped, and when storage is full the oldest review makes room. **Clear this review** clears one case after a yes or no question. The No comment needed checkboxes never go into the copied report or the feedback letter.
 
 It does not clutter the report: it is one line under each row, shared with the Show both pages button below. The counter replaces counting by hand, and hiding handled rows makes a long report shorter as the instructor works.
 

@@ -168,7 +168,7 @@ function libraryLine(){
 }
 function caseOf(id){ return CASES.filter(function(c){ return c.id===id; })[0]; }
 function stepName(caseId, step){ var c=caseOf(caseId), s=c && c.steps.filter(function(x){ return x.id===step; })[0]; return s ? s.name : (step ? 'Step '+step : 'Other comments'); }
-/* one library comment the instructor can tick and then edit; the text is plain text, never HTML */
+/* one library comment the instructor can check and then edit; the text is plain text, never HTML */
 function pickHtml(caseId, c, value){
   var t=fillValue(c.comment, value);
   return '<div class="ipick"><label><input type="checkbox" class="ipickbox" data-case="'+esc(caseId)+'" data-step="'+esc(c.steps?c.steps[0]:c.step)+'"> '+
@@ -342,7 +342,7 @@ function renderInstructor(){
   document.getElementById('icopy').addEventListener('click',copyReport);
   document.getElementById('iletterbtn').addEventListener('click',copyLetter);
 }
-/* ticking a comment opens its words for editing; Write a comment adds a box under the button */
+/* checking a comment opens its words for editing; Write a comment adds a box under the button */
 instrReport.addEventListener('change',function(e){
   if(e.target.classList && e.target.classList.contains('ipickbox')){ var pk=e.target.closest('.ipick'); pk.classList.toggle('on',e.target.checked); pk.querySelector('textarea').classList.toggle('hidden',!e.target.checked); }
   /* a comment written for several steps: the step chosen here is the one the letter uses */
@@ -355,7 +355,7 @@ instrReport.addEventListener('click',function(e){
        added twice (December 10 and 11) */
     var q=new URL(a.href).searchParams, text=q.get(LIBRARY_FORM.fields.comment)||'',
       like=text && instrLib ? similarComment(instrLib.lib.comments, caseShort(a.dataset.case), text, q.get(LIBRARY_FORM.fields.step), q.get(LIBRARY_FORM.fields.form)) : null;
-    if(like && !window.confirm('The comment library already has a comment much like this one ('+(like.step?'Step '+like.step+', ':'')+(like.form||'no form')+'):\n\n"'+like.comment+'"\n\nTo use that one instead, click Cancel and tick it under the row, in More comments, or in Other comments. To add yours anyway, click OK.')) e.preventDefault();
+    if(like && !window.confirm('The comment library already has a comment much like this one ('+(like.step?'Step '+like.step+', ':'')+(like.form||'no form')+'):\n\n"'+like.comment+'"\n\nTo use that one instead, click Cancel and check its box under the row, in More comments, or in Other comments. To add yours anyway, click OK.')) e.preventDefault();
     return; }
   var b=e.target.closest ? e.target.closest('.iwrite') : null; if(!b) return;
   var box=writeBox(b.dataset.case); b.parentNode.parentNode.insertBefore(box,b.parentNode.nextSibling); box.querySelector('textarea').focus();
