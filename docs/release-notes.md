@@ -8,6 +8,31 @@ From the release after 1.1.0, each section is split for its two audiences: the c
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.2.0, December 14, 2026
+
+### Added
+
+#### For Instructors
+
+* No comment needed: each row of the report has a No comment needed tick. A row with the tick, or with a comment ticked or written for it, is dimmed and counted beside the case heading (for example "3 of 41 rows handled"), and Hide handled rows shows only the rows still to decide. The ticks are kept in the browser for that counselor and case, so they are still there when the same counselor's PDF is dropped again later. They never go into the copied report or the feedback letter.
+* Show both pages: opens the real golden page and the counselor's page side by side in a window over the report, with the row boxed in gold on the golden page and in red on the counselor's. Previous row and Next row move through the case without closing it, and each page can be scrolled and zoomed.
+* Golden files on this computer: a box on the Instructor screen to pick the golden PDFs once. Audit Pup checks that each one is the golden return it compares with, keeps a copy in the browser's storage on that computer (never sent anywhere), and asks for a new PDF when a golden file changes. It works the same in Chrome, Edge and Safari.
+
+### Changed
+
+#### For Instructors
+
+* The Instructor link at the bottom of the page is now an outlined button, Instructor mode, so it is clear that it is a button.
+
+### Fixed
+
+#### For Instructors
+
+* Payment Voucher Named Automatically
+  Symptom: A counselor's California payment voucher (FTB 3582) that the golden file did not have showed as "A page Audit Pup cannot identify".
+  Cause: The voucher prints its form number after several lines of instructions, where Audit Pup did not look for a form name.
+  Fix: Audit Pup names the page FTB 3582 from its "Payment Voucher for Individual e-filed Returns FTB 3582" heading.
+
 ## 1.1.3, December 14, 2026
 
 ### Changed

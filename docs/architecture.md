@@ -179,9 +179,9 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Unreported difference | A difference on the defined list that instructors never comment on, such as print dates. Counted under each case in a closed list |
 | Comment library | The instructors' Google Sheet of comments, by case, step, form and line, that Instructor mode suggests for report rows |
 
-## Appendix B: Instructor Review Aids (Proposed)
+## Appendix B: Instructor Review Aids
 
-Two optional additions to Instructor mode, proposed December 14, 2026 for a release after 1.1.3, for the instructors to review. The pictures are mock-ups drawn on a real Audit Pup report with real TaxSlayer pages. (Appendix A, the state pilot plan, is on `dev/state-pilot`.)
+Two additions to Instructor mode, proposed December 14, 2026, approved by the D23 lead instructor the same day, and built in 1.2.0 (`source/review.js`). The pictures are the mock-ups the instructors reviewed, drawn on a real Audit Pup report with real TaxSlayer pages. (Appendix A, the state pilot plan, is on `dev/state-pilot`.)
 
 ### No Comment Needed
 
@@ -190,7 +190,7 @@ Each row gets one small tick, **No comment needed**, so an instructor can mark a
 * A row is **handled** when the instructor ticks No comment needed or picks or writes a comment for it. A handled row is dimmed.
 * The case heading counts them, for example **3 of 41 rows handled**, so the instructor knows when the case is done.
 * **Hide handled rows** (off at first) leaves only the rows still to decide visible.
-* The ticks stay with the report on screen until the next report. They never go into the feedback letter.
+* The ticks are kept in the browser (local storage, `auditpup.handled.v1`) by counselor and case, so they are still there when the instructor drops the same counselor's PDF again later (the lead instructor, December 14). A row is known by what it shows (its form, line, golden and counselor values), never its place in the list, and a tick older than 200 days is dropped. Picked and written comments are not kept. The ticks never go into the copied report or the feedback letter.
 
 It does not clutter the report: it is one line under each row, shared with the Show both pages button below. The counter replaces counting by hand, and hiding handled rows makes a long report shorter as the instructor works.
 
@@ -212,4 +212,4 @@ The viewer. With the golden PDFs kept, each row has a **Show both pages** button
 
 ![Show both pages on the Graham dependents row: the real golden page 13 and the counselor's page 13](architecture/review-aids-both-pages.png)
 
-How it fits the code: `instructor.js` keeps the golden PDFs in the browser's storage (IndexedDB, which Chrome, Edge and Safari all have) and draws the two pages with pdf.js, as the row pictures are drawn today; `compare.js` already gives each row its golden page and the counselor's page and place. It works the same in every browser the instructors use, Chromebooks and Macs (Chrome or Safari) alike. Safari can clear a site's storage after a few weeks without a visit, so after a long break Audit Pup may ask for the golden PDFs again. Without them nothing changes. No new outside address, so the security policy stays as it is.
+How it fits the code: `review.js` (put into the page after `instructor.js`) keeps the golden PDFs in the browser's storage (IndexedDB, database `auditpup-golden`, which Chrome, Edge and Safari all have) and draws the two pages with pdf.js, as the row pictures are drawn; `compare.js` gives each row its golden page and place (`goldenPage`, `gy`, `gxr`) beside the counselor's. A PDF is accepted when its SHA-256 matches a `golden.json`, or, for a golden PDF saved again, when its printed text matches exactly; a variant golden return (Graham itemized) draws each page from the PDF it came from. It works the same in every browser the instructors use, Chromebooks and Macs (Chrome or Safari) alike. Safari can clear a site's storage after a few weeks without a visit, so after a long break Audit Pup may ask for the golden PDFs again. Without them nothing changes. No new outside address, so the security policy stays as it is.

@@ -343,6 +343,48 @@
   .pc input{font:inherit; font-size:18px; padding:10px; border:1.5px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text)}
   footer .ver{font-weight:700; margin-bottom:3px}
   .linkbtn{font:inherit; font-weight:700; color:var(--gold-ink); background:none; border:none; padding:0; cursor:pointer; text-decoration:underline}
+  /* the footer's Instructor mode button: outlined, so every instructor sees it is a button (Carter, December 14) */
+  .outbtn{font:inherit; font-weight:700; color:var(--text); background:var(--surface); border:1.5px solid var(--text); border-radius:10px; padding:4px 12px; min-height:36px; margin-left:6px; cursor:pointer}
+  .outbtn:hover{background:var(--surface-2)}
+  /* Instructor review aids (review.js): No comment needed, the handled count, and Show both pages */
+  .ihead3{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .icount:empty{display:none}
+  .icount{background:var(--gold-lt); color:var(--text); border:1px solid var(--gold); border-radius:999px; padding:2px 12px; font-weight:700; font-size:15.5px}
+  .icount.all{background:var(--pass-bg); color:var(--pass); border:1px solid var(--pass-bd)}
+  .ihide{display:inline-flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:16px}
+  .ihide input,.inocom input{width:20px; height:20px}
+  tr.iactrow td{background:var(--surface-2); padding:4px 10px 10px}
+  .inocom{display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--border); border-radius:10px; padding:6px 12px; min-height:44px; box-sizing:border-box; cursor:pointer; vertical-align:middle; margin-right:8px; background:var(--surface)}
+  tr.iactrow .choose{font-size:16px; padding:6px 14px; min-height:44px; vertical-align:middle}
+  /* a handled row is dimmed: its text in the muted gray (which keeps the contrast rule) and its picture faded */
+  tbody.igroup.handled tr.idiff td,tbody.igroup.handled tr.idiff td.ibad{color:var(--muted); font-weight:400}
+  tbody.igroup.handled img.ispot{opacity:.45}
+  .icase.hidehandled tbody.igroup.handled{display:none}
+  .igset{border:2px solid var(--gold); border-radius:14px; background:var(--surface-2); padding:10px 16px 12px; margin:0 0 14px}
+  .igset:empty{display:none}
+  .igset h3{font-family:"Bitter",Georgia,serif; font-size:19px; margin:0 0 4px}
+  .igset p{margin:4px 0}
+  .igbtns{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:6px}
+  .igsafe{color:var(--muted); font-size:15.5px}
+  .igkept{color:var(--pass); font-weight:700}
+  .igok{margin-top:6px; font-size:15.5px}
+  body.bp-on{overflow:hidden}
+  .wn.bp{width:min(1500px,100%); max-height:96vh; height:96vh}
+  .bp-head{flex-wrap:wrap}
+  .bp-head h2{font-size:20px}
+  .bp-nav{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .bp-nav .choose{font-size:16px; padding:6px 12px; min-height:44px}
+  .bp-nav .choose:disabled{opacity:.45; cursor:default}
+  #bpcount{color:var(--muted); margin-right:4px}
+  .bp-body{display:flex; gap:14px; padding:8px 14px 0; flex:1; min-height:0}
+  .bp-pane{flex:1 1 0; min-width:0; display:flex; flex-direction:column; min-height:0}
+  .bp-cap{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; font-size:15.5px}
+  .bp-zoom{display:flex; gap:4px}
+  .bpzoom{font:inherit; font-weight:700; font-size:20px; width:40px; height:40px; border:1.5px solid var(--text); border-radius:8px; background:var(--surface); color:var(--text); cursor:pointer}
+  .bp-scroll{flex:1; min-height:0; overflow:auto; border:1px solid var(--border); background:#fff; border-radius:6px}
+  .bp-scroll canvas{display:block}
+  .bp-none{margin:16px; color:#444; font-weight:700}
+  .bp-foot{margin:6px 14px 10px; color:var(--muted); font-size:15px}
 
   /* What's new panel */
   .wn-back{position:fixed; inset:0; z-index:50; background:rgba(30,25,15,.5); display:flex; align-items:center; justify-content:center; padding:16px}
@@ -504,6 +546,7 @@
     <div class="ihead-row"><h2 id="ihead" tabindex="-1">Instructor mode</h2><span class="ilinks"><a class="linkbtn" href="https://github.com/jaycarterwells/audit-pup/blob/main/docs/instructor-guide.md" target="_blank" rel="noopener">Instructor Guide</a> <button type="button" class="linkbtn" id="ileave">Leave instructor mode</button></span></div>
     <p class="ilead">Drop one counselor's Quality Review PDFs, up to 5 (one per case). Each one is compared with that case's golden file.</p>
     <div class="stepwarn updatebox hidden" id="iupdate" role="alert"></div>
+    <div class="igset" id="igset"></div>
     <div class="drop" id="idrop">
       <div class="big">Drop the counselor's PDFs here</div>
       <div class="small">Drag the PDFs onto this box, or</div>
@@ -524,6 +567,20 @@
       </form>
     </div>
   </div>
+  <!-- Show both pages (review.js): the golden page and the counselor's page side by side, over the report -->
+  <div class="wn-back hidden" id="bpback">
+    <div class="wn bp" id="bp" role="dialog" aria-modal="true" aria-labelledby="bptitle" tabindex="-1">
+      <div class="wn-head bp-head"><h2 id="bptitle">Show both pages</h2>
+        <span class="bp-nav"><span id="bpcount"></span><button type="button" class="choose" id="bpprev">&larr; Previous row</button><button type="button" class="choose" id="bpnext">Next row &rarr;</button><button type="button" class="theme-btn" id="bpclose">Close</button></span></div>
+      <div class="bp-body">
+        <div class="bp-pane"><div class="bp-cap"><span id="bpgcap"></span><span class="bp-zoom"><button type="button" class="bpzoom" data-side="g" data-dir="-1" aria-label="Zoom out the golden page">&minus;</button><button type="button" class="bpzoom" data-side="g" data-dir="1" aria-label="Zoom in the golden page">+</button></span></div>
+          <div class="bp-scroll" id="bpgs" tabindex="0" aria-label="The golden page"><canvas id="bpgc" role="img"></canvas><p class="bp-none hidden" id="bpgm"></p></div></div>
+        <div class="bp-pane"><div class="bp-cap"><span id="bpscap"></span><span class="bp-zoom"><button type="button" class="bpzoom" data-side="s" data-dir="-1" aria-label="Zoom out the counselor's page">&minus;</button><button type="button" class="bpzoom" data-side="s" data-dir="1" aria-label="Zoom in the counselor's page">+</button></span></div>
+          <div class="bp-scroll" id="bpss" tabindex="0" aria-label="The counselor's page"><canvas id="bpsc" role="img"></canvas><p class="bp-none hidden" id="bpsm"></p></div></div>
+      </div>
+      <p class="bp-foot">Scroll inside either page, or zoom it with its + and &minus; buttons. Both pages are the real printouts; the box marks the row.</p>
+    </div>
+  </div>
   <div class="wn-back hidden" id="gdback">
     <div class="wn gd" id="gd" role="dialog" aria-modal="true" aria-labelledby="gdtitle" tabindex="-1">
       <div class="wn-head"><h2 id="gdtitle">Audit Pup Users Guide</h2><button type="button" class="theme-btn" id="gdclose">Close</button></div>
@@ -540,7 +597,7 @@ __GUIDE_HTML__
   </div>
 
   <footer>
-    <div class="ver">Audit Pup version __APP_VERSION__, built __BUILD_DATE__. <button type="button" class="linkbtn" id="verlink">What's new</button> <button type="button" class="linkbtn" id="instrlink">Instructor</button></div>
+    <div class="ver">Audit Pup version __APP_VERSION__, built __BUILD_DATE__. <button type="button" class="linkbtn" id="verlink">What's new</button> <button type="button" class="outbtn" id="instrlink">Instructor mode</button></div>
     Runs entirely in your browser. Nothing is uploaded. Checking works offline; the reward dog photo needs internet.
   </footer>
 </div>
@@ -1367,7 +1424,7 @@ document.addEventListener('DOMContentLoaded',function(){
   checkForUpdate();
 });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkForUpdate(); });
-/*__INSTRUCTOR_SCREEN__*/   // built in from instructor.js: see build_html.js
+/*__INSTRUCTOR_SCREEN__*/   // built in from instructor.js and review.js: see build_html.js
 </script>
 <script id="pdfjslib-b64" type="text/plain">__PDFJS_LIB__</script>
 <script id="pdfjsworker-b64" type="text/plain">__PDFJS_WORKER__</script>

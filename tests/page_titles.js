@@ -28,5 +28,13 @@ const leadOf=p=>p.items.slice(0,8).map(i=>i.s).join(' ').replace(/\s+/g,' ').tri
   const r=E.compareReturn(g,s,'graham');
   expect('graham: with its Schedule A notes taken out, the Schedule A notes are missing and the Schedule C notes extra, never paired',
     r.missingPages.some(x=>x.name==='Supporting Notes for SCHEDULE A') && r.extraPages.some(x=>x.name==='Supporting Notes for SCHEDULE C') && !r.rows.some(x=>/^Supporting Notes/.test(x.name)), JSON.stringify([r.missingPages,r.extraPages]));
+  // the California payment voucher prints its form number after its instructions (December 14): named FTB 3582 for sure, in
+  // the golden returns that have it and in counselor EF's Baylor return, where it was "A page Audit Pup cannot identify"
+  const vouchers=[];
+  for(const c of CASES) goldenSets(c,E)[0].pages.forEach(p=>{ if(/FTB 3582/.test(p.items.map(i=>i.s).join(' '))) vouchers.push([`golden ${c} p${p.page}`,E.pageNaming(p)]); });
+  (await readPdf(studentFile('baylor','EF'),E)).forEach(p=>{ if(/FTB 3582/.test(p.items.map(i=>i.s).join(' '))) vouchers.push([`EF baylor p${p.page}`,E.pageNaming(p)]); });
+  expect('every FTB 3582 payment voucher is named FTB 3582 for sure (Kent, Parks, EF\'s Baylor)', vouchers.length>=3 && vouchers.every(([,n])=>n.sure && n.name==='FTB 3582'), JSON.stringify(vouchers));
+  const ef=E.compareReturn(goldenSets('baylor',E)[0].pages,(await readPdf(studentFile('baylor','EF'),E)).map(p=>Object.assign(p,{pageNo:p.page, back:0})),'baylor');
+  expect('EF\'s Baylor voucher is an extra FTB 3582, not a page Audit Pup cannot identify', ef.extraPages.some(x=>x.name==='FTB 3582') && ef.unidentified.indexOf(50)<0, JSON.stringify([ef.extraPages,ef.unidentified]));
   console.log('supporting page titles checked ('+all.length+' pages)');
 })().catch(e=>{ console.error(e); process.exit(1); });
