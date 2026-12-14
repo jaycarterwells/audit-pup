@@ -1,9 +1,9 @@
 /* ---------- Instructor review aids (architecture document, Appendix B; the lead instructor approved both, December 14) ----------
-   No comment needed: a tick under each report row, so the instructor can mark a difference as looked at and fine. A row
-   with the tick, or with a comment picked or written for it, is handled: dimmed, counted in the case heading, and hidden
-   by Hide handled rows. The whole review (ticks, comments, TS Notes checklist) is kept in this browser by counselor and
+   No comment needed: a checkbox under each report row, so the instructor can mark a difference as looked at and fine. A row
+   with that box checked, or with a comment picked or written for it, is handled: dimmed, counted in the case heading, and hidden
+   by Hide handled rows. The whole review (No comment needed checkboxes, comments, TS Notes checklist) is kept in this browser by counselor and
    case, so it is all there when the instructor comes back to the same counselor's returns later (the lead instructor and
-   Carter, December 14). The ticks never go into the report text or the feedback letter.
+   Carter, December 14). The No comment needed checkboxes never go into the report text or the feedback letter.
    Show both pages: the real golden page and the counselor's page side by side, the row boxed on both, in a window over
    the report. The golden PDFs are picked once and kept in the browser's IndexedDB (Chrome, Edge and Safari all have it),
    checked against the golden data Audit Pup compares with (golden.json), and never sent anywhere.
@@ -17,7 +17,7 @@ function handledKey(kind,x){ return kind==='r' ? JSON.stringify(['r',x.name,x.la
 /* the counselor and case a review belongs to: the initials in the file name, or the whole file name when it has none */
 function handledWho(f){ return (fileInitials(f.name,caseNames()) || 'file '+f.name)+'|'+f.caseId; }
 /* Everything the instructor marked for one counselor's case is kept in this browser (Carter, December 14: all of it, as
-   counselor mode keeps all of a counselor's progress): the No comment needed ticks, the comments ticked (with their words
+   counselor mode keeps all of a counselor's progress): the No comment needed checkboxes (the record's ticks field), the comments checked (with their words
    as edited and their step), the comments written, and the TS Notes checklist. One record per counselor and case:
    {at, ticks:[row key], picks:[{in, text, step, words}], written:[{in, step, words}], ts:{step: found|improve|missing}},
    where "in" is the row's key, or "case" for the case's own comments. A few kilobytes per counselor. */
@@ -83,7 +83,7 @@ function clearHtml(){ return '<div class="iclear hidden">'+CLEAR_BTN+'</div>'; }
 /* Clear this review (Carter, December 14): everything marked for this counselor's case, after a yes or no question */
 function clearAsk(sec){
   var span=sec.querySelector('.iclear'), name=caseShort(secFile(sec).caseId);
-  span.innerHTML='<span class="iclearask" role="alert">Clear everything you marked for '+esc(name)+': No comment needed, the comments ticked or written, and the TS Notes checklist?</span> '+
+  span.innerHTML='<span class="iclearask" role="alert">Clear everything you marked for '+esc(name)+': No comment needed, the comments checked or written, and the TS Notes checklist?</span> '+
     '<button type="button" class="ilink iclearyes">Clear it</button> <button type="button" class="ilink iclearno">Keep it</button>';
   span.querySelector('.iclearno').focus();
 }
@@ -106,7 +106,7 @@ function reviewActionsHtml(){
   return '<tr class="iactrow"><td colspan="4"><label class="inocom"><input type="checkbox" class="inocombox"> No comment needed</label>'+
     ' <button type="button" class="choose ishow hidden">Show both pages</button></td></tr>';
 }
-/* a row is handled when No comment needed is ticked, or a comment is picked or written for it */
+/* a row is handled when No comment needed is checked, or a comment is picked or written for it */
 function groupHandled(g){
   if(g.querySelector('.inocombox:checked') || g.querySelector('.ipickbox:checked')) return true;
   return Array.prototype.some.call(g.querySelectorAll('.ictext'),function(t){ return t.value.trim(); });
