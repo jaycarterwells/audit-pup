@@ -8,6 +8,39 @@ From the release after 1.1.0, each section is split for its two audiences: the c
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.1.3, December 14, 2026
+
+### Changed
+
+#### For Counselors
+
+* Quinn Step E: the hints for California wages (CA 540 line 12, FTB 3514 lines 13 and 19) and for the refund check now quote the small print at the bottom of the MWP Worksheet: when all options have been tried, return to the MWP Detail handout Section D, because there are more steps before the process is complete.
+
+### Fixed
+
+#### For Instructors
+
+* Supporting Pages Named Correctly
+  Symptom: A TaxSlayer Supporting Notes page was reported as "TaxSlayer notes", whatever screen it came from, and a Supporting Statements page was named after its form alone, so an extra statement read as an extra Schedule CA.
+  Cause: Audit Pup gave every Supporting Notes page the same name and named a statement by the first form it found in its title. Pages with the same name could also be compared with each other, such as Schedule C notes with Schedule A notes.
+  Fix: Supporting Notes and Supporting Statements pages are shown by their printed title, such as "Supporting Notes for SCHEDULE A", and are compared only with a page of the same title. A Supporting Notes page only the golden return has is missing, and one only the counselor's return has is extra.
+* Library Repeats Matched Better
+  Symptom: A comment added with Add to library was called much like a library comment for another step, form, or box, and the yellow box could not be cleared without deleting a comment the instructors wanted.
+  Cause: The repeat check compared only the words of the two comments.
+  Fix: A comment in the library is called a repeat only when the case, the step, and the form match too. Add to library, which does not know the step yet, asks only about a comment on the same form.
+* Return Summary Compared Whole
+  Symptom: When a counselor's Return summary left out a few lines, such as the direct deposit lines, many rows after them paired the wrong lines, until the report reached the forms.
+  Cause: The Return summary runs on from page to page, but Audit Pup compared it one page at a time, so every line that moved to the next page looked missing on one page and extra on the other.
+  Fix: The Return summary is compared as one report across its pages. Only the lines that really differ are rows, each shown on the page where it prints.
+* Letter Lists Comments Once
+  Symptom: The feedback letter could show the same comment twice under one step.
+  Cause: The same comment ticked for two rows of a step (one mistake that shows on two forms) was written once for each row.
+  Fix: Each comment is written once per step.
+* Better Comment Suggestions
+  Symptom: A middle initial left out was offered a comment about a misspelled name, the occupation by the signature was offered a QCD comment, and a missing or extra page such as the Simplified Method Worksheet had no suggestion.
+  Cause: Suggestions matched any shared word, even an ordinary one, and no library comment was filed under those page names.
+  Fix: A middle initial or an occupation row is offered only a comment about it, and the comment library (version 10) has comments filed under the Simplified Method Worksheet, FTB 8455, Form 1040-V, and FTB 3853 pages and for the occupation.
+
 ## 1.1.2, December 10, 2026
 
 ### Changed

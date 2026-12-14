@@ -34,7 +34,7 @@ var Q_LINES = {
   fed_37:  {form:'fed', line:'Line 37',  name:'Amount you owe', read:['box','fed','37'],
     hint:'The amount owed is the end result. If it is wrong, one of the checked lines above it is wrong. Fix those first and this should follow.'},
   ca540_12:  {form:'ca540', line:'Line 12',  name:'State wages (W-2 box 16)', read:['ca','12',330],
-    hint:'Line 12 is state wages from box 16 of the W-2. For an MWP return the handout explains how box 16 is set. Re-check box 16 and the handout note on California wages.'},
+    hint:'Line 12 is state wages from box 16 of the W-2. For an MWP return the handout explains how box 16 is set. Re-check box 16 and the handout note on California wages. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete."'},
   ca540_14:  {form:'ca540', line:'Line 14',  name:'California subtractions', read:['ca','14',500],
     hint:'Line 14 comes from Schedule CA (540), column B. Look for an amount entered on a California adjustment screen in TaxSlayer that is not in the problem.'},
   ca540_16:  {form:'ca540', line:'Line 16',  name:'California additions', read:['ca','16',500],
@@ -67,11 +67,11 @@ var Q_LINES = {
   ca3514_2:  {form:'ca3514', line:'Line 2',  name:'Federal AGI', read:['ca','2',500,'ca3514',430,460],
     hint:'Line 2 carries federal AGI onto the 3514. If federal AGI is right this will match. Otherwise fix federal AGI first.'},
   ca3514_13: {form:'ca3514', line:'Line 13', name:'California wages', read:['ca','13',500,'ca3514',430,460],
-    hint:'Line 13 is California wages used for the credit. For an MWP return the handout explains how the payment affects this figure. Re-check the handout and box 16.'},
+    hint:'Line 13 is California wages used for the credit. For an MWP return the handout explains how the payment affects this figure. Re-check the handout and box 16. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete."'},
   ca3514_14: {form:'ca3514', line:'Line 14', name:'IHSS / MWP payments', read:['ca','14',500,'ca3514',430,460],
     hint:'Line 14 is where IHSS and Medicaid Waiver Payments are reported for the California credit. Revisit the handout on how the payment flows to the 3514, and the Medicaid Waiver Payment field in TaxSlayer.'},
   ca3514_19: {form:'ca3514', line:'Line 19', name:'California earned income', read:['ca','19',500,'ca3514',430,460],
-    hint:'Line 19 is your California earned income for the credit. Whether the MWP is included here depends on the option you chose. Re-check the option you selected on the MWP Worksheet.'}
+    hint:'Line 19 is your California earned income for the credit. Whether the MWP is included here depends on the option you chose. Re-check the option you selected on the MWP Worksheet. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete."'}
 };
 
 var EXP_A = Q_EXP.A, EXP_B = Q_EXP.B, EXP_E = Q_EXP.E;
@@ -107,7 +107,7 @@ var Q_NOTES = {
     key:'Filing status = HOH. Using the Resource Tool, James is a dependent of Raymond and lived in his home for more than half the year (Chart 2, Box 25): 7 months, as the problem says.',
     coach:'Walk James through the Resource Tool, Chart 2: his relationship to Raymond, the months he lived in the home, and support. That decides his dependent status, and his dependent status drives the filing status. Then check the dependent and filing status screens in TaxSlayer.'},
   N2:{form:'fed', kind:'mwpRefunds', carry:false, name:'Both refunds match the option you chose',
-    coach:'Both refunds should equal the results of the option you circled on your MWP Worksheet. If they do not, the W-2 screen in TaxSlayer is probably still set up for another option you tested. Re-check the Medicaid Waiver Payment field, the include in earned income box, and Box 16.'},
+    coach:'Both refunds should equal the results of the option you circled on your MWP Worksheet. If they do not, the W-2 screen in TaxSlayer is probably still set up for another option you tested. Re-check the Medicaid Waiver Payment field, the include in earned income box, and Box 16. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete."'},
   N3:{form:'ca3514', kind:'mwpWorksheet', carry:false, name:'MWP Worksheet scenarios',
     coach:'Compare your handout 2025 MWP Worksheet with the one attached to the answer sheet to see whether you did the scenarios correctly. For any option that does not match, set the W-2 screen back to that option\'s three settings (Medicaid Waiver Payment field, include in earned income box, Box 16) and read the results again.'},
   NN:{form:'fed', kind:'confirm', carry:false, name:'TS Note added for this step', mark:'nn', confirm:'I added a TS Note for Step E in TaxSlayer',

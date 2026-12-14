@@ -52,7 +52,11 @@ const COMMENTS={
       expect('parks: four extra voucher pages of the same name are one row naming its other pages', x.length===1 && x[0].name==='Form 1040-ES voucher' && x[0].also.length===3, JSON.stringify(x));
     }
     if(c==='graham') expect('graham: 56TH STREET for 56TH ST, a street type written out, is unreported', !r.rows.some(d=>/56TH ST/.test(d.golden)) && r.unreported.some(d=>d.rule==='street' && /56TH STREET/.test(d.golden)));
-    if(c==='graham') expect('graham: the TaxSlayer notes page is one row with both sets of notes', r.rows.filter(d=>d.name==='TaxSlayer notes (file copy)').length===1);
+    if(c==='graham') expect('graham: the Supporting Notes for SCHEDULE A page is one row with both sets of notes', r.rows.filter(d=>d.name==='Supporting Notes for SCHEDULE A').length===1);
+    // a Supporting Notes page the golden file does not have is extra, by its own title (an instructor, December 14)
+    if(c==='graham') expect('graham: the counselor\'s Supporting Notes for SCHEDULE C is an extra page by its title', r.extraPages.some(x=>x.name==='Supporting Notes for SCHEDULE C'), JSON.stringify(r.extraPages));
+    if(c==='baylor') expect('baylor: the Supporting Notes for WAGES page is extra and Preparer Notes missing', r.extraPages.some(x=>/^Supporting Notes for WAGES/.test(x.name)) && r.missingPages.some(x=>x.name==='Preparer Notes'), JSON.stringify([r.extraPages,r.missingPages]));
+    if(c==='kent') expect('kent: a Supporting Statements page is never named after its form', r.extraPages.some(x=>x.name==='Supporting Statements for Schedule CA') && !r.extraPages.some(x=>x.name==='Schedule CA'), JSON.stringify(r.extraPages));
     if(c==='graham'){
       // Social Security and railroad retirement on one line (JD) or two (the golden file): accepted when the totals match
       // exactly (the instructors, December 2)
@@ -239,5 +243,16 @@ const COMMENTS={
   expect('CD graham: the missing page is named Simplified Method Worksheet', cd.graham.missingPages.length===1 && cd.graham.missingPages[0].name==='Simplified Method Worksheet', JSON.stringify(cd.graham.missingPages));
   const abG=E.compareReturn(goldenPages('graham',E), await readPdf(studentFile('graham','AB'),E));
   expect('AB graham: the blank Form 2106, in a font Audit Pup cannot read, is the one page to check by hand', JSON.stringify(abG.unidentified)==='[34]', JSON.stringify(abG.unidentified));
+  // the Return summary is one report across its pages (an instructor, December 13: EF's Graham left out the direct deposit
+  // lines, and every later summary line was paired with the wrong one across the page break). Each return's summary
+  // shows only what really differs; the numbers were checked line by line against the PDFs (December 14).
+  const SUMMARY={ 'EF graham':[11,/DIRECT DEPOSIT|Direct Deposit|HOME DEPOT|RAILRO|U\.S\.|TOTALS|RTN|^10\. /], 'EF quinn':[4,/DIRECT DEPOSIT|Direct Deposit|RTN/],
+    'EF baylor':[6,/DIRECT DEBIT|Direct Debit|RTN|QUICK SUMMARY/], 'AB parks':[10,/APT 101|1040-ES|ARTS COUNC|CUPPA|TOTALS|VOUCHER|ENTITY|TYPE|FEDERAL/],
+    'AB quinn':[4,/JAMES QUINN|RTN|BETTS|TOTALS/] };
+  for(const [key,[want,about]] of Object.entries(SUMMARY)){ const [who,c]=key.split(' ');
+    const r=E.bestGolden(goldenSets(c,E), await readPdf(studentFile(c,who),E), c).result, sum=r.rows.filter(d=>/^Return summary/.test(d.name));
+    const off=sum.filter(d=>!about.test(d.label+' '+d.golden+' '+d.student));
+    expect(`${key}: the Return summary shows only its ${want} real differences`, sum.length===want && !off.length, `${sum.length} rows; `+off.slice(0,3).map(d=>`p${d.page} ${d.golden} / ${d.student}`).join(' | '));
+    expect(`${key}: a summary page is never missing or extra`, !r.missingPages.concat(r.extraPages).some(p=>/^Return summary/.test(p.name))); }
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });

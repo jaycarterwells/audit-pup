@@ -73,7 +73,11 @@ Each row is one difference. Missing and extra pages come first. Under each row i
 
 **Any order.** Repeated forms (W-2s, 1099s) pair by payer, ID numbers first, and two forms printed on one page are split and paired one by one. Lists inside a page (dependents, payers, donations) pair by who each entry is, never by position. A taxpayer and spouse swapped is still reported.
 
-**Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages, and the same word difference is one row wherever it prints. Pages of the same name, such as four estimate vouchers, are one row. TaxSlayer's notes page is one row showing both sets of notes, since every counselor words notes differently.
+**Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages, and the same word difference is one row wherever it prints. Pages of the same name, such as four estimate vouchers, are one row. Each Supporting Notes page (the notepad of one TaxSlayer screen) is one row showing both sets of notes, since every counselor words notes differently.
+
+**The Return summary is one report.** TaxSlayer's Return summary runs on from page to page, so a counselor who leaves out a few lines (no direct deposit lines, a form not listed) moves every later line up, across the page breaks. `flowUnits` in `compare.js` joins each side's summary pages into one long page before pairing rows (the header repeated at the top of each later continuation page is left out only when it is exactly the first continuation page's header, so a header that differs is still compared), and each row is put back on the page where it prints (`flowPart`). A summary one page longer or shorter is not a missing or extra page; a summary page removed is reported as its lines. `FLOWING` names the reports that run on; today only the Return summary does. The compare sweep leaves out a line near the top of every golden summary and checks that it is the only row, and changes every number and word of the joined summary (an instructor's report, December 13, 2026).
+
+**Supporting pages keep their printed title.** TaxSlayer's Supporting Notes for each screen ("Supporting Notes for SCHEDULE A"), Supporting Statements ("Supporting Statements for Schedule CA") and other statements ("Statement of Publicly Traded Partnerships") are named by their own title, the words after "for" as printed, and pair only with a page of the same title (an instructor, December 14, 2026). Neither kind is e-filed: both are for the taxpayer's records and quality review. So a Supporting Notes page only the golden return has is missing (Graham's Schedule A notes list the PSO and OPM premiums, a best practice), one only the counselor's return has is extra for the instructor to comment on, and a statement never takes its form's name.
 
 **The counselor's name.** The report header shows the counselor's initials from the file names ("JD Quinn.pdf": initials, a space, the case name), or Unknown, and the date each PDF was printed.
 
@@ -174,3 +178,46 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Quality Review PDF | TaxSlayer's full printout: the return plus input forms (W-2s, 1099s) and worksheets |
 | Unreported difference | A difference on the defined list that instructors never comment on, such as print dates. Counted under each case in a closed list |
 | Comment library | The instructors' Google Sheet of comments, by case, step, form and line, that Instructor mode suggests for report rows |
+
+## Appendix B: Instructor Review Aids (Proposed)
+
+Two optional additions to Instructor mode, proposed December 14, 2026 for a release after 1.1.3, for the instructors to review. Neither makes a report row wider, and an instructor who ignores them sees the report as it is today. The pictures are mock-ups drawn on a real Audit Pup report (counselor EF's Graham return) with real TaxSlayer pages. (Appendix A, the state pilot plan, is on `dev/state-pilot`.)
+
+### No Comment Needed
+
+Each row gets one small tick, **No comment needed**, so an instructor can mark a difference as looked at and fine. A Graham report can have 40 rows; today nothing shows which ones the instructor has already decided on, so after a break, or on a long report, it is easy to lose the place or skip a row.
+
+* A row is **handled** when the instructor ticks No comment needed or picks or writes a comment for it. A handled row is dimmed.
+* The case heading counts them, for example **3 of 41 rows handled**, so the instructor knows when the case is done.
+* **Hide handled rows** (off at first) leaves only the rows still to decide.
+* The ticks stay with the report on screen until the next report. They never go into the feedback letter.
+
+It does not clutter the report: it is one line under each row, shared with the Show both pages button below. The counter replaces counting by hand, and hiding handled rows makes a long report shorter as the instructor works.
+
+![The case heading with the handled count and the Hide handled rows switch](architecture/review-aids-counter.png)
+
+![One row with its suggestion, No comment needed, and Show both pages](architecture/review-aids-row.png)
+
+### Show Both Pages
+
+An instructor who wants more context than the row picture opens the real golden page and the real counselor page side by side, with the row marked on both. Audit Pup never draws a form: it shows the PDF pages as printed (Carter, December 14).
+
+One-time setup. A box on the Instructor screen asks for the folder where the instructor keeps the golden PDFs. Chrome remembers the folder, so it is picked once per computer. Audit Pup only reads the PDFs and never changes or sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that the PDF is the same golden return it compares with (its `golden.json`); an older copy is named so the instructor can replace it.
+
+![The setup box before a folder is picked](architecture/review-aids-setup.png)
+
+![The setup box once the folder is picked](architecture/review-aids-setup-done.png)
+
+The viewer. With the folder set, each row has a **Show both pages** button. It opens both pages at the row: the golden page boxed in gold, the counselor's in red. **Previous row** and **Next row** step through the report without closing it, and each page can be scrolled or zoomed. The counselor's page comes from the PDF already dropped.
+
+![Show both pages on the Graham dependents row: the real golden page 13 and the counselor's page 13](architecture/review-aids-both-pages.png)
+
+How it fits the code: `instructor.js` keeps the folder handle in the browser (IndexedDB) and draws the two pages with pdf.js, as the row pictures are drawn today; `compare.js` already gives each row its golden page and the counselor's page and place. Limits: Chrome and Edge only (Chromebooks included); Safari cannot remember a folder, so on a Mac the setup box and the button stay hidden. Without the folder nothing changes. No new outside address, so the security policy stays as it is.
+
+### Questions For The Instructors
+
+1. Would you use **No comment needed**, or is the comment you pick enough to show a row is done?
+2. Should the ticks be kept if the browser is closed and the same report is made again later?
+3. Do you keep the golden PDFs in one folder on your computer today? If not, would you set one up for **Show both pages**?
+4. Is a pop-up over the report right, or would you rather have both pages open in a separate window (for a second screen)?
+5. Does any instructor review on a Mac, where Show both pages would not be offered?

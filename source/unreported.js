@@ -85,7 +85,7 @@ function isPinRow(rowText){ return /\bPIN\b/i.test(rowText) && !/Identity Protec
    out only when the amounts add up exactly, so a wrong amount is still reported. Counted and listed, closed, like the
    rules above. */
 var UNREPORTED_PAIRS=[
-  { id:'benefits', page:/^Return summary, page 2$/,
+  { id:'benefits', page:/^Return summary/,
     name:'Social Security and railroad retirement benefits entered on one line or on two, with exactly the same totals (the instructors accept either, December 2)',
     /* a: a row printed on both sides; b: a row printed on one side only. The one-line side's amounts must equal the two
        lines added together, amount by amount. */

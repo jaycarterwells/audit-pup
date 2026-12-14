@@ -87,7 +87,7 @@ expect('format check: the likely name never guesses another form number', !E.lib
   expect('the 1099-R state boxes comment is offered once, with Steps C to J and M', state.length===1 && JSON.stringify(state[0].steps)==='["C","D","E","F","G","H","I","J","M"]', JSON.stringify(state.map(c=>c.steps||c.step)));
   const other=E.otherComments(built,'Graham',[]).filter(c=>/no state tax withheld on a 1099-R/.test(c.comment));
   expect('Other comments lists it once too, with its steps', other.length===1 && other[0].steps.length===9);
-  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===9);
+  expect('the library keeps every copy (each step\'s row stays in the Sheet)', built.comments.filter(c=>c.caseName==='Graham' && /no state tax withheld on a 1099-R/.test(c.comment)).length===10);   // 9 on Form 1099-R and Step M's twin on the Return summary (an instructor, December 11)
 }
 expect('format check: every problem is found', found.length===6 && found.every(x=>x.level==='fix'), JSON.stringify(found));
 // the built-in copy: these are known and listed in docs/open-issues.md; any other row with a problem fails here
@@ -96,12 +96,21 @@ const builtIssues=E.checkLibrary(built,known).map(x=>x.row+' '+x.level);
 expect('format check: the built-in copy has only its known issues (see docs/open-issues.md)', JSON.stringify(builtIssues)===JSON.stringify(KNOWN_ISSUES), JSON.stringify(builtIssues));
 
 // ----- a new comment much like one the library has (December 10: three of the six comments sent that week repeated one) -----
-{ const real=[['Baylor','Retirement box in Box 13 was not checked',/Retirement plan box in Box 13/],
-    ['Graham','The Simplified Method Worksheet in TaxSlayer needs be filled out so TS will carry forward the information. The Bogart tool is required also, as the TS worksheet does not calculate all of the information needed.  It is a two-step process.',/Simplified Method Worksheet/],
-    ['Graham','If there is no state tax withheld on a 1099-R you don\u2019t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.',/no state tax withheld on a 1099-R/]];
-  for(const [c,t,like] of real){ const m=E.similarComment(built.comments,c,t); expect(`a repeat of a library comment is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment), m && m.comment); }
-  for(const [c,t] of [['Graham','Forgot to enter the amount in Box 7.'],['Baylor','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','Forgot to enter the amount in Box 1a.']])
-    expect(`a new comment is not called a repeat: "${t.slice(0,40)}"`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t), (E.similarComment(built.comments,c,t)||{}).comment);
+// Only the same step and form make a repeat (an instructor, December 11): the same words for another step, form or box, or on the
+// Return summary as well as the 1099-R where the mistake can be caught too, are meant
+{ const SMW='The Simplified Method Worksheet in TaxSlayer needs be filled out so TS will carry forward the information. The Bogart tool is required also, as the TS worksheet does not calculate all of the information needed.  It is a two-step process.';
+  const STATE='If there is no state tax withheld on a 1099-R you don\u2019t have to enter anything in the state section. Even if Box 15 and 16 are filled in on the paper form.';
+  const real=[['Baylor','B','Form W-2','Retirement box in Box 13 was not checked',/Retirement plan box in Box 13/],
+    ['Graham','K','form 1099-r',SMW,/Simplified Method Worksheet/],
+    ['Graham','M','Form 1099-R',STATE,/no state tax withheld on a 1099-R/]];
+  for(const [c,st,f,t,like] of real){ const m=E.similarComment(built.comments,c,t,st,f); expect(`a repeat of a library comment for the same step and form is found: "${t.slice(0,40)}"`, !!m && like.test(m.comment) && m.step===st, m && m.comment); }
+  for(const [c,st,f,t] of [['Graham','M','Simplified Method Worksheet',SMW],['Graham','M','Form W-2',STATE],['Baylor','A','Form W-2','Retirement box in Box 13 was not checked'],
+      ['Graham','F','Form 1099-R','Forgot to enter the amount in Box 7.'],['Baylor','J','Form 8863','The student did receive a Form 1098-T for the current tax year. Part III line 22 (2) should have been marked Yes.'],['Kent','B','Form 1040','Forgot to enter the amount in Box 1a.']])
+    expect(`not a repeat (another step or form, or new words): "${t.slice(0,40)}" (Step ${st}, ${f})`, !E.similarComment(built.comments.filter(x=>!/1098-T for the current/.test(x.comment)),c,t,st,f), (E.similarComment(built.comments,c,t,st,f)||{}).comment);
+  // the same words for two steps and two forms, both sent with Add to library (Parks, December 11): neither is called a repeat
+  const ADD2='Timestamp,Case,Step,Form,Line or box,Comment\n12/11/2026 9:00:00,Parks,I,Schedule 1,Line 8z,"The $100 from 1099-MISC Box 3 was incorrectly entered directly under Other income."\n12/11/2026 9:05:00,Parks,D,Schedule 1,Line 8j,"The $30 from 1099-NEC Box 1 was incorrectly entered directly under Other income."\n12/11/2026 9:10:00,Parks,D,Schedule 1,Line 8j,"The $30 from the 1099-NEC Box 1 was entered directly under Other income, which is incorrect."\n';
+  const lib2=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, ADD2), notes=E.checkLibrary(lib2,known).filter(x=>/Much like/.test(x.problem)).map(x=>x.row);
+  expect('format check: the same words for another step are not a repeat, the same step and form are', JSON.stringify(notes)==='[3,4]', JSON.stringify(notes));
 }
 // ----- the Form Responses tab: comments added with the Add to library form -----
 { const ADDED='Timestamp,Case,Step,Form,Line or box,Comment\n12/6/2026 10:15:00,Kent,B,Form 1040,Line 1a,"A comment added with the form, $xxxx."\n12/6/2026 10:20:00,Kenty,A,,,Bad case.\n12/6/2026 10:21:00,Kent,A,Form 1040,Line 1a,\n';
@@ -140,6 +149,9 @@ Object.assign(E.LIBRARY_FORM, FORM);
 const letter=E.feedbackLetter('JD',[{caseName:'Parks', step:'L', stepName:'Step L: Itemized deductions', text:'Two.'},{caseName:'Baylor', step:'I', stepName:'Step I: Election worker pay', text:'Three.'},
   {caseName:'Parks', step:'A', stepName:'Step A: Basic information', text:'One.'},{caseName:'Parks', step:'L', stepName:'Step L: Itemized deductions', text:'Two b.'}]);
 expect('the letter groups comments by case (alphabetical) and step (in order)', letter==='Homework Problem Review\nCounselor: JD\n\nBaylor:\nStep I: Election worker pay\n\tThree.\n\nParks:\nStep A: Basic information\n\tOne.\n\nStep L: Itemized deductions\n\tTwo.\n\tTwo b.\n', JSON.stringify(letter));
+expect('a comment chosen twice for the same step is written once (an instructor, December 13: EF\'s Step K comment twice)',
+  E.feedbackLetter('EF',[{caseName:'Graham', step:'K', stepName:'Step K', text:'Same.'},{caseName:'Graham', step:'K', stepName:'Step K', text:'Same.'},{caseName:'Graham', step:'M', stepName:'Step M', text:'Same.'}])===
+  'Homework Problem Review\nCounselor: EF\n\nGraham:\nStep K\n\tSame.\n\nStep M\n\tSame.\n');
 expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') && E.stepOrder('R2')<E.stepOrder('S'));
 
 (async()=>{
@@ -243,3 +255,27 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
 
   console.log(`comment library checked (${built.comments.length} built-in comments)`);
 })().catch(e=>{ console.error(e); process.exit(1); });
+// ----- the instructors' notepad comment (December 14): offered on an extra Supporting Notes for SCHEDULE A page in every case
+// with a Schedule A except Graham, whose golden return has that page -----
+{ const row={name:'Supporting Notes for SCHEDULE A', label:'Whole page', golden:'', student:''};
+  for(const c of ['Baylor','Kent','Parks']) expect(`${c}: the notepad comment is offered on an extra Supporting Notes for SCHEDULE A page`, (E.suggestionsFor(built,c,row).top||[]).some(x=>/Itemized Amounts.{0,5} notepads/.test(x.comment)), JSON.stringify(E.suggestionsFor(built,c,row).top));
+  expect('Graham: the notepad comment is not offered', !(E.suggestionsFor(built,'Graham',row).top||[]).some(x=>/notepads/.test(x.comment))); }
+// ----- two kinds of row only a comment about them fits (an instructor's review of counselor EF, December 13) -----
+{ const dep={name:'Form 1040', label:'(see instructions) (1) First name Last name', golden:'JOSHUA W JEREMY L GAIL M', student:'JOSHUA JEREMY GAIL'};
+  expect('a middle initial left out gets the middle initial comment first', /Middle initials/.test(((E.suggestionsFor(built,'Graham',dep).top||[])[0]||{}).comment), JSON.stringify(E.suggestionsFor(built,'Graham',dep).top));
+  expect('Kent: a dependent\'s middle initial left out gets the middle initial comment', /Middle initials/.test(((E.suggestionsFor(built,'Kent',{name:'Form 1040', label:'(see instructions) (1) First name', golden:'JANE B', student:'JANE'}).top||[])[0]||{}).comment));
+  const occ={name:'Form 1040', label:'signature. If a joint return, both must sign.', golden:'10/03/26 TEACHER/TUTOR', student:'12/13/26 TEACHER'};
+  const lib=E.readLibrary(global.LIBRARY_SNAPSHOT.comments, global.LIBRARY_SNAPSHOT.version, NAMES, global.LIBRARY_SNAPSHOT.added);
+  const occTop=E.suggestionsFor(lib,'Graham',occ).top||[];
+  expect('the occupation by the signature gets the occupation comment, never one that only shares an ordinary word (the QCD comment, "must")', occTop.length===1 && /occupation/.test(occTop[0].comment), JSON.stringify(occTop));
+  const noOcc={comments:lib.comments.filter(c=>!/occupation/i.test(c.comment))};
+  expect('with no occupation comment, nothing is offered for the occupation row', !(E.suggestionsFor(noOcc,'Graham',occ).top||[]).length, JSON.stringify(E.suggestionsFor(noOcc,'Graham',occ).top));
+  for(const [c,name] of [['Graham','Simplified Method Worksheet'],['Baylor','FTB 8455'],['Kent','FTB 3853']])
+    expect(`${c}: a missing or extra ${name} page is offered the instructors' comment filed under it (December 14)`, (E.suggestionsFor(built,c,{name, label:'Whole page', golden:'', student:''}).top||[]).length>0);
+  expect('an occupation comment is offered on the occupation row', (E.suggestionsFor({comments:[{id:1, caseName:'Graham', step:'A', form:'Form 1040', line:'Occupation', comment:'Enter the occupation as the problem gives it.'}]},'Graham',occ).top||[]).length===1); }
+// Add to library knows the form but not the step yet (the instructor picks it in the Google Form): any step of that form is
+// a repeat, so the warning still asks (PR 35's page test)
+{ const t='See answer sheet page 3, Note N7. Line 7 should be $921; your return has $970. This comes from entering $10,000 on the Taxes You Paid screen.';
+  const m=E.similarComment(built.comments,'Parks',t,null,'Schedule A');
+  expect('a step not known yet matches any step of the same form', !!m && m.step==='L', m && m.step);
+  expect('a step not known yet still needs the same form', !E.similarComment(built.comments,'Parks',t,null,'Form 1040')); }
