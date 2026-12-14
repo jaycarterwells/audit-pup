@@ -357,6 +357,13 @@
   .ihide{display:inline-flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:16px}
   .ihide input,.inocom input{width:20px; height:20px}
   tr.iactrow td{background:var(--surface-2); padding:4px 10px 10px}
+  /* each row a block of its own (Carter, December 14): a heavy gold rule above it and space between blocks, so the
+     difference, its picture, its comments and its buttons read as one row */
+  tbody.igroup{border-top:4px solid var(--gold)}
+  tbody.igroup tr.idiff td{padding-top:14px; border-bottom:none}
+  tbody.igroup tr.idiff td:first-child{font-weight:700}
+  tbody.igroup tr.iactrow td{border-bottom:none; padding-bottom:16px}
+  tbody.igroup + tbody.igroup{border-top-width:4px}
   .inocom{display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--border); border-radius:10px; padding:6px 12px; min-height:44px; box-sizing:border-box; cursor:pointer; vertical-align:middle; margin-right:8px; background:var(--surface)}
   tr.iactrow .choose{font-size:16px; padding:6px 14px; min-height:44px; vertical-align:middle}
   /* a handled row is dimmed: its text in the muted gray (which keeps the contrast rule) and its picture faded */
