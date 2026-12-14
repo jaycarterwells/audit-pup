@@ -56,18 +56,35 @@ async function run(type){
   await graham.locator('.ihidebox').check();
   expect('Hide handled rows leaves only the rows still to decide', await graham.locator('tbody.igroup:visible').count()===n-2-picked);
   await graham.locator('.ihidebox').uncheck();
-  expect('Clear the ticks shows once the case has a tick', await graham.locator('.iclearbtn').isVisible() && await baylor.locator('.iclearbtn').isHidden());
-  await graham.locator('.iclearbtn').click();
-  expect('Clear the ticks asks first, naming the case', /Clear every No comment needed tick for Graham\?/.test(await graham.locator('.iclearask').textContent()));
-  await graham.locator('.iclearno').click();
-  expect('Keep them leaves every tick', await graham.locator('.inocombox:checked').count()===2);
+  // the whole review is kept for the next visit: ticks, comments ticked (as edited) and written, and the TS Notes checklist
+  const pick=graham.locator('tbody.igroup').nth(3).locator('.ipick').first();
+  if(picked) await pick.locator('textarea').fill('Edited for this counselor.');
+  await graham.locator('tbody.igroup').nth(4).locator('.isug .iwrite').click();
+  await graham.locator('tbody.igroup').nth(4).locator('.icustom textarea').fill('My own words for this row.');
+  await graham.locator(':scope > .iacts .iwrite').click(); await graham.locator(':scope > .icustom textarea').last().fill('A note for the whole case.');
+  const tsCount=await graham.locator('.itsrow').count(); if(tsCount) await graham.locator('.itsrow').first().locator('input[value="improve"]').check();
   await baylor.locator('.inocombox').first().check();
-  await graham.locator('.iclearbtn').click(); await graham.locator('.iclearyes').click();
-  expect('Clear the ticks clears that case\'s No comment needed ticks only; comments ticked and the other case stay',
-    await graham.locator('.inocombox:checked').count()===0 && await graham.locator('.ipickbox:checked').count()===picked && await baylor.locator('.inocombox:checked').count()===1 &&
-    await graham.locator('.icount').textContent()===`${picked} of ${n} rows handled`, await graham.locator('.icount').textContent());
+  const letter=await p.evaluate(()=>JSON.stringify(letterPicks()));
   await reload(p); await p.setInputFiles('#ifile',['Baylor','Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
-  expect('after a reload the cleared case has no ticks and the other case keeps its tick', await graham.locator('.inocombox:checked').count()===0 && await baylor.locator('.inocombox:checked').count()===1);
+  expect('after a reload the whole review is back: ticks, comments ticked and edited, comments written, the TS Notes checklist',
+    await graham.locator('.inocombox:checked').count()===2 && await graham.locator('.ipickbox:checked').count()===picked && (!picked || await pick.locator('textarea').inputValue()==='Edited for this counselor.') &&
+    await graham.locator('tbody.igroup').nth(4).locator('.icustom textarea').inputValue()==='My own words for this row.' &&
+    await graham.locator(':scope > .icustom textarea').last().inputValue()==='A note for the whole case.' &&
+    (!tsCount || await graham.locator('.itsrow').first().locator('input[value="improve"]').isChecked()) && await baylor.locator('.inocombox:checked').count()===1 &&
+    await graham.locator('.icount').textContent()===`${3+picked} of ${n} rows handled`, await graham.locator('.icount').textContent());
+  expect('the feedback letter after a reload is the same as before it', await p.evaluate(()=>JSON.stringify(letterPicks()))===letter);
+  expect('Clear this review shows only for a case with something marked', await graham.locator('.iclearbtn').isVisible() && await baylor.locator('.iclearbtn').isVisible());
+  await graham.locator('.iclearbtn').click();
+  expect('Clear this review asks first, naming the case', /Clear everything you marked for Graham/.test(await graham.locator('.iclearask').textContent()));
+  await graham.locator('.iclearno').click();
+  expect('Keep it leaves everything', await graham.locator('.inocombox:checked').count()===2 && await graham.locator('.icustom').count()===2);
+  await graham.locator('.iclearbtn').click(); await graham.locator('.iclearyes').click();
+  expect('Clear it clears everything marked for that case only',
+    await graham.locator('.inocombox:checked').count()===0 && await graham.locator('.ipickbox:checked').count()===0 && await graham.locator('.icustom').count()===0 &&
+    await graham.locator('.itsrow input:checked').count()===0 && await baylor.locator('.inocombox:checked').count()===1 &&
+    await graham.locator('.icount').textContent()===`0 of ${n} rows handled` && await graham.locator('.iclearbtn').isHidden(), await graham.locator('.icount').textContent());
+  await reload(p); await p.setInputFiles('#ifile',['Baylor','Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
+  expect('after a reload the cleared case stays clear and the other case keeps its tick', await graham.locator('.inocombox:checked').count()===0 && await graham.locator('.icustom').count()===0 && await baylor.locator('.inocombox:checked').count()===1);
   await baylor.locator('.inocombox').first().uncheck();
   await graham.locator('.inocombox').nth(0).check(); await graham.locator('.inocombox').nth(2).check();
   expect('the ticks never go into the report text', !/No comment needed|handled/.test(await p.evaluate(()=>reportText())));
@@ -97,10 +114,10 @@ async function run(type){
     await p.click('#bpclose'); }
   // the ticks are kept for this counselor and case after the page is closed and opened again
   await reload(p); await p.setInputFiles('#ifile',['Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
-  expect('after a reload, the same counselor\'s No comment needed ticks are still there', await p.locator('.icase .inocombox:checked').count()===2 && await p.textContent('.icase .icount')===`2 of ${n} rows handled`, await p.textContent('.icase .icount'));
+  expect('after a reload with only the Graham PDF, its ticks are still there', await p.locator('.icase .inocombox:checked').count()===2 && await p.textContent('.icase .icount')===`2 of ${n} rows handled`, await p.textContent('.icase .icount'));
   expect('the golden PDFs are still kept after a reload', /6 golden PDFs kept/.test(await p.textContent('#igset')));
   await p.setInputFiles('#ifile',[path.join(FIX,'JD Graham.pdf')]); await ready(p);
-  expect('another counselor\'s report starts with no ticks', await p.locator('.icase .inocombox:checked').count()===0);
+  expect('another counselor\'s report starts with nothing marked', await p.locator('.icase .inocombox:checked').count()===0 && await p.locator('.icase .icustom').count()===0);
   await p.click('#igremove'); await p.waitForSelector('text=The golden PDFs were removed from this computer.');
   expect('Remove the copies clears them, and the Show both pages buttons go away', await p.locator('.ishow:not(.hidden)').count()===0 && await p.isVisible('#igchoose'));
   expect('no page errors', errs.length===0, errs.join(' | '));

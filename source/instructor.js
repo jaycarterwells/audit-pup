@@ -302,7 +302,7 @@ function renderInstructor(){
     '<div class="ibtns"><button type="button" class="choose" id="icopy">Copy report</button> <button type="button" class="choose" id="iletterbtn">Copy feedback letter</button></div></div>'+
     noticeHtml()+casesLine()+libraryLine()+'<div class="icopied hidden" id="icopied" role="status">Report copied.</div><pre class="iletter hidden" id="iletter" tabindex="0" aria-label="The feedback letter"></pre>';
   reportOrder().forEach(function(f,fi){
-    h+='<section class="icase">';
+    h+='<section class="icase" data-f="'+fi+'">';
     if(f.err){ h+='<h3>'+esc(f.name)+'</h3><p class="ierr">'+esc(f.err)+'</p></section>'; return; }
     var r=f.result, forms={};
     h+='<div class="ihead3"><h3>'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3>'+handledCountHtml(fi)+'</div><div class="ifile">'+esc(f.name)+'</div>';
@@ -328,6 +328,7 @@ function renderInstructor(){
     }
     h+=tsHtml(fi,f.caseId);
     h+='<div class="iacts"><button type="button" class="ilink iwrite" data-case="'+esc(f.caseId)+'">Write a comment for '+esc(caseShort(f.caseId))+'</button></div>';
+    h+=clearHtml();   /* Clear this review (review.js) */
     if(r.unreported.length){
       h+='<details class="iunrep"><summary>'+r.unreported.length+' unreported difference'+(r.unreported.length===1?'':'s')+'</summary><ul>';
       r.unreported.forEach(function(d){ h+='<li>'+esc(d.name)+' (p. '+d.page+'): '+esc(d.golden||'blank')+' / '+esc(d.student||'blank')+' <span class="irule">('+esc(ruleName(d.rule))+')</span></li>'; });

@@ -1,9 +1,9 @@
 /* ---------- Instructor review aids (architecture document, Appendix B; the lead instructor approved both, December 14) ----------
    No comment needed: a tick under each report row, so the instructor can mark a difference as looked at and fine. A row
    with the tick, or with a comment picked or written for it, is handled: dimmed, counted in the case heading, and hidden
-   by Hide handled rows. The ticks are kept in this browser by counselor and case, so they are still there when the
-   instructor comes back to the same counselor's returns later (the lead instructor, December 14). They never go into the
-   report text or the feedback letter.
+   by Hide handled rows. The whole review (ticks, comments, TS Notes checklist) is kept in this browser by counselor and
+   case, so it is all there when the instructor comes back to the same counselor's returns later (the lead instructor and
+   Carter, December 14). The ticks never go into the report text or the feedback letter.
    Show both pages: the real golden page and the counselor's page side by side, the row boxed on both, in a window over
    the report. The golden PDFs are picked once and kept in the browser's IndexedDB (Chrome, Edge and Safari all have it),
    checked against the golden data Audit Pup compares with (golden.json), and never sent anywhere.
@@ -11,45 +11,95 @@
    reportOrder, caseShort, caseOf, ...) and the page's (esc, ensurePdfjs, pickPdfs). */
 
 /* ----- No comment needed ----- */
-var HANDLED_KEY='auditpup.handled.v1', HANDLED_DAYS=200;   /* a tick older than a tax season is dropped */
+var REVIEW_KEY='auditpup.review.v1', REVIEW_DAYS=200;   /* a review not opened for longer than a tax season is dropped */
 /* what names a report row from one visit to the next: its kind and what it shows, never its place in the list */
 function handledKey(kind,x){ return kind==='r' ? JSON.stringify(['r',x.name,x.label||'',x.golden||'',x.student||'']) : JSON.stringify([kind,x.name]); }
-/* the counselor and case a tick belongs to: the initials in the file name, or the whole file name when it has none */
+/* the counselor and case a review belongs to: the initials in the file name, or the whole file name when it has none */
 function handledWho(f){ return (fileInitials(f.name,caseNames()) || 'file '+f.name)+'|'+f.caseId; }
-function handledAll(){ try{ var o=JSON.parse(localStorage.getItem(HANDLED_KEY)||'{}'); return o && typeof o==='object' ? o : {}; }catch(e){ return {}; } }
-function handledSave(all){
-  var old=Date.now()-HANDLED_DAYS*864e5;
-  Object.keys(all).forEach(function(w){ Object.keys(all[w]).forEach(function(k){ if(!(all[w][k]>old)) delete all[w][k]; }); if(!Object.keys(all[w]).length) delete all[w]; });
-  try{ localStorage.setItem(HANDLED_KEY,JSON.stringify(all)); }catch(e){}
+/* Everything the instructor marked for one counselor's case is kept in this browser (Carter, December 14: all of it, as
+   counselor mode keeps all of a counselor's progress): the No comment needed ticks, the comments ticked (with their words
+   as edited and their step), the comments written, and the TS Notes checklist. One record per counselor and case:
+   {at, ticks:[row key], picks:[{in, text, step, words}], written:[{in, step, words}], ts:{step: found|improve|missing}},
+   where "in" is the row's key, or "case" for the case's own comments. A few kilobytes per counselor. */
+function reviewAll(){ try{ var o=JSON.parse(localStorage.getItem(REVIEW_KEY)||'{}'); return o && typeof o==='object' ? o : {}; }catch(e){ return {}; } }
+function reviewSave(all){
+  var old=Date.now()-REVIEW_DAYS*864e5;
+  Object.keys(all).forEach(function(w){ if(!(all[w] && all[w].at>old)) delete all[w]; });
+  /* when the browser's storage is full, the reviews opened longest ago make room, never the one being saved */
+  for(;;){
+    try{ localStorage.setItem(REVIEW_KEY,JSON.stringify(all)); return; }catch(e){}
+    var ws=Object.keys(all).sort(function(a,b){ return all[a].at-all[b].at; }); if(ws.length<2) return;
+    delete all[ws[0]];
+  }
 }
-function handledSet(f,key,on){
-  var all=handledAll(), w=handledWho(f), m=all[w]||{};
-  if(on) m[key]=Date.now(); else delete m[key];
-  all[w]=m; handledSave(all);
+function secFile(sec){ return reportOrder()[+sec.dataset.f]; }
+function inOf(el){ var g=el.closest('tbody.igroup'); return g ? g.dataset.key : 'case'; }
+/* the section's marks as a record (null when nothing is marked) */
+function reviewOf(sec){
+  var r={at:Date.now(), ticks:[], picks:[], written:[], ts:{}};
+  Array.prototype.forEach.call(sec.querySelectorAll('tbody.igroup'),function(g){ if(g.querySelector('.inocombox:checked')) r.ticks.push(g.dataset.key); });
+  Array.prototype.forEach.call(sec.querySelectorAll('input.ipickbox:checked'),function(b){ var pk=b.closest('.ipick');
+    r.picks.push({in:inOf(pk), text:pk.querySelector('.itext').textContent, step:b.dataset.step, words:pk.querySelector('textarea').value}); });
+  Array.prototype.forEach.call(sec.querySelectorAll('.icustom'),function(d){ var t=d.querySelector('textarea').value;
+    if(t.trim()) r.written.push({in:inOf(d), step:d.querySelector('select').value, words:t}); });
+  Array.prototype.forEach.call(sec.querySelectorAll('.itsrow'),function(row){ var c=row.querySelector('input:checked'); if(c) r.ts[row.dataset.step]=c.value; });
+  return r.ticks.length||r.picks.length||r.written.length||Object.keys(r.ts).length ? r : null;
+}
+function reviewStore(sec){
+  var f=secFile(sec); if(!f || !f.caseId) return;
+  var all=reviewAll(), w=handledWho(f), r=reviewOf(sec);
+  if(r) all[w]=r; else delete all[w];
+  reviewSave(all);
+}
+/* a written comment box, put back where Write a comment puts it */
+function addWritten(sec,where,w){
+  var b=where==='case' ? sec.querySelector(':scope > .iacts > .iwrite') : (sec.querySelector('tbody.igroup[data-key="'+CSS.escape(where)+'"] .isug .iwrite'));
+  if(!b) return false;
+  var box=writeBox(b.dataset.case); b.parentNode.parentNode.insertBefore(box,b.parentNode.nextSibling);
+  var sel=box.querySelector('select'); if(Array.prototype.some.call(sel.options,function(o){ return o.value===w.step; })) sel.value=w.step;
+  box.querySelector('textarea').value=w.words;
+  var sug=box.closest('.isug'); if(sug) Array.prototype.forEach.call(sug.querySelectorAll('.iaddlib'),addLibLink);
+  return true;
+}
+/* put a kept review back on the report drawn for that counselor's case */
+function reviewRestore(sec,r){
+  (r.ticks||[]).forEach(function(k){ var g=sec.querySelector('tbody.igroup[data-key="'+CSS.escape(k)+'"]'); if(g) g.querySelector('.inocombox').checked=true; });
+  (r.picks||[]).forEach(function(p){
+    var box=p.in==='case' ? sec.querySelector('.iother') : sec.querySelector('tbody.igroup[data-key="'+CSS.escape(p.in)+'"]'); if(!box) return;
+    var pk=Array.prototype.filter.call(box.querySelectorAll('.ipick'),function(x){ return x.querySelector('.itext').textContent===p.text && !x.querySelector('.ipickbox').checked; })[0];
+    /* a comment the library no longer has stays as a written comment, so nothing the instructor wrote is lost */
+    if(!pk){ addWritten(sec,p.in,{step:p.step, words:p.words}); return; }
+    var b=pk.querySelector('.ipickbox'), sel=pk.querySelector('.istepsel');
+    b.checked=true; pk.classList.add('on'); pk.querySelector('textarea').classList.remove('hidden'); pk.querySelector('textarea').value=p.words;
+    if(sel && Array.prototype.some.call(sel.options,function(o){ return o.value===p.step; })){ sel.value=p.step; b.dataset.step=p.step; }
+    var more=pk.closest('details'); if(more) more.open=true; });
+  (r.written||[]).forEach(function(w){ addWritten(sec,w.in,w); });
+  Object.keys(r.ts||{}).forEach(function(st){ var row=sec.querySelector('.itsrow[data-step="'+CSS.escape(st)+'"]'), c=row && row.querySelector('input[value="'+CSS.escape(r.ts[st])+'"]'); if(c) c.checked=true; });
 }
 function handledCountHtml(fi){ return '<span class="icount" data-f="'+fi+'" role="status"></span>'; }
-function hideHandledHtml(fi){ return '<div class="ihiderow"><label class="ihide"><input type="checkbox" class="ihidebox" data-f="'+fi+'"> Hide handled rows</label>'+
-  ' <span class="iclear hidden"><button type="button" class="ilink iclearbtn">Clear the ticks</button></span></div>'; }
-/* Clear the ticks (Carter, December 14): every No comment needed tick of this counselor's case, after a yes or no question.
-   Comments ticked or written stay. */
+function hideHandledHtml(fi){ return '<div class="ihiderow"><label class="ihide"><input type="checkbox" class="ihidebox" data-f="'+fi+'"> Hide handled rows</label></div>'; }
+var CLEAR_BTN='<button type="button" class="ilink iclearbtn">Clear this review</button>';
+function clearHtml(){ return '<div class="iclear hidden">'+CLEAR_BTN+'</div>'; }
+/* Clear this review (Carter, December 14): everything marked for this counselor's case, after a yes or no question */
 function clearAsk(sec){
-  var span=sec.querySelector('.iclear'), name=caseShort(reportOrder()[+sec.querySelector('tbody.igroup').dataset.f].caseId);
-  span.innerHTML='<span class="iclearask" role="alert">Clear every <b>No comment needed</b> tick for '+esc(name)+'?</span> '+
-    '<button type="button" class="ilink iclearyes">Clear the ticks</button> <button type="button" class="ilink iclearno">Keep them</button>';
+  var span=sec.querySelector('.iclear'), name=caseShort(secFile(sec).caseId);
+  span.innerHTML='<span class="iclearask" role="alert">Clear everything you marked for '+esc(name)+': No comment needed, the comments ticked or written, and the TS Notes checklist?</span> '+
+    '<button type="button" class="ilink iclearyes">Clear it</button> <button type="button" class="ilink iclearno">Keep it</button>';
   span.querySelector('.iclearno').focus();
 }
-function clearReset(sec){ sec.querySelector('.iclear').innerHTML='<button type="button" class="ilink iclearbtn">Clear the ticks</button>'; }
-function clearTicks(sec){
-  var f=reportOrder()[+sec.querySelector('tbody.igroup').dataset.f], all=handledAll();
-  delete all[handledWho(f)]; handledSave(all);
-  Array.prototype.forEach.call(sec.querySelectorAll('.inocombox'),function(b){ b.checked=false; });
+function clearReset(sec){ sec.querySelector('.iclear').innerHTML=CLEAR_BTN; }
+function clearReview(sec){
+  var all=reviewAll(); delete all[handledWho(secFile(sec))]; reviewSave(all);
+  Array.prototype.forEach.call(sec.querySelectorAll('.inocombox, input.ipickbox, .itsrow input'),function(b){ b.checked=false; });
+  Array.prototype.forEach.call(sec.querySelectorAll('.ipick'),function(pk){ pk.classList.remove('on'); var t=pk.querySelector('textarea'); t.classList.add('hidden'); t.value=pk.querySelector('.itext').textContent; });
+  Array.prototype.forEach.call(sec.querySelectorAll('.icustom'),function(d){ var sug=d.closest('.isug'); d.remove(); if(sug) Array.prototype.forEach.call(sug.querySelectorAll('.iaddlib'),addLibLink); });
   clearReset(sec); updateHandled(sec);
-  var h=sec.querySelector('.ihidebox'); if(h) h.focus();
+  var h=sec.querySelector('.ihidebox')||sec.querySelector('h3'); if(h && h.focus) h.focus();
 }
 instrReport.addEventListener('click',function(e){
   var t=e.target, sec=t.closest ? t.closest('.icase') : null; if(!sec || !t.classList) return;
   if(t.classList.contains('iclearbtn')) clearAsk(sec);
-  else if(t.classList.contains('iclearyes')) clearTicks(sec);
+  else if(t.classList.contains('iclearyes')) clearReview(sec);
   else if(t.classList.contains('iclearno')){ clearReset(sec); sec.querySelector('.iclearbtn').focus(); }
 });
 function reviewActionsHtml(){
@@ -64,31 +114,28 @@ function groupHandled(g){
 function updateHandled(sec){
   var gs=sec.querySelectorAll('tbody.igroup'), n=0;
   Array.prototype.forEach.call(gs,function(g){ var on=groupHandled(g); g.classList.toggle('handled',on); if(on) n++; });
-  var c=sec.querySelector('.icount'); if(!c) return;
-  c.textContent=n+' of '+gs.length+' row'+(gs.length===1?'':'s')+' handled';
-  c.classList.toggle('all',n===gs.length);
-  /* Clear the ticks shows while the case has a No comment needed tick */
-  var cl=sec.querySelector('.iclear'); if(cl && !cl.querySelector('.iclearask')) cl.classList.toggle('hidden',!sec.querySelector('.inocombox:checked'));
+  var c=sec.querySelector('.icount');
+  if(c){ c.textContent=n+' of '+gs.length+' row'+(gs.length===1?'':'s')+' handled'; c.classList.toggle('all',n===gs.length); }
+  /* Clear this review shows while the case has anything marked */
+  var cl=sec.querySelector('.iclear'); if(cl && !cl.querySelector('.iclearask')) cl.classList.toggle('hidden',!reviewOf(sec));
 }
-/* after the report is drawn: put back the ticks kept for this counselor, then count */
+/* after the report is drawn: put back each case's kept review, then count */
 function applyHandled(){
-  var order=reportOrder(), all=handledAll();
+  var all=reviewAll();
   Array.prototype.forEach.call(instrReport.querySelectorAll('.icase'),function(sec){
-    var g0=sec.querySelector('tbody.igroup'); if(!g0) return;
-    var f=order[+g0.dataset.f], kept=f ? all[handledWho(f)]||{} : {};
-    Array.prototype.forEach.call(sec.querySelectorAll('tbody.igroup'),function(g){ if(kept[g.dataset.key]) g.querySelector('.inocombox').checked=true; });
+    var f=secFile(sec); if(!f || !f.caseId) return;
+    if(all[handledWho(f)]) reviewRestore(sec,all[handledWho(f)]);
     updateHandled(sec);
   });
   showBothButtons();
 }
-function onHandledChange(e){
-  var t=e.target, sec=t.closest ? t.closest('.icase') : null; if(!sec) return;
+function onReviewChange(e){
+  var t=e.target, sec=t.closest ? t.closest('.icase') : null; if(!sec || !t.classList) return;
   if(t.classList.contains('ihidebox')){ sec.classList.toggle('hidehandled',t.checked); return; }
-  if(t.classList.contains('inocombox')){ var g=t.closest('tbody.igroup'), f=reportOrder()[+g.dataset.f]; if(f) handledSet(f,g.dataset.key,t.checked); }
-  if(t.classList.contains('inocombox') || t.classList.contains('ipickbox') || t.classList.contains('ictext')) updateHandled(sec);
+  reviewStore(sec); updateHandled(sec);
 }
-instrReport.addEventListener('change',onHandledChange);
-instrReport.addEventListener('input',function(e){ if(e.target.classList && e.target.classList.contains('ictext')) onHandledChange(e); });
+instrReport.addEventListener('change',onReviewChange);
+instrReport.addEventListener('input',onReviewChange);
 
 /* ----- the golden PDFs kept in this browser (IndexedDB): 'pdfs' holds each file's bytes, 'meta' its name and the golden
    data it matched, keyed like GOLDEN_DATA ('graham', 'graham:itemized') ----- */
