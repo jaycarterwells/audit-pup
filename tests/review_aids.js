@@ -56,6 +56,20 @@ async function run(type){
   await graham.locator('.ihidebox').check();
   expect('Hide handled rows leaves only the rows still to decide', await graham.locator('tbody.igroup:visible').count()===n-2-picked);
   await graham.locator('.ihidebox').uncheck();
+  expect('Clear the ticks shows once the case has a tick', await graham.locator('.iclearbtn').isVisible() && await baylor.locator('.iclearbtn').isHidden());
+  await graham.locator('.iclearbtn').click();
+  expect('Clear the ticks asks first, naming the case', /Clear every No comment needed tick for Graham\?/.test(await graham.locator('.iclearask').textContent()));
+  await graham.locator('.iclearno').click();
+  expect('Keep them leaves every tick', await graham.locator('.inocombox:checked').count()===2);
+  await baylor.locator('.inocombox').first().check();
+  await graham.locator('.iclearbtn').click(); await graham.locator('.iclearyes').click();
+  expect('Clear the ticks clears that case\'s No comment needed ticks only; comments ticked and the other case stay',
+    await graham.locator('.inocombox:checked').count()===0 && await graham.locator('.ipickbox:checked').count()===picked && await baylor.locator('.inocombox:checked').count()===1 &&
+    await graham.locator('.icount').textContent()===`${picked} of ${n} rows handled`, await graham.locator('.icount').textContent());
+  await reload(p); await p.setInputFiles('#ifile',['Baylor','Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
+  expect('after a reload the cleared case has no ticks and the other case keeps its tick', await graham.locator('.inocombox:checked').count()===0 && await baylor.locator('.inocombox:checked').count()===1);
+  await baylor.locator('.inocombox').first().uncheck();
+  await graham.locator('.inocombox').nth(0).check(); await graham.locator('.inocombox').nth(2).check();
   expect('the ticks never go into the report text', !/No comment needed|handled/.test(await p.evaluate(()=>reportText())));
   // Show both pages
   const row=graham.locator('tbody.igroup[data-kind="r"]').first();

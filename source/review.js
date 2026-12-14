@@ -28,7 +28,30 @@ function handledSet(f,key,on){
   all[w]=m; handledSave(all);
 }
 function handledCountHtml(fi){ return '<span class="icount" data-f="'+fi+'" role="status"></span>'; }
-function hideHandledHtml(fi){ return '<label class="ihide"><input type="checkbox" class="ihidebox" data-f="'+fi+'"> Hide handled rows</label>'; }
+function hideHandledHtml(fi){ return '<div class="ihiderow"><label class="ihide"><input type="checkbox" class="ihidebox" data-f="'+fi+'"> Hide handled rows</label>'+
+  ' <span class="iclear hidden"><button type="button" class="ilink iclearbtn">Clear the ticks</button></span></div>'; }
+/* Clear the ticks (Carter, December 14): every No comment needed tick of this counselor's case, after a yes or no question.
+   Comments ticked or written stay. */
+function clearAsk(sec){
+  var span=sec.querySelector('.iclear'), name=caseShort(reportOrder()[+sec.querySelector('tbody.igroup').dataset.f].caseId);
+  span.innerHTML='<span class="iclearask" role="alert">Clear every <b>No comment needed</b> tick for '+esc(name)+'?</span> '+
+    '<button type="button" class="ilink iclearyes">Clear the ticks</button> <button type="button" class="ilink iclearno">Keep them</button>';
+  span.querySelector('.iclearno').focus();
+}
+function clearReset(sec){ sec.querySelector('.iclear').innerHTML='<button type="button" class="ilink iclearbtn">Clear the ticks</button>'; }
+function clearTicks(sec){
+  var f=reportOrder()[+sec.querySelector('tbody.igroup').dataset.f], all=handledAll();
+  delete all[handledWho(f)]; handledSave(all);
+  Array.prototype.forEach.call(sec.querySelectorAll('.inocombox'),function(b){ b.checked=false; });
+  clearReset(sec); updateHandled(sec);
+  var h=sec.querySelector('.ihidebox'); if(h) h.focus();
+}
+instrReport.addEventListener('click',function(e){
+  var t=e.target, sec=t.closest ? t.closest('.icase') : null; if(!sec || !t.classList) return;
+  if(t.classList.contains('iclearbtn')) clearAsk(sec);
+  else if(t.classList.contains('iclearyes')) clearTicks(sec);
+  else if(t.classList.contains('iclearno')){ clearReset(sec); sec.querySelector('.iclearbtn').focus(); }
+});
 function reviewActionsHtml(){
   return '<tr class="iactrow"><td colspan="4"><label class="inocom"><input type="checkbox" class="inocombox"> No comment needed</label>'+
     ' <button type="button" class="choose ishow hidden">Show both pages</button></td></tr>';
@@ -44,6 +67,8 @@ function updateHandled(sec){
   var c=sec.querySelector('.icount'); if(!c) return;
   c.textContent=n+' of '+gs.length+' row'+(gs.length===1?'':'s')+' handled';
   c.classList.toggle('all',n===gs.length);
+  /* Clear the ticks shows while the case has a No comment needed tick */
+  var cl=sec.querySelector('.iclear'); if(cl && !cl.querySelector('.iclearask')) cl.classList.toggle('hidden',!sec.querySelector('.inocombox:checked'));
 }
 /* after the report is drawn: put back the ticks kept for this counselor, then count */
 function applyHandled(){
