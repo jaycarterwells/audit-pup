@@ -27,7 +27,7 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 * Library Repeats Matched Better
   Symptom: A comment added with Add to library was called much like a library comment for another step, form, or box, and the yellow box could not be cleared without deleting a comment the instructors wanted.
   Cause: The repeat check compared only the words of the two comments.
-  Fix: A comment is called a repeat only when the case, the step, and the form match too.
+  Fix: A comment in the library is called a repeat only when the case, the step, and the form match too. Add to library, which does not know the step yet, asks only about a comment on the same form.
 * Return Summary Compared Whole
   Symptom: When a counselor's Return summary left out a few lines, such as the direct deposit lines, many rows after them paired the wrong lines, until the report reached the forms.
   Cause: The Return summary runs on from page to page, but Audit Pup compared it one page at a time, so every line that moved to the next page looked missing on one page and extra on the other.

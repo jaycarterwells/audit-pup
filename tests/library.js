@@ -273,3 +273,9 @@ expect('step R2 sorts after R and before S', E.stepOrder('R')<E.stepOrder('R2') 
   for(const [c,name] of [['Graham','Simplified Method Worksheet'],['Baylor','FTB 8455'],['Kent','FTB 3853']])
     expect(`${c}: a missing or extra ${name} page is offered the instructors' comment filed under it (December 14)`, (E.suggestionsFor(built,c,{name, label:'Whole page', golden:'', student:''}).top||[]).length>0);
   expect('an occupation comment is offered on the occupation row', (E.suggestionsFor({comments:[{id:1, caseName:'Graham', step:'A', form:'Form 1040', line:'Occupation', comment:'Enter the occupation as the problem gives it.'}]},'Graham',occ).top||[]).length===1); }
+// Add to library knows the form but not the step yet (the instructor picks it in the Google Form): any step of that form is
+// a repeat, so the warning still asks (PR 35's page test)
+{ const t='See answer sheet page 3, Note N7. Line 7 should be $921; your return has $970. This comes from entering $10,000 on the Taxes You Paid screen.';
+  const m=E.similarComment(built.comments,'Parks',t,null,'Schedule A');
+  expect('a step not known yet matches any step of the same form', !!m && m.step==='L', m && m.step);
+  expect('a step not known yet still needs the same form', !E.similarComment(built.comments,'Parks',t,null,'Form 1040')); }

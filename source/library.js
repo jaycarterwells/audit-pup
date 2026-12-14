@@ -205,9 +205,11 @@ function libSet(t){ var o={}; String(t).split(' ').forEach(function(w){ o[w]=1; 
 function libWordSet(t){ var o={}; String(t||'').toLowerCase().replace(/[^a-z0-9$ ]+/g,' ').split(/\s+/).forEach(function(w){ if((w.length>=3 || /\d/.test(w)) && w.charAt(0)!=='$' && !/^x{3,}$/.test(w) && !(LIB_COMMON && LIB_COMMON[w])) o[w]=1; }); return o; }
 function libSimilarity(a,b){ var A=libWordSet(a), B=libWordSet(b), na=Object.keys(A).length, nb=Object.keys(B).length, n=0;
   if(!na || !nb) return 0; Object.keys(A).forEach(function(w){ if(B[w]) n++; }); return n/(na+nb-n); }
+/* step or form null (not known yet: Add to library fills in the form and line, and the instructor picks the step in the
+   Google Form) matches any; a blank step or form ('') matches only a blank one. */
 function similarComment(comments, caseName, text, step, form){
   var best=null, score=0.7, same=function(a,b){ return String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase(); };
-  comments.forEach(function(o){ if(o.caseName!==caseName || !same(o.step,step) || !same(o.form,form)) return;
+  comments.forEach(function(o){ if(o.caseName!==caseName || (step!=null && !same(o.step,step)) || (form!=null && !same(o.form,form))) return;
     var x=libSimilarity(text,o.comment); if(x>=score){ score=x; best=o; } });
   return best;
 }
