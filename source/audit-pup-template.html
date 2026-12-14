@@ -290,12 +290,16 @@
   /* Instructor mode */
   .ihead-row{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
   .ihead-row h2{font-family:"Bitter",Georgia,serif; font-weight:800; font-size:24px; margin:0}
-  .ilead{margin:8px 0 14px}
+  .ilead{margin:4px 0 8px}
   .ihdr{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px}
   .iwho{font-weight:700; font-size:19px}
   .isub,.ifile,.irule{color:var(--muted); font-size:15px}
   .icopied{color:var(--pass); font-weight:700; margin-top:6px}
-  .icase{border-top:1px solid var(--border); margin-top:16px; padding-top:12px}
+  /* each case starts with a gold banner and a wide gap, so five cases are easy to tell apart (Carter, December 14) */
+  .icase{margin-top:44px}
+  .icase .ihead3{background:var(--gold-lt); border:2px solid var(--gold); border-left-width:12px; border-radius:10px; padding:8px 14px; margin-bottom:6px}
+  .icase .ihead3 .icount{background:var(--surface)}
+  .icase h3:focus{outline:3px solid var(--text); outline-offset:3px}
   .icase h3{font-family:"Bitter",Georgia,serif; font-size:19px; margin:0 0 2px}
   .itable{overflow-x:auto; margin-top:10px}
   .itable table{border-collapse:collapse; width:100%; font-size:15.5px}
@@ -373,11 +377,18 @@
   tbody.igroup.handled tr.idiff td{font-weight:400}
   tbody.igroup.handled img.ispot{opacity:.45}
   .icase.hidehandled tbody.igroup.handled{display:none}
-  .igset{border:2px solid var(--gold); border-radius:14px; background:var(--surface-2); padding:10px 16px 12px; margin:0 0 14px}
+  .igset{border:1px solid var(--border); border-radius:10px; background:var(--surface-2); padding:6px 12px; margin:0 0 12px}
+  .igrow{display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap}
+  .igrow p{margin:0; flex:1 1 420px}
+  .ichips{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px}
+  .ichips:empty{display:none}
+  .ichip{font:inherit; font-size:15.5px; font-weight:700; min-height:40px; padding:4px 14px; border-radius:999px; cursor:pointer;
+    background:var(--gold-lt); color:var(--text); border:1px solid var(--gold)}
+  .ichip.all{background:var(--pass-bg); color:var(--pass); border-color:var(--pass-bd)}
+  .itotal{color:var(--muted); font-size:15.5px}
   .igset:empty{display:none}
   .igset h3{font-family:"Bitter",Georgia,serif; font-size:19px; margin:0 0 4px}
   .igset p{margin:4px 0}
-  .igbtns{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:6px}
   .igsafe{color:var(--muted); font-size:15.5px}
   .igkept{color:var(--pass); font-weight:700}
   .igok{margin-top:6px; font-size:15.5px}
@@ -557,7 +568,7 @@
   <!-- Instructor mode (instructor.js): a counselor's final PDFs compared with the golden files -->
   <div class="card hidden" id="instructor">
     <div class="ihead-row"><h2 id="ihead" tabindex="-1">Instructor mode</h2><span class="ilinks"><a class="linkbtn" href="https://github.com/jaycarterwells/audit-pup/blob/main/docs/instructor-guide.md" target="_blank" rel="noopener">Instructor Guide</a> <button type="button" class="linkbtn" id="ileave">Leave instructor mode</button></span></div>
-    <p class="ilead">Drop one counselor's Quality Review PDFs, up to 5 (one per case). Each one is compared with that case's golden file.</p>
+    <p class="ilead">Drop one counselor's Quality Review PDFs (up to 5) to compare each with its case's golden file.</p>
     <div class="stepwarn updatebox hidden" id="iupdate" role="alert"></div>
     <div class="igset" id="igset"></div>
     <div class="drop" id="idrop">

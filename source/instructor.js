@@ -280,8 +280,9 @@ function askNewReport(files,oldWho,newWho,had){
 function casesLine(){
   var have={}; instrFiles.forEach(function(f){ if(f.caseId) have[caseShort(f.caseId)]=1; });
   var all=caseNames().slice().sort(), inn=all.filter(function(c){ return have[c]; }), out=all.filter(function(c){ return !have[c]; });
-  return '<div class="icases" id="icases">Cases in this report: <b>'+(inn.length?esc(listWords(inn)):'none')+'</b> ('+inn.length+' of '+all.length+').'+
-    (out.length?' Not added yet: '+esc(listWords(out))+'.':'')+'</div>';
+  /* the review summary buttons go in #ichips (review.js, updateReviewSummary) */
+  return '<div class="icases" id="icases"><span id="icasestext">Cases in this report: <b>'+(inn.length?esc(listWords(inn)):'none')+'</b> ('+inn.length+' of '+all.length+').'+
+    (out.length?' Not added yet: '+esc(listWords(out))+'.':'')+'</span><div class="ichips" id="ichips" role="status"></div></div>';
 }
 function listWords(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
 function noticeHtml(){
@@ -305,7 +306,7 @@ function renderInstructor(){
     h+='<section class="icase" data-f="'+fi+'">';
     if(f.err){ h+='<h3>'+esc(f.name)+'</h3><p class="ierr">'+esc(f.err)+'</p></section>'; return; }
     var r=f.result, forms={};
-    h+='<div class="ihead3"><h3>'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3>'+handledCountHtml(fi)+'</div><div class="ifile">'+esc(f.name)+'</div>';
+    h+='<div class="ihead3"><h3 tabindex="-1">'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3>'+handledCountHtml(fi)+'</div><div class="ifile">'+esc(f.name)+'</div>';
     if(f.goldenChoices>1) h+='<div class="ifile igolden">'+esc(goldenLine(f))+'</div>';
     if(r.unidentified.length) h+='<div class="ireview iunknown" role="note"><b>'+unknownTitle(r)+'</b> '+esc(unknownText(r))+'</div>';
     if(r.missingPages.length||r.extraPages.length||r.rows.length){
@@ -375,7 +376,7 @@ instrReport.addEventListener('change',refreshAddLib);
 /* the report as plain text, for notes or an email */
 function reportText(){
   var s=studentLine(), out=['Audit Pup Instructor report','Counselor: '+s.who+(s.printed.length?' (printed '+s.printed.join(', ')+')':''),
-    document.getElementById('icases') ? document.getElementById('icases').textContent : '',''];
+    document.getElementById('icasestext') ? document.getElementById('icasestext').textContent : '',''];   /* not the review summary */
   reportOrder().forEach(function(f){
     if(f.err){ out.push(f.name+': '+f.err,''); return; }
     var r=f.result; out.push(caseShort(f.caseId)+': '+caseHeadline(r)); if(f.goldenChoices>1) out.push(goldenLine(f));

@@ -17,13 +17,15 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 * No comment needed: each row of the report has a No comment needed tick. A row with the tick, or with a comment ticked or written for it, is grayed as a whole and counted beside the case heading (for example "3 of 41 rows reviewed"), and Hide reviewed rows shows only the rows still to decide. The ticks never go into the copied report or the feedback letter.
 * The review is kept: everything an instructor marks (No comment needed ticks, comments ticked or written, and the TS Notes checklist) is kept in the browser for that counselor and case, so it is all back when the same counselor's PDF is dropped again later, on the rows that still show the same difference. Clear this review clears one case, after a question.
 * Show both pages: opens the real golden page and the counselor's page side by side in a window over the report, with the row boxed in gold on the golden page and in red on the counselor's. Previous row and Next row move through the case without closing it, and each page can be scrolled and zoomed.
-* Golden files on this computer: a box on the Instructor screen to pick the golden PDFs once. Audit Pup checks that each one is the golden return it compares with, keeps a copy in the browser's storage on that computer (never sent anywhere), and asks for a new PDF when a golden file changes (Replace golden PDFs). It works the same in Chrome, Edge and Safari.
+* Golden PDFs: a one-line box on the Instructor screen to pick the golden PDFs once. Audit Pup checks that each one is the golden return it compares with and remembers it in the browser (never sent anywhere; the instructor's own files are never moved or changed), names any still to pick, and asks for one again when a golden file changes. It works the same in Chrome, Edge and Safari.
+* Review summary: under the cases in the report, one button per case shows its rows reviewed (for example "Baylor: 3 of 17 reviewed", green when done) and goes to that case, followed by the total for the counselor.
 
 ### Changed
 
 #### For Instructors
 
 * The Instructor link at the bottom of the page is now an outlined button, Instructor mode, so it is clear that it is a button.
+* Each case in the report starts with a gold banner and more space above it, so the cases are easy to tell apart, and the top of the Instructor screen is shorter (a one-line introduction and a one-line golden PDFs box).
 
 ### Fixed
 

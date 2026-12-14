@@ -179,7 +179,7 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
     !asked && new RegExp('^This copy of Audit Pup was opened from a file on this computer, and Google lets only the Audit Pup website read the comment library\\. Using '+LIBV+', (saved in this browser|built into this version of Audit Pup), which may be out of date\\. Open Instructor mode on the website for the latest comments\\.$').test((await p3.textContent('.iwarn:not(.inewlib)')).trim()), await p3.textContent('.iwarn:not(.inewlib)'));
   // one report is one counselor (Carter, December 8): files dropped one at a time add to it while their initials match;
   // other initials start a new report and say what the cleared one had; one drop with two counselors' files says so
-  const st=async()=>p3.evaluate(()=>({who:document.querySelector('.iwho').textContent, cases:document.querySelector('#icases').textContent,
+  const st=async()=>p3.evaluate(()=>({who:document.querySelector('.iwho').textContent, cases:document.querySelector('#icasestext').textContent,
     fresh:(document.querySelector('.inew')||{}).textContent||'', mixed:(document.querySelector('.imixed')||{}).textContent||'', heads:document.querySelectorAll('.icase h3').length}));
   await p3.setInputFiles('#ifile',[path.join(JD,'JD Quinn.pdf')]); await reportReady(p3);
   let s1=await st();

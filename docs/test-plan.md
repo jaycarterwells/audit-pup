@@ -34,7 +34,7 @@ All tests are in `tests/`. Page tests open the built page (`source/tax-aide-quin
 
 | Test | What it proves |
 | --- | --- |
-| `lint.js` | ESLint (recommended rules) over all JavaScript: the engine, the case files, the page's own script taken out of the template, the tools, and the tests. Names shared between the page files are collected from the files, so a misspelled name is an error. |
+| `lint.js` | ESLint (recommended rules) over all JavaScript: the engine, the case files, the page's own script taken out of the template, the tools, and the tests. Names shared between the page files are collected from the files, so a misspelled name is an error, and a top-level function defined in two page files (one silently replacing the other) fails. |
 | `style_check.js` | No em dashes and no double hyphens used as dashes in any text file (rule 6). |
 | `html_check.js` | html-validate (recommended rules) on the built page. Two intended exceptions are marked in the page with their reasons. |
 | `hints_doc.js` | `docs/hints.md`, the hints page for expert review, matches every hint in the case files. |

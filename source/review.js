@@ -118,7 +118,25 @@ function updateHandled(sec){
   if(c){ c.textContent=n+' of '+gs.length+' row'+(gs.length===1?'':'s')+' reviewed'; c.classList.toggle('all',n===gs.length); }
   /* Clear this review shows while the case has anything marked */
   var cl=sec.querySelector('.iclear'); if(cl && !cl.querySelector('.iclearask')) cl.classList.toggle('hidden',!reviewOf(sec));
+  updateReviewSummary();
 }
+/* the live summary at the top (Carter, December 14): each case's rows reviewed, a button that goes to the case, and the total */
+function updateReviewSummary(){
+  var box=document.getElementById('ichips'); if(!box) return;
+  var h='', tn=0, tall=0;
+  Array.prototype.forEach.call(instrReport.querySelectorAll('.icase'),function(sec){
+    var f=secFile(sec); if(!f || !f.caseId) return;
+    var gs=sec.querySelectorAll('tbody.igroup'), n=sec.querySelectorAll('tbody.igroup.handled').length; tn+=n; tall+=gs.length;
+    h+='<button type="button" class="ichip'+(n===gs.length?' all':'')+'" data-f="'+sec.dataset.f+'">'+(n===gs.length?'&#10003; ':'')+esc(caseShort(f.caseId))+': '+
+      (gs.length ? n+' of '+gs.length+' reviewed' : 'nothing to review')+'</button> ';
+  });
+  box.innerHTML=h+'<span class="itotal">In all: '+tn+' of '+tall+' row'+(tall===1?'':'s')+' reviewed.</span>';
+}
+instrReport.addEventListener('click',function(e){
+  var b=e.target.closest ? e.target.closest('.ichip') : null; if(!b) return;
+  var sec=instrReport.querySelector('.icase[data-f="'+b.dataset.f+'"]'), hd=sec && sec.querySelector('h3'); if(!hd) return;
+  sec.scrollIntoView({block:'start'}); hd.focus({preventScroll:true});
+});
 /* after the report is drawn: put back each case's kept review, then count */
 function applyHandled(){
   var all=reviewAll();
@@ -177,18 +195,17 @@ function goldBox(){
   var keys=goldKeys(), ok=keys.filter(goldOk), stale=keys.filter(function(k){ return goldMeta[k] && !goldOk(k); }), none=keys.filter(function(k){ return !goldMeta[k]; });
   var note=goldNote ? '<div class="'+(goldNote.bad?'iwarn':'igok')+'" role="status">'+goldNote.html+'</div>' : '';
   var input='<input type="file" id="igfile" accept="application/pdf,.pdf" multiple class="hidden">';
+  /* Carter, December 14: the PDFs are "remembered in this browser" (a copy in the browser's own storage; the instructor's
+     files are never moved or changed), one line with one Pick golden PDFs button at the right */
+  var btn='<button type="button" class="choose" id="igchoose">Pick golden PDFs</button>', h;
   if(!ok.length && !stale.length){
-    box.innerHTML='<h3>Golden files on this computer (optional)</h3><p>Pick the golden PDFs once, and each row gets a <b>Show both pages</b> button that opens the real golden page next to the counselor\'s page.</p>'+
-      '<div class="igbtns"><button type="button" class="choose" id="igchoose">Choose golden PDFs</button> <span class="igsafe">Audit Pup keeps a copy on this computer only. It never sends them anywhere.</span></div>'+note+input;
+    h='<p><b>Golden PDFs (optional):</b> pick them once and every row gets a <b>Show both pages</b> button. <span class="igsafe">They are remembered in this browser only and never sent anywhere.</span></p>';
   } else {
-    var h='<h3>Golden files on this computer</h3>';
-    if(ok.length) h+='<p><span class="igkept">&#10003; '+ok.length+' golden PDF'+(ok.length===1?'':'s')+' kept</span>: '+esc(listWords(ok.map(goldName)))+', '+(ok.length===1?'the version':'each the version')+' Audit Pup compares with.</p>';
-    if(stale.length) h+='<div class="iwarn" role="status">'+esc(listWords(stale.map(goldName)))+': the golden file Audit Pup compares with has changed since '+(stale.length===1?'this copy was':'these copies were')+' kept. Choose the new golden PDF'+(stale.length===1?'':'s')+' to use Show both pages for '+(stale.length===1?'it':'them')+'.</div>';
-    if(none.length) h+='<p class="igsafe">Not kept: '+esc(listWords(none.map(goldName)))+'.</p>';
-    /* Replace golden PDFs picks new ones; there is no remove button (Carter, December 14: it read as deleting the
-       instructor's own files) */
-    box.innerHTML=h+note+'<div class="igbtns"><button type="button" class="choose" id="igchoose">Replace golden PDFs</button></div>'+input;
+    h='<p><span class="igkept">&#10003; Golden PDFs: '+(ok.length===keys.length ? 'all '+keys.length : ok.length+' of '+keys.length)+' remembered in this browser.</span>'+
+      (none.length ? ' Still to pick: '+esc(listWords(none.map(goldName)))+'.' : '')+'</p>';
   }
+  if(stale.length) h+='<div class="iwarn" role="status">Pick again: '+esc(listWords(stale.map(goldName)))+'. The golden file Audit Pup compares with has changed in this version.</div>';
+  box.innerHTML='<div class="igrow">'+h+btn+'</div>'+note+input;
   var inp=document.getElementById('igfile');
   document.getElementById('igchoose').addEventListener('click',function(){ pickPdfs(inp,true,goldAdd); });
   inp.addEventListener('change',function(e){ var fs=Array.prototype.slice.call(e.target.files||[]); try{ e.target.value=''; }catch(x){} if(fs.length) goldAdd(fs); });

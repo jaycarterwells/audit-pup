@@ -30,16 +30,15 @@ async function run(type){
   expect('the footer has an outlined Instructor mode button', btn.text==='Instructor mode' && btn.cls==='outbtn' && btn.border==='solid', JSON.stringify(btn));
   await p.click('#instrlink'); await p.fill('#pcinput','AARP'); await p.click('#pcform button[type=submit]');
   await p.waitForSelector('#igchoose');
-  expect('the setup box asks for the golden PDFs once, and says they stay on this computer',
-    /Golden files on this computer \(optional\)/.test(await p.textContent('#igset')) && /never sends them anywhere/.test(await p.textContent('#igset')));
+  expect('the setup box asks for the golden PDFs once, and says they stay in this browser',
+    /Golden PDFs \(optional\)/.test(await p.textContent('#igset')) && /remembered in this browser only and never sent anywhere/.test(await p.textContent('#igset')) && await p.textContent('#igchoose')==='Pick golden PDFs');
   // a counselor's return is not a golden file
   await p.setInputFiles('#igfile',[path.join(FIX,'JD Quinn.pdf')]);
   await p.waitForFunction(()=>/JD Quinn\.pdf is a Quinn return, but not the golden file/.test(document.getElementById('igset').textContent),null,{timeout:60000});
   expect('a counselor\'s return picked as a golden PDF is refused and named', true);
   await p.setInputFiles('#igfile',GOLDEN);
-  await p.waitForFunction(()=>/6 golden PDFs kept/.test(document.getElementById('igset').textContent),null,{timeout:120000});
-  expect('the six golden PDFs are kept: Baylor, Graham, Graham itemized, Kent, Parks and Quinn',
-    /6 golden PDFs kept: Baylor, Graham, Graham itemized, Kent, Parks and Quinn, each the version Audit Pup compares with\./.test(await p.textContent('#igset')), await p.textContent('#igset'));
+  await p.waitForFunction(()=>/Golden PDFs: all 6 remembered in this browser\./.test(document.getElementById('igset').textContent),null,{timeout:120000});
+  expect('all six golden PDFs are remembered, with nothing still to pick', !/Still to pick/.test(await p.textContent('#igset')), await p.textContent('#igset'));
   await p.screenshot({path:path.join(OUT,type+'_review_setup.png')});
   await p.setInputFiles('#ifile',['Baylor','Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
   const graham=p.locator('.icase',{hasText:'EF Graham.pdf'}), baylor=p.locator('.icase',{hasText:'EF Baylor.pdf'});
@@ -56,6 +55,12 @@ async function run(type){
   await graham.locator('.ihidebox').check();
   expect('Hide reviewed rows leaves only the rows still to decide', await graham.locator('tbody.igroup:visible').count()===n-2-picked);
   await graham.locator('.ihidebox').uncheck();
+  // the live summary at the top: one button per case with its rows reviewed, the total, and a button that goes to the case
+  const nb=await baylor.locator('tbody.igroup').count(), chips=await p.textContent('#ichips');
+  expect('the summary at the top counts each case and the total', chips.includes(`Baylor: 0 of ${nb} reviewed`) && chips.includes(`Graham: ${2+picked} of ${n} reviewed`) &&
+    chips.includes(`In all: ${2+picked} of ${n+nb} rows reviewed.`), chips);
+  await p.locator('.ichip',{hasText:'Graham'}).click();
+  expect('a summary button goes to its case', await p.evaluate(()=>document.activeElement.tagName==='H3' && /^Graham/.test(document.activeElement.textContent)));
   // the whole review is kept for the next visit: ticks, comments ticked (as edited) and written, and the TS Notes checklist
   const pick=graham.locator('tbody.igroup').nth(3).locator('.ipick').first();
   if(picked) await pick.locator('textarea').fill('Edited for this counselor.');
@@ -115,10 +120,10 @@ async function run(type){
   // the ticks are kept for this counselor and case after the page is closed and opened again
   await reload(p); await p.setInputFiles('#ifile',['Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
   expect('after a reload with only the Graham PDF, its ticks are still there', await p.locator('.icase .inocombox:checked').count()===2 && await p.textContent('.icase .icount')===`2 of ${n} rows reviewed`, await p.textContent('.icase .icount'));
-  expect('the golden PDFs are still kept after a reload', /6 golden PDFs kept/.test(await p.textContent('#igset')));
+  expect('the golden PDFs are still remembered after a reload', /all 6 remembered in this browser/.test(await p.textContent('#igset')));
   await p.setInputFiles('#ifile',[path.join(FIX,'JD Graham.pdf')]); await ready(p);
   expect('another counselor\'s report starts with nothing marked', await p.locator('.icase .inocombox:checked').count()===0 && await p.locator('.icase .icustom').count()===0);
-  expect('the kept golden box offers Replace golden PDFs and no remove button', await p.textContent('#igchoose')==='Replace golden PDFs' && !(await p.$('#igremove')));
+  expect('the golden box offers Pick golden PDFs and no remove button', await p.textContent('#igchoose')==='Pick golden PDFs' && !(await p.$('#igremove')));
   expect('no page errors', errs.length===0, errs.join(' | '));
   await b.close();
 }
