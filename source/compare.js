@@ -40,15 +40,29 @@ var FORM_NAMES={fed:'Form 1040', sch1:'Schedule 1', sch2:'Schedule 2', sch3:'Sch
 /* TaxSlayer's own Quality Review pages, named by how they start */
 var LEAD_NAMES=[[/^TAX YEAR/,'Return summary'],[/^CLIENT\b/,'Return summary, page 2'],[/^a Employee.s social security number/,'Form W-2'],
   [/^THREE YEAR TAX COMPARISON/,'Three year tax comparison'],[/^Consent to Disclose/,'Consent to disclose'],[/^PIN Date/,'Consent signature page'],
-  [/^Preparer Notes/,'Preparer Notes'],[/^Supporting Statements/,'Supporting statements'],
-  [/FILE COPY ONLY.*SUPPORTING NOTES/,'TaxSlayer notes (file copy)'],[/^Estimated Tax/,'Form 1040-ES voucher'],
+  [/^Preparer Notes/,'Preparer Notes'],[/^Estimated Tax/,'Form 1040-ES voucher'],
   [/refund is taxable/,'State and local income tax refund worksheet'],[/^TIP QNA/,'Sales tax worksheet']];
+/* TaxSlayer's supporting pages, named by their own printed title, the words after "for" exactly as printed (an instructor,
+   December 14): Supporting Notes (the notepad on an entry screen: "SUPPORTING NOTES FOR SCHEDULE A", one page for each
+   screen), Supporting Statements ("Supporting Statements for Schedule CA") and other statements ("STATEMENT OF PUBLICLY
+   TRADED PARTNERSHIPS FOR:"). Neither kind is e-filed: both are for the taxpayer's records and quality review. Each title is
+   its own name, so a Schedule C notes page never pairs with a Schedule A one and a statement never takes its form's name. */
+function printedTitle(lead){
+  var m=lead.match(/SUPPORTING NOTES FOR\s+(.+?)(?=\s+_{3,}|\s+\d{3}-\d{2}-\d{4}|$)/);
+  if(m) return 'Supporting Notes for '+m[1].trim();
+  m=lead.match(/^Supporting Statements for\s+(.+?)(?=\s+Client\b|\s+_{3,}|\s+\d{3}-\d{2}-\d{4}|$)/i);
+  if(m) return 'Supporting Statements for '+m[1].trim();
+  m=lead.match(/^STATEMENT OF\s+([A-Z][A-Z ]*?[A-Z])(?=\s+FOR\b|\s*:|\s+\d|$)/);
+  if(m) return 'Statement of '+m[1].toLowerCase().replace(/\b[a-z]/g,function(c){ return c.toUpperCase(); });
+  return null;
+}
 /* A page's name and whether Audit Pup is sure of it: sure when it comes from the form header or a known first line;
    otherwise it is a guess (a Worksheet line, the first words, or "Page with no readable title") */
 function pageNaming(pg){
   if(pg.naming) return pg.naming;
   if(FORM_NAMES[pg.form]) return {name:FORM_NAMES[pg.form], sure:true};
   var lead=pageItems(pg).slice(0,8).map(function(i){ return i.s; }).join(' ').replace(/\s+/g,' ').trim();
+  var titled=printedTitle(lead); if(titled) return {name:titled, sure:true};
   var m=lead.match(/\b(Form|FORM|Schedule|SCHEDULE|FTB)\s+(?!\(|Department|DEPARTMENT)[0-9A-Z][\w-]*(\s*\(Form 1040\)|\s*\(540\))?/);
   if(m && lead.indexOf(m[0])<48) return {name:m[0].replace(/^FORM/,'Form').replace(/^SCHEDULE/,'Schedule'), sure:true};
   for(var k=0;k<LEAD_NAMES.length;k++){ if(LEAD_NAMES[k][0].test(lead)) return {name:LEAD_NAMES[k][1], sure:true}; }
@@ -111,6 +125,10 @@ function pairPages(golden,student){
 
 /* Compare one golden page with its student page. Returns the differences, one per printed row:
    {y, label, golden, student, unreported (rule id or null)} */
+/* a check mark TaxSlayer prints in a box */
+var CHECK_MARK=/^[X\u2713\u2714]$/;
+/* a value that is only a check mark, with or without its box's word ("X", "X Yes") */
+function isMarkOnly(v){ return /^[X\u2713\u2714]( [A-Za-z][^ ]*)?$/.test(String(v||'')); }
 function comparePage(g,s,taxYear,info){
   info=info||{};
   var gi=joinBoxes(itemsOf(g)), si=joinBoxes(itemsOf(s));
@@ -149,13 +167,22 @@ function comparePage(g,s,taxYear,info){
     var x0=Math.min.apply(null,r.g.concat(r.s).map(function(i){ return i.x; }));
     var line=lines.filter(function(l){ return Math.abs(l.y-r.y)<=3; })[0];
     var labelWords=line ? line.items.filter(function(i){ return i.matched && i.x<x0; }).map(function(i){ return i.s; }) : [];
+    /* a box printed on a line of its own, between two lines of its question ("(2) Did the student receive Form 1098-T" /
+       "from this institution for 2025?" on Form 8863): the question beside it, above then below, is the label */
+    if(!labelWords.length) labelWords=gi.filter(function(i){ var dy=Math.abs(i.y-r.y); return dy>3 && dy<=12 && i.x<x0 && /[A-Za-z]{2}/.test(i.s); })
+      .sort(function(a,b){ return b.y-a.y || a.x-b.x; }).map(function(i){ return i.s; });
     var label=labelWords.join(' ').replace(/(\s*\.){2,}/g,' ').replace(/_{2,}/g,' ').replace(/\s+/g,' ').trim();
     if(label.length>48){ label=label.slice(-48); label=label.slice(label.indexOf(' ')+1); }
     var near=gi.filter(function(i){ return Math.abs(i.y-r.y)<=14; }).map(function(i){ return i.s; }).join(' ');
-    var shown=function(list){ return list.map(function(i){ return i.s; }).join(' ').replace(/_{4,}/g,'___'); };
+    /* a check mark is shown with its box's word, the word printed just right of it ("X Yes", "X No"), so a mark moved from
+       one box to the other reads as what changed instead of "X" and "X" */
+    var boxWord=function(i,items){ if(!CHECK_MARK.test(i.s)) return '';
+      var w=items.filter(function(o){ return Math.abs(o.y-i.y)<=3 && o.x>i.x+2 && o.x<i.x+30 && /^[A-Za-z]/.test(o.s); }).sort(function(a,b){ return a.x-b.x; })[0];
+      return w ? ' '+w.s : ''; };
+    var shown=function(list,items){ return list.map(function(i){ return i.s+boxWord(i,items); }).join(' ').replace(/_{4,}/g,'___'); };
     /* where the difference ends on the counselor's page (about 6 points a letter), for the outline on the spot */
     var ends=(r.s.length?r.s:r.g).map(function(i){ return i.x+String(i.s).length*6; });
-    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g), student:shown(r.s), unreported:null};
+    var d={y:r.y, x:x0, xr:Math.max.apply(null,ends), label:label, golden:shown(r.g,gi), student:shown(r.s,si), unreported:null};
     d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
       form:info.form||'', person:info.person, field:fieldOf(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
     return d;
@@ -295,6 +322,33 @@ function formUnits(pages){
     out.push(unit(its.filter(function(a){ return a.y<split.at || shared(a); }),split.dy)); });
   return out;
 }
+/* TaxSlayer reports that run on from page to page (the Return summary and its continuation pages): one entry more or
+   less (no direct deposit lines, a form left out) moves every later line, across the page breaks, so comparing them
+   page by page paired the wrong lines (an instructor, December 13: KM's Graham). Each side's report is joined into one
+   long page, with the header repeated at the top of each later continuation page (CLIENT, SPOUSE, PREPARER, DATE, down
+   to the rule under it) left out when it is exactly the first continuation page's header; rows are mapped back to the page they print on. A different number of report pages is then not
+   a difference of its own: what moved shows as the rows that differ. */
+var FLOWING=/^Return summary/, FLOW_GAP=1000;
+function flowUnits(units){
+  var out=[], cur=null;
+  units.forEach(function(u){
+    if(!FLOWING.test(u.naming.name) || u.back){ cur=null; out.push(u); return; }
+    if(!cur){ cur={page:u.page, pageNo:u.pageNo, back:0, form:u.form, title:u.title, pairTitle:'Return summary', naming:{name:'Return summary', sure:true},
+      items:[], cmpItems:[], parts:[]}; out.push(cur); }
+    var k=cur.parts.length, its=u.cmpItems, cut=Infinity;
+    if(k){ var date=its.filter(function(i){ return i.y>600 && (/^DATE\b/.test(i.s) || /^PREPARER\b/.test(i.s)); }).map(function(i){ return i.y; });
+      if(date.length){ var low=Math.min.apply(null,date), rule=its.filter(function(i){ return /^_{10,}$/.test(i.s) && i.y<low; }).sort(function(a,b){ return b.y-a.y; })[0];
+        cut=rule ? rule.y : low; }
+      // only a header printed exactly as on the first continuation page is left out: that one stays, so a header that
+      // differs is still compared and never hidden
+      var head=its.filter(function(i){ return i.y>=cut; }).map(function(i){ return Math.round(i.x)+','+Math.round(i.y)+','+i.s; }).sort().join('|');
+      if(k===1){ cur.head=head; cut=Infinity; } else if(head!==cur.head) cut=Infinity; }
+    cur.parts.push({pageNo:u.pageNo, name:u.naming.name, title:u.title});
+    its.forEach(function(i){ if(i.y>=cut) return; var c={x:i.x, y:i.y-k*FLOW_GAP, s:i.s}; cur.cmpItems.push(c); cur.items.push(c); }); });
+  return out;
+}
+/* the part of a joined report a row prints on, from its place on the joined page */
+function flowPart(unit,y){ var k=Math.max(0,Math.min(unit.parts.length-1,Math.round((400-y)/FLOW_GAP))); return {k:k, part:unit.parts[k], y:y+k*FLOW_GAP}; }
 function twoForms(its){
   var byText={}, count={};
   its.forEach(function(a){ (byText[a.s]=byText[a.s]||[]).push(a); });
@@ -308,9 +362,10 @@ function twoForms(its){
 }
 /* The whole comparison of one student PDF with its golden file:
    {missingPages:[{page,name}], extraPages:[{page,name}], rows:[{page, name, label, golden, student, x, y}], unreported:[...same, rule],
-    unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]} */
-function compareReturn(goldenPages,studentPages){
-  var golden=formUnits(goldenPages), student=formUnits(studentPages);
+    unidentified:[page numbers of extra pages Audit Pup cannot name for sure: the instructor checks them by hand]}.
+   caseId (quinn, kent, ...) turns on the unreported rules made for one case only. */
+function compareReturn(goldenPages,studentPages,caseId){
+  var golden=flowUnits(formUnits(goldenPages)), student=flowUnits(formUnits(studentPages));
   var taxYear=taxYearOf(goldenPages)||taxYearOf(studentPages)||0, p=pairPages(golden,student), out={missingPages:[], extraPages:[], rows:[], unreported:[], unidentified:[], printed:printDateOf(studentPages)};
   // pages of the same name (four estimate vouchers) are one row that names each page
   function addPage(list,i,pages){ var name=shownName(pages[i]), n=pages[i].pageNo, same=list.filter(function(x){ return x.name===name; })[0];
@@ -319,32 +374,39 @@ function compareReturn(goldenPages,studentPages){
   p.extra.forEach(function(i){ addPage(out.extraPages,i,student); if(!pageNaming(student[i]).sure && out.unidentified.indexOf(student[i].pageNo)<0) out.unidentified.push(student[i].pageNo); });
   var seen={}, person=personTest(goldenPages);
   p.pairs.forEach(function(pr){ var name=shownName(golden[pr.g]), diffs=comparePage(golden[pr.g],student[pr.s],taxYear,{form:name, person:person});
-    // TaxSlayer's notes page holds each counselor's own wording: it is one row, the two sets of notes side by side
-    if(name===NOTES_PAGE){ var rep=diffs.filter(function(d){ return !d.unreported; });
+    // a Supporting Notes page holds each counselor's own wording: it is one row, the two sets of notes side by side
+    if(isNotesPage(name)){ var rep=diffs.filter(function(d){ return !d.unreported; });
       if(rep.length) diffs=[{y:rep[0].y, x:rep[0].x, label:'', unreported:null,
         golden:rep.map(function(d){ return d.golden; }).filter(Boolean).join(' / '), student:rep.map(function(d){ return d.student; }).filter(Boolean).join(' / ')}]
         .concat(diffs.filter(function(d){ return d.unreported; })); }
     // rules that read two rows together (benefits entered on one line or on two, with the same totals)
-    UNREPORTED_PAIRS.forEach(function(rule){ if(!rule.page.test(name)) return;
-      diffs.forEach(function(a){ if(a.unreported || !a.golden || !a.student) return;
+    UNREPORTED_PAIRS.forEach(function(rule){ if(!rule.page.test(name) || (rule.cases && rule.cases.indexOf(caseId)<0)) return;
+      diffs.forEach(function(a){ if(a.unreported || (rule.oneSided ? !a.golden===!a.student : !a.golden || !a.student)) return;
         for(var k=0;k<diffs.length;k++){ var b=diffs[k];
           if(b===a || b.unreported || !b.golden===!b.student) continue;
           if(rule.test(a,b)){ a.unreported=b.unreported=rule.id; return; } } }); });
     diffs.forEach(function(d){
       var row={page:student[pr.s].pageNo, goldenPage:golden[pr.g].pageNo, name:name, label:d.label, golden:d.golden, student:d.student, x:d.x, xr:d.xr, y:d.y+student[pr.s].back, also:[]};
+      // a joined report: the row's own page, and that page's name (Return summary, page 2), as it was before the join
+      if(student[pr.s].parts){ var at=flowPart(student[pr.s],d.y); row.page=at.part.pageNo; row.y=at.y; row.name=at.part.name; }
+      if(golden[pr.g].parts) row.goldenPage=flowPart(golden[pr.g],d.y).part.pageNo;
       if(placementMayVary(name,d.label)) row.mayVary=true;
       if(d.unreported){ row.rule=d.unreported; out.unreported.push(row); return; }
       // the same difference printed again on another page (an address on every form, an amount carried forward) is
       // one row that names every page it is on
-      var key=diffKey(d.golden,d.student);
+      var key=rowKey(d);
       if(seen[key]){ if(seen[key].page!==row.page && seen[key].also.indexOf(row.page)<0) seen[key].also.push(row.page); seen[key].count++; return; }
       row.count=1; seen[key]=row; out.rows.push(row); }); });
   return out;
 }
-var NOTES_PAGE='TaxSlayer notes (file copy)';
+/* a Supporting Notes page (the notepad of one TaxSlayer screen) */
+function isNotesPage(name){ return /^Supporting Notes for /.test(name); }
 /* What makes two rows the same difference: the words that differ, when they are words (FREMONT for FREEMONT, wherever the
    address prints and whatever is printed beside it; Carter, December 8), else the whole text, so two amounts that are
    wrong on two lines stay two rows */
+/* What makes two report rows one difference: the words that differ (diffKey); check marks are never the same difference by
+   their value alone ("X" is every box), only with the same label (December 10) */
+function rowKey(d){ return diffKey(d.golden,d.student)+(isMarkOnly(d.golden) || isMarkOnly(d.student) ? '\u0000'+d.label : ''); }
 function diffKey(g,s){
   var gw=String(g).split(/\s+/).filter(Boolean), sw=String(s).split(/\s+/).filter(Boolean), gl=gw.slice(), sl=sw.slice();
   gw.forEach(function(w){ var k=sl.indexOf(w); if(k>=0){ sl.splice(k,1); gl.splice(gl.indexOf(w),1); } });
@@ -362,9 +424,9 @@ function goldenVariant(golden,other,spec){
 /* The golden return a counselor's return matches best, when a case has more than one (Graham with or without the Step
    R2 itemized list; Carter, December 8): the one with the fewest reported rows, missing pages and extra pages. A tie
    keeps the first (the golden file). sets: [{id, name, pages}]. Returns {set, result}. */
-function bestGolden(sets,student){
+function bestGolden(sets,student,caseId){
   var best=null;
-  sets.forEach(function(set){ var r=compareReturn(set.pages,student), n=r.rows.length+r.missingPages.length+r.extraPages.length;
+  sets.forEach(function(set){ var r=compareReturn(set.pages,student,caseId), n=r.rows.length+r.missingPages.length+r.extraPages.length;
     if(!best || n<best.n) best={set:set, result:r, n:n}; });
   return best ? {set:best.set, result:best.result} : null;
 }

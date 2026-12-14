@@ -73,7 +73,11 @@ Each row is one difference. Missing and extra pages come first. Under each row i
 
 **Any order.** Repeated forms (W-2s, 1099s) pair by payer, ID numbers first, and two forms printed on one page are split and paired one by one. Lists inside a page (dependents, payers, donations) pair by who each entry is, never by position. A taxpayer and spouse swapped is still reported.
 
-**Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages, and the same word difference is one row wherever it prints. Pages of the same name, such as four estimate vouchers, are one row. TaxSlayer's notes page is one row showing both sets of notes, since every counselor words notes differently.
+**Repeated differences are one row.** A difference printed on several pages (an address on every form, an amount carried forward) is one row that names its other pages, and the same word difference is one row wherever it prints. Pages of the same name, such as four estimate vouchers, are one row. Each Supporting Notes page (the notepad of one TaxSlayer screen) is one row showing both sets of notes, since every counselor words notes differently.
+
+**The Return summary is one report.** TaxSlayer's Return summary runs on from page to page, so a counselor who leaves out a few lines (no direct deposit lines, a form not listed) moves every later line up, across the page breaks. `flowUnits` in `compare.js` joins each side's summary pages into one long page before pairing rows (the header repeated at the top of each later continuation page is left out only when it is exactly the first continuation page's header, so a header that differs is still compared), and each row is put back on the page where it prints (`flowPart`). A summary one page longer or shorter is not a missing or extra page; a summary page removed is reported as its lines. `FLOWING` names the reports that run on; today only the Return summary does. The compare sweep leaves out a line near the top of every golden summary and checks that it is the only row, and changes every number and word of the joined summary (an instructor's report, December 13, 2026).
+
+**Supporting pages keep their printed title.** TaxSlayer's Supporting Notes for each screen ("Supporting Notes for SCHEDULE A"), Supporting Statements ("Supporting Statements for Schedule CA") and other statements ("Statement of Publicly Traded Partnerships") are named by their own title, the words after "for" as printed, and pair only with a page of the same title (an instructor, December 14, 2026). Neither kind is e-filed: both are for the taxpayer's records and quality review. So a Supporting Notes page only the golden return has is missing (Graham's Schedule A notes list the PSO and OPM premiums, a best practice), one only the counselor's return has is extra for the instructor to comment on, and a statement never takes its form's name.
 
 **The counselor's name.** The report header shows the counselor's initials from the file names ("JD Quinn.pdf": initials, a space, the case name), or Unknown, and the date each PDF was printed.
 
@@ -96,9 +100,10 @@ These differences are never shown as rows. Each case lists them in a closed list
 | TaxSlayer's own Link numbers (for example Link:5004) | Schedule E and other forms TaxSlayer links | TaxSlayer prints them; the counselor never types them |
 | A middle initial added or left out | Names of the taxpayer, spouse and dependents, except on Form 1040 and 1040-SR (the instructors, December 8) | A middle initial does not matter elsewhere. First and last names must be spelled exactly, so every other spelling difference in a name or address is reported |
 | A street type or direction written out or abbreviated (Court or CT, Avenue or AVE, North or N) | Addresses on every form | The same address either way. A misspelled street name, a different street type or a different number is still reported |
-| A payer's, provider's or charity's name or address whose first 6 characters and every number match (the instructors, December 8) | W-2, 1099, 1098, SSA-1099, RRB-1099; Form 2441 Part I; Form 8283 Section A | A small typo there does not change the return. Never the filer, spouse or dependents, and never the property description |
+| A payer's, provider's or charity's name or address whose first 6 characters and every number match (the instructors, December 8) | W-2, 1099, 1098, SSA-1099, RRB-1099; Form 2441 Part I and FTB 3506 Part II (Carter, December 10); Form 8283 Section A | A small typo there does not change the return. Never the filer, spouse or dependents, and never the property description |
 | FORM 8867 (due diligence checklist) listed or not | Return summary | TaxSlayer lists it on its own |
 | Social Security and railroad retirement benefits on one line or on two (the instructors, December 2) | Return summary, page 2 (Graham) | Two rows read together: left out only when the one-line amounts equal the two lines added together, amount by amount. Any other amount is still reported |
+| Kent only: FTB 3532 Part I marital status on line 1a instead of 1b, or the other way round (the instructors, December 9) | FTB 3532 (Kent) | Two rows read together: the golden file checks 1b (surviving spouse) and the instructors also accept 1a (not legally married). Left out only when the X moved between exactly those two lines; any other box, or both, is still reported. Every other case is compared exactly |
 
 Everything else is reported. On Schedule C, a difference on an expense line other than lines 1, 7, 8, 9, 16b, 22, 28 and 31 is reported and tagged **Placement may vary**.
 
@@ -219,3 +224,38 @@ A short plan for trying Audit Pup with the California Tax-Aide state training ca
 - **Keys that change mid-season.** Exact matching marks a counselor wrong when Practice Lab has newer values than the key. We need a fast way to update a key.
 - **Support load.** Hundreds of counselors means more questions than D23's classes.
 - **Hosting.** Not a concern at pilot size: GitHub Pages serves the page, and each browser keeps a copy.
+
+## Appendix B: Instructor Review Aids (Proposed)
+
+Two optional additions to Instructor mode, proposed December 14, 2026 for a release after 1.1.3, for the instructors to review. The pictures are mock-ups drawn on a real Audit Pup report with real TaxSlayer pages.
+
+### No Comment Needed
+
+Each row gets one small tick, **No comment needed**, so an instructor can mark a difference as looked at and fine. A Graham report can have 40 rows; today nothing shows which ones the instructor has already decided on, so after a break, or on a long report, it is easy to lose the place or skip a row.
+
+* A row is **handled** when the instructor ticks No comment needed or picks or writes a comment for it. A handled row is dimmed.
+* The case heading counts them, for example **3 of 41 rows handled**, so the instructor knows when the case is done.
+* **Hide handled rows** (off at first) leaves only the rows still to decide visible.
+* The ticks stay with the report on screen until the next report. They never go into the feedback letter.
+
+It does not clutter the report: it is one line under each row, shared with the Show both pages button below. The counter replaces counting by hand, and hiding handled rows makes a long report shorter as the instructor works.
+
+![The case heading with the handled count and the Hide handled rows switch](architecture/review-aids-counter.png)
+
+![One row with its suggestion, No comment needed, and Show both pages](architecture/review-aids-row.png)
+
+### Show Both Pages
+
+An instructor who wants more context than the row picture opens the real golden page and the real counselor page side by side, with the row marked on both.
+
+One-time setup. A box on the Instructor screen asks the instructor to pick the golden PDFs once. Audit Pup keeps its own copy of them in the browser's storage on that computer, the same place it keeps saved progress, so they are there at every visit. It never sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that each PDF is the same golden return it compares with (its `golden.json`). When a golden file changes, it names the copy that is out of date and asks for the new PDF.
+
+![The setup box before the golden PDFs are picked](architecture/review-aids-setup.png)
+
+![The setup box once the golden PDFs are kept](architecture/review-aids-setup-done.png)
+
+The viewer. With the golden PDFs kept, each row has a **Show both pages** button. It opens both pages at the row: the golden page boxed in gold, the counselor's in red. **Previous row** and **Next row** step through the report without closing it, and each page can be scrolled or zoomed. The counselor's page comes from the PDF already dropped.
+
+![Show both pages on the Graham dependents row: the real golden page 13 and the counselor's page 13](architecture/review-aids-both-pages.png)
+
+How it fits the code: `instructor.js` keeps the golden PDFs in the browser's storage (IndexedDB, which Chrome, Edge and Safari all have) and draws the two pages with pdf.js, as the row pictures are drawn today; `compare.js` already gives each row its golden page and the counselor's page and place. It works the same in every browser the instructors use, Chromebooks and Macs (Chrome or Safari) alike. Safari can clear a site's storage after a few weeks without a visit, so after a long break Audit Pup may ask for the golden PDFs again. Without them nothing changes. No new outside address, so the security policy stays as it is.

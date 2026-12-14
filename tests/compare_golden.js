@@ -59,9 +59,31 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
       sp.items.push({x:items[0].x, y:below, s:'ADDED LINE 4321'});
       const rows=E.comparePage(g,sp,taxYear,{form:E.shownName(g), person:E.personTest(G)}).filter(d=>!d.unreported);
       if(!(rows.length===1 && rows[0].student==='ADDED LINE 4321')){ missed++; if(missed<=15) expect(`${c} page ${pi+1}: rows pushed down by an added line are not differences`, false, rows.slice(0,3).map(d=>d.golden+' / '+d.student).join(' | ')); } });
-    // every page removed, one at a time, is a missing page
+    // every page removed, one at a time, is a missing page; a page of a report that runs on from page to page (the Return
+    // summary) is joined with the rest of its report, so its lines are reported as rows on that page instead
     G.forEach((g,pi)=>{ planted++; const S=copy(G); S.splice(pi,1); const r=E.compareReturn(G,S);
-      if(!r.missingPages.some(m=>m.page===pi+1)){ missed++; if(missed<=15) expect(`${c}: removing page ${pi+1} shows it missing`, false, JSON.stringify(r.missingPages)); } });
+      const flowing=E.FLOWING.test(E.shownName(g)), lines=E.rowsOf(g.items,3).length;
+      if(!r.missingPages.some(m=>m.page===pi+1) && !(flowing && r.rows.filter(d=>d.goldenPage===pi+1).length>=Math.min(5,lines))){ missed++; if(missed<=15) expect(`${c}: removing page ${pi+1} shows it missing`, false, JSON.stringify(r.missingPages)); } });
+    // the Return summary runs on from page to page: a line left out near the top (no direct deposit lines, a form left
+    // out; KM's Graham, December 13) moves every later line up, across the page breaks. Only that line is reported.
+    // And every number and word of the joined report, changed one at a time, is reported.
+    { const sum=G.filter(g=>E.FLOWING.test(E.shownName(g)));
+      if(sum.length>1){
+        const headCut=(g,k)=>{ if(!k) return Infinity; const d=g.items.filter(i=>i.y>600 && /^(DATE|PREPARER)\b/.test(i.s)).map(i=>i.y); if(!d.length) return Infinity;
+          const low=Math.min(...d), rule=g.items.filter(i=>/^_{10,}$/.test(i.s) && i.y<low).sort((a,b)=>b.y-a.y)[0]; return rule?rule.y:low; };
+        const slots=[]; sum.forEach((g,k)=>{ const cut=headCut(g,k); E.rowsOf(g.items.filter(i=>i.y<cut),3).forEach(r=>slots.push({k, y:r.y, items:r.items})); });
+        const reflow=drop=>{ const S=sum.map((g,k)=>({page:g.page, form:g.form, items:g.items.filter(i=>i.y>=headCut(g,k)).map(i=>({x:i.x,y:i.y,s:i.s}))}));
+          let to=0; slots.forEach((r,j)=>{ if(j===drop) return; const at=slots[to++]; r.items.forEach(i=>S[at.k].items.push({x:i.x, y:at.y+(i.y-r.y), s:i.s})); }); return S; };
+        const drop=Math.floor(slots.length/6), gone=slots[drop].items.map(i=>i.s).join(' '); planted++;
+        const r=E.compareReturn(sum,reflow(drop)), shown=r.rows.filter(d=>!d.unreported);
+        if(!(shown.length===1 && !shown[0].student && r.missingPages.length+r.extraPages.length===0)){ missed++;
+          expect(`${c}: a summary line left out ("${gone.slice(0,40)}") is the only row`, false, shown.slice(0,4).map(d=>`p${d.page} ${d.golden} / ${d.student}`).join(' | ')); }
+        const flat=copy(sum); flat.forEach((p,k)=>p.items.forEach(it=>{ if(it.y>=headCut(sum[k],k)) return;
+          const old=it.s, nu=/\d/.test(old)? old.replace(/\d(?=\D*$)/,d=>String((+d+1)%10)) : /[A-Za-z]{3}/.test(old)? old.replace(/[A-Za-z](?=[^A-Za-z]*$)/,ch=>ch==='Q'||ch==='q'?'Z':String.fromCharCode(ch.charCodeAt(0)+1)) : null;
+          if(nu===null || E.datesIn(old).some(y=>y>taxYear) || /^[PS]\d{8}$/.test(old)) return; planted++;
+          const one=copy(sum); one[k].items.find(o=>o.s===old && o.x===it.x && o.y===it.y).s=nu;   // a fresh copy: compareReturn keeps what it reads on each page
+          const rr=E.compareReturn(sum,one);
+          if(!rr.rows.some(d=>d.page===p.page && Math.abs(d.y-(it.y))<=4)){ missed++; if(missed<=15) expect(`${c} joined summary p.${p.page}: "${old}" changed is reported`, false, nu); } })); } }
     // unreported kinds only: dates after the tax year, the PTIN, capital letters and a middle initial
     const S=copy(G); S.forEach(p=>{ const on1040=/^Form 1040(-SR)?$/.test(E.shownName(p)); p.items.forEach(i=>{
       i.s=i.s.replace(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d|\d\d)\b/g,(m,a,b,y)=>((+y<100?2000+ +y:+y)>taxYear?'12/31/'+y:m)).replace(/^[PS]\d{8}$/,'P99999999');
@@ -71,6 +93,23 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
     const u=E.compareReturn(G,S);
     expect(`${c}: changes of the unreported kinds only produce no rows`, !u.rows.length, u.rows.slice(0,3).map(d=>`${d.name}: ${d.golden} / ${d.student}`).join(' | '));
   }
+  // a check mark moved to the other box of its question (Yes to No, Person to Organization; RK's Form 8863, December 10): every
+  // one is reported, names both boxes, and has a label, so it never reads as "X" and "X" with nothing beside it
+  { let boxes=0, bad=[];
+    for(const c of CASES){ const G=goldenPages(c,E), taxYear=E.taxYearOf(G);
+      G.forEach(g=>{ const its=g.items;
+        its.forEach(x=>{ if(!/^X$/.test(x.s)) return;
+          const word=its.filter(o=>Math.abs(o.y-x.y)<=3 && o.x>x.x+2 && o.x<x.x+30 && /^[A-Za-z]/.test(o.s)).sort((a,b)=>a.x-b.x)[0];
+          if(!word || !/^(Yes|No|Person|Organization)$/.test(word.s)) return;
+          const other=its.find(o=>Math.abs(o.y-word.y)<=3 && o!==word && /^(Yes|No|Person|Organization)$/.test(o.s) && o.s!==word.s && Math.abs(o.x-word.x)<120);
+          if(!other) return; boxes++;
+          const sp={page:g.page, form:g.form, items:its.map(i=>({x:i===x?other.x-(word.x-x.x):i.x, y:i.y, s:i.s}))};
+          const rows=E.comparePage(g,sp,taxYear,{form:E.shownName(g), person:E.personTest(G)}).filter(d=>!d.unreported);
+          const ok=rows.length===1 && rows[0].golden==='X '+word.s && rows[0].student==='X '+other.s && rows[0].label;
+          if(!ok) bad.push(`${c} p.${g.page} ${E.shownName(g)} y${Math.round(x.y)} ${word.s}: `+rows.map(d=>`[${d.label}] ${d.golden} / ${d.student}`).join(' | ')); }); }); }
+    expect('a check mark moved to the other box is one labeled row naming both boxes', !bad.length, bad.slice(0,6).join(' || '));
+    expect('the check mark sweep found boxes to move', boxes>0, String(boxes));
+    console.log(`CHECK MARK SWEEP: ${boxes} check marks moved to the other box, ${bad.length} not shown clearly`); }
   expect('every planted difference is reported', !missed, `${missed} of ${planted} hidden`);
   expect('the first 6 characters rule covers some planted letters on the W-2s and 1099s, so the sweep runs it', sixCovered>0);
   console.log(`COMPARE SWEEP: ${planted} differences planted, ${missed} hidden (${sixCovered} letters in payer, provider and charity names left out by the first 6 characters rule)`);

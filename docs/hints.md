@@ -1,6 +1,6 @@
 # Audit Pup hints for review
 
-Every hint a counselor can see, for every case, as Audit Pup 1.1.1 shows it. Made from the case files by `source/tools/hints_report.js`, so it always matches the page: change a hint in `source/cases/<case>.js`, then run the tool.
+Every hint a counselor can see, for every case, as Audit Pup 1.1.3 shows it. Made from the case files by `source/tools/hints_report.js`, so it always matches the page: change a hint in `source/cases/<case>.js`, then run the tool.
 
 How hints work: when a line fails, the counselor opens one hint. It shows the answer key value ("Answer key: ...") and the text below, which says where to look in the problem. Lines that are blank on the answer sheet are checked together in one row, "Lines that should be blank"; when it fails, its hint lists each line that has an amount, with that line's hint below. A step can replace a line's hint with an answer sheet note for that step only. Answer key notes have their own text.
 
@@ -41,7 +41,7 @@ Steps: A, B, D, E, F.
 
 | Line | What it is | Hint |
 | --- | --- | --- |
-| Line 12 | State wages (W-2 box 16) | Line 12 is state wages from box 16 of the W-2. For an MWP return the handout explains how box 16 is set. Re-check box 16 and the handout note on California wages. |
+| Line 12 | State wages (W-2 box 16) | Line 12 is state wages from box 16 of the W-2. For an MWP return the handout explains how box 16 is set. Re-check box 16 and the handout note on California wages. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete." |
 | Line 14 | California subtractions | Line 14 comes from Schedule CA (540), column B. Look for an amount entered on a California adjustment screen in TaxSlayer that is not in the problem. |
 | Line 16 | California additions | Line 16 comes from Schedule CA (540), column C. Look for an amount entered on a California adjustment screen in TaxSlayer that is not in the problem. |
 | Line 17 | California AGI | CA AGI builds from federal AGI and the Schedule CA adjustments. If federal AGI is right, look at the Schedule CA entries. |
@@ -62,9 +62,9 @@ Steps: A, B, D, E, F.
 | Line | What it is | Hint |
 | --- | --- | --- |
 | Line 2 | Federal AGI | Line 2 carries federal AGI onto the 3514. If federal AGI is right this will match. Otherwise fix federal AGI first. |
-| Line 13 | California wages | Line 13 is California wages used for the credit. For an MWP return the handout explains how the payment affects this figure. Re-check the handout and box 16. |
+| Line 13 | California wages | Line 13 is California wages used for the credit. For an MWP return the handout explains how the payment affects this figure. Re-check the handout and box 16. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete." |
 | Line 14 | IHSS / MWP payments | Line 14 is where IHSS and Medicaid Waiver Payments are reported for the California credit. Revisit the handout on how the payment flows to the 3514, and the Medicaid Waiver Payment field in TaxSlayer. |
-| Line 19 | California earned income | Line 19 is your California earned income for the credit. Whether the MWP is included here depends on the option you chose. Re-check the option you selected on the MWP Worksheet. |
+| Line 19 | California earned income | Line 19 is your California earned income for the credit. Whether the MWP is included here depends on the option you chose. Re-check the option you selected on the MWP Worksheet. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete." |
 
 ### Answer key notes
 
@@ -76,7 +76,7 @@ Steps: A, B, D, E, F.
 
 **N2: Both refunds match the option you chose** (Steps E, F)
 
-* Hint: Both refunds should equal the results of the option you circled on your MWP Worksheet. If they do not, the W-2 screen in TaxSlayer is probably still set up for another option you tested. Re-check the Medicaid Waiver Payment field, the include in earned income box, and Box 16.
+* Hint: Both refunds should equal the results of the option you circled on your MWP Worksheet. If they do not, the W-2 screen in TaxSlayer is probably still set up for another option you tested. Re-check the Medicaid Waiver Payment field, the include in earned income box, and Box 16. In very small print at the bottom of the MWP Worksheet it says: "When all options have been tried, you MUST return to the MWP Detail handout Section D to proceed. There are more steps required before this process is complete."
 * Checked: at this step only
 
 **N3: MWP Worksheet scenarios** (Steps E, F)

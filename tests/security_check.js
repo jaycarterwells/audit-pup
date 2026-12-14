@@ -15,6 +15,8 @@
 //      person's input straight into a shell command.
 //   8. npm audit finds no high or critical advisory for the code built into the page, except a known one whose
 //      mitigation this check proves (pdf.js 3.11, GHSA-wgrm-67xf-hhpq: needs eval, which items 1 to 3 rule out).
+//      Optional packages (pdf.js's Node-only canvas and what it installs) are left out, after proving the page cannot
+//      contain them.
 // Build first: cd source && node build_html.js
 const fs=require('fs'), path=require('path'), crypto=require('crypto'), { execSync }=require('child_process');
 const { expect }=require('./expect');
@@ -102,8 +104,22 @@ for(const f of fs.readdirSync(path.join(ROOT,'.github','workflows'))){
 
   // 8. advisories for the code built into the page (pdf.js); dev tools never reach counselors
   const KNOWN={'GHSA-wgrm-67xf-hhpq':'pdf.js runs code from a crafted PDF only with eval, which is off (isEvalSupported) and blocked by the policy (checked above)'};
+  // Optional packages are left out of the audit (Carter, December 9): pdf.js lists canvas and path2d-polyfill as
+  // optional, for drawing pages in Node, and they bring tar and other install tools. The page never contains them:
+  // the build copies only pdf.js's two legacy build files, and a browser draws with its own canvas. Proved here, so a
+  // change to the build or a new optional package fails this check instead of hiding.
+  const buildSrc=fs.readFileSync(path.join(SRC,'build_html.js'),'utf8');
+  const fromModules=[...buildSrc.matchAll(/node_modules\/[^'"`\s)]+/g)].map(m=>m[0]);
+  const PAGE_MODULES=['node_modules/pdfjs-dist/legacy/build/pdf.min.js','node_modules/pdfjs-dist/legacy/build/pdf.worker.min.js'];
+  expect('the build copies only pdf.js\'s legacy build files into the page', fromModules.length && fromModules.every(f=>PAGE_MODULES.includes(f)), fromModules.join(', '));
+  const lock=JSON.parse(fs.readFileSync(path.join(SRC,'package-lock.json'),'utf8')).packages;
+  const optTop=Object.keys(lock['node_modules/pdfjs-dist'].optionalDependencies||{}).sort().join(', ');
+  expect('pdf.js\'s optional packages are only the ones known to be Node-only (canvas, path2d-polyfill)', !optTop || optTop==='canvas, path2d-polyfill', optTop);
+  const pageDeps=Object.keys(lock[''].dependencies||{});
+  const droppedPageDeps=pageDeps.filter(n=>(lock['node_modules/'+n]||{}).optional);
+  expect('no package the page is built from is left out of the audit', pageDeps.length && !droppedPageDeps.length, droppedPageDeps.join(', '));
   let report;
-  try{ report=JSON.parse(execSync('npm audit --omit=dev --json',{cwd:SRC,encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:90000})); }
+  try{ report=JSON.parse(execSync('npm audit --omit=dev --omit=optional --json',{cwd:SRC,encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:90000})); }
   catch(e){ try{ report=JSON.parse(e.stdout); }catch(x){ report=null; } }
   if(!report || !report.vulnerabilities){
     expect('npm audit could be run (needed on GitHub)', !process.env.CI);
