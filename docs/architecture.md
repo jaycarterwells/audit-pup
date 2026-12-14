@@ -187,14 +187,14 @@ Two additions to Instructor mode, proposed December 14, 2026, approved by the D2
 
 Each row gets one small tick, **No comment needed**, so an instructor can mark a difference as looked at and fine. A Graham report can have 40 rows; today nothing shows which ones the instructor has already decided on, so after a break, or on a long report, it is easy to lose the place or skip a row.
 
-* A row is **handled** when the instructor ticks No comment needed or picks or writes a comment for it. A handled row is dimmed.
-* The case heading counts them, for example **3 of 41 rows handled**, so the instructor knows when the case is done.
-* **Hide handled rows** (off at first) leaves only the rows still to decide visible.
+* A row is **reviewed** when the instructor ticks No comment needed or picks or writes a comment for it. A reviewed row is grayed as a whole, and its tick can still be taken off.
+* The case heading counts them, for example **3 of 41 rows reviewed**, so the instructor knows when the case is done.
+* **Hide reviewed rows** (off at first) leaves only the rows still to decide visible.
 * The whole review is kept in the browser (local storage, `auditpup.review.v1`) by counselor and case: the ticks, the comments ticked (as edited, with their step), the comments written, and the TS Notes checklist, so it is all there when the instructor drops the same counselor's PDF again later (the lead instructor and Carter, December 14). A row is known by what it shows (its form, line, golden and counselor values), never its place in the list, so a fixed row drops out with its marks. A fully marked counselor (five cases, every row) takes about 50 KB, so a browser holds about a hundred; a review not opened for 200 days is dropped, and when storage is full the oldest review makes room. **Clear this review** clears one case after a yes or no question. The ticks never go into the copied report or the feedback letter.
 
 It does not clutter the report: it is one line under each row, shared with the Show both pages button below. The counter replaces counting by hand, and hiding handled rows makes a long report shorter as the instructor works.
 
-![The case heading with the handled count and the Hide handled rows switch](architecture/review-aids-counter.png)
+![The case heading with the reviewed count and the Hide reviewed rows switch](architecture/review-aids-counter.png)
 
 ![One row with its suggestion, No comment needed, and Show both pages](architecture/review-aids-row.png)
 
@@ -202,7 +202,7 @@ It does not clutter the report: it is one line under each row, shared with the S
 
 An instructor who wants more context than the row picture opens the real golden page and the real counselor page side by side, with the row marked on both.
 
-One-time setup. A box on the Instructor screen asks the instructor to pick the golden PDFs once. Audit Pup keeps its own copy of them in the browser's storage on that computer, the same place it keeps saved progress, so they are there at every visit. It never sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that each PDF is the same golden return it compares with (its `golden.json`). When a golden file changes, it names the copy that is out of date and asks for the new PDF.
+One-time setup. A box on the Instructor screen asks the instructor to pick the golden PDFs once. Audit Pup keeps its own copy of them in the browser's storage on that computer, the same place it keeps saved progress, so they are there at every visit. It never sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that each PDF is the same golden return it compares with (its `golden.json`). When a golden file changes, it names the copy that is out of date and asks for the new PDF; **Replace golden PDFs** picks new ones in place of the kept copies (no remove button: Carter, December 14, it read as deleting the instructor's own files).
 
 ![The setup box before the golden PDFs are picked](architecture/review-aids-setup.png)
 

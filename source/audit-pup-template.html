@@ -21,7 +21,7 @@
   /* Sketchbook colors taken from Zeke's drawing: cream paper, pencil gray, El Dorado gold.
      Red, yellow, and green are kept for results only. */
   :root{
-    --bg:#f3ecdc; --surface:#fffdf7; --surface-2:#faf5ea; --border:#e2d6ba;
+    --bg:#f3ecdc; --surface:#fffdf7; --surface-2:#faf5ea; --border:#e2d6ba; --done-bg:#e8e6e1;
     --text:#2a2e35; --muted:#525966; --accent:#2a2e35; --accent-ink:#fffdf7;
     --gold:#b8892c; --gold-ink:#86610f; --gold-lt:#efe0b4;
     --tag-bg:#86610f; --tag-ink:#fffdf7;   /* the New tag: deeper gold so its small text passes contrast (5.5:1) */
@@ -33,7 +33,7 @@
   }
   @media (prefers-color-scheme:dark){
     :root:not([data-theme="light"]){
-      --bg:#17191d; --surface:#212328; --surface-2:#292c32; --border:#3b3e45;
+      --bg:#17191d; --surface:#212328; --surface-2:#292c32; --border:#3b3e45; --done-bg:#34373d;
       --text:#efe8d8; --muted:#bfb7a6; --accent:#ecd9a6; --accent-ink:#1d1f24;
       --gold:#d4ad59; --gold-ink:#e3c47e; --gold-lt:#4a3d1f;
       --tag-bg:#d4ad59; --tag-ink:#1d1f24;   /* 7.8:1 */
@@ -44,7 +44,7 @@
     }
   }
   :root[data-theme="dark"]{
-    --bg:#17191d; --surface:#212328; --surface-2:#292c32; --border:#3b3e45;
+    --bg:#17191d; --surface:#212328; --surface-2:#292c32; --border:#3b3e45; --done-bg:#34373d;
     --text:#efe8d8; --muted:#bfb7a6; --accent:#ecd9a6; --accent-ink:#1d1f24;
     --gold:#d4ad59; --gold-ink:#e3c47e; --gold-lt:#4a3d1f;
     --tag-bg:#d4ad59; --tag-ink:#1d1f24;
@@ -366,8 +366,11 @@
   tbody.igroup + tbody.igroup{border-top-width:4px}
   .inocom{display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--border); border-radius:10px; padding:6px 12px; min-height:44px; box-sizing:border-box; cursor:pointer; vertical-align:middle; margin-right:8px; background:var(--surface)}
   tr.iactrow .choose{font-size:16px; padding:6px 14px; min-height:44px; vertical-align:middle}
-  /* a handled row is dimmed: its text in the muted gray (which keeps the contrast rule) and its picture faded */
-  tbody.igroup.handled tr.idiff td,tbody.igroup.handled tr.idiff td.ibad{color:var(--muted); font-weight:400}
+  /* a reviewed row is grayed as a whole (Carter, December 14): every part on a gray background, its text and links in the
+     muted gray (which keeps the contrast rule), its picture faded. No comment needed and the buttons still work. */
+  tbody.igroup.handled td{background:var(--done-bg)}
+  tbody.igroup.handled td,tbody.igroup.handled td.ibad,tbody.igroup.handled .ilink,tbody.igroup.handled summary,tbody.igroup.handled .ipick{color:var(--muted)}
+  tbody.igroup.handled tr.idiff td{font-weight:400}
   tbody.igroup.handled img.ispot{opacity:.45}
   .icase.hidehandled tbody.igroup.handled{display:none}
   .igset{border:2px solid var(--gold); border-radius:14px; background:var(--surface-2); padding:10px 16px 12px; margin:0 0 14px}

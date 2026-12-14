@@ -47,7 +47,7 @@ const TAGS=['wcag2a','wcag2aa','wcag21a','wcag21aa'];
     await p.click('.iunrep summary'); await scan('Instructor mode report');
     await p.locator('.ishow').first().click(); await p.waitForFunction(()=>document.getElementById('bpback').dataset.state==='ready',null,{timeout:60000});
     await scan('Show both pages window'); await p.keyboard.press('Escape');
-    await p.click('#igremove');
+    await p.evaluate(()=>new Promise(r=>{ const q=indexedDB.deleteDatabase('auditpup-golden'); q.onsuccess=q.onerror=q.onblocked=()=>r(); }));   // the next theme starts with none kept
     await p.locator('.isug > .ipick input.ipickbox').first().check(); await p.locator('.iwrite').first().click();
     await p.locator('.iother summary').first().click(); await p.locator('.itsrow input[value="missing"]').first().check();
     await p.click('#iletterbtn'); await scan('Instructor comments, TS Notes checklist and feedback letter');

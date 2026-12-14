@@ -1,5 +1,5 @@
-// Instructor review aids (architecture document, Appendix B): No comment needed (the tick, dimming, the handled count,
-// Hide handled rows, and the ticks kept in this browser by counselor and case after a reload), the golden PDFs kept in the
+// Instructor review aids (architecture document, Appendix B): No comment needed (the tick, dimming, the reviewed count,
+// Hide reviewed rows, and the ticks kept in this browser by counselor and case after a reload), the golden PDFs kept in the
 // browser (IndexedDB) with the setup box, a wrong PDF refused, and Show both pages (both pages drawn, the row boxed,
 // Previous row and Next row, zoom, Close). Also the footer's outlined Instructor mode button.
 // Runs in Chromium (Chromebooks, and Chrome on a Mac) and in WebKit, Safari's engine, since the instructors use Safari
@@ -45,16 +45,16 @@ async function run(type){
   const graham=p.locator('.icase',{hasText:'EF Graham.pdf'}), baylor=p.locator('.icase',{hasText:'EF Baylor.pdf'});
   const n=await graham.locator('tbody.igroup').count();
   expect('each row of the report has No comment needed and Show both pages', n>5 && await graham.locator('.inocombox').count()===n && await graham.locator('.ishow:not(.hidden)').count()===n, String(n));
-  expect('the case heading counts the rows handled', await graham.locator('.icount').textContent()===`0 of ${n} rows handled`, await graham.locator('.icount').textContent());
+  expect('the case heading counts the rows reviewed', await graham.locator('.icount').textContent()===`0 of ${n} rows reviewed`, await graham.locator('.icount').textContent());
   await graham.locator('.inocombox').nth(0).check(); await graham.locator('.inocombox').nth(2).check();
   await graham.locator('tbody.igroup').nth(3).locator('.ipickbox').first().check().catch(()=>{});
   const picked=await graham.locator('tbody.igroup').nth(3).locator('.ipickbox:checked').count();
   expect('ticking No comment needed, or picking a comment, dims the row and counts it',
-    await graham.locator('tbody.igroup.handled').count()===2+picked && await graham.locator('.icount').textContent()===`${2+picked} of ${n} rows handled` &&
+    await graham.locator('tbody.igroup.handled').count()===2+picked && await graham.locator('.icount').textContent()===`${2+picked} of ${n} rows reviewed` &&
     await graham.locator('tbody.igroup').nth(0).evaluate(g=>{ const other=[...document.querySelectorAll('tbody.igroup:not(.handled) tr.idiff td.ibad')][0];
       return getComputedStyle(g.querySelector('tr.idiff td.ibad')).color!==getComputedStyle(other).color; }), await graham.locator('.icount').textContent());
   await graham.locator('.ihidebox').check();
-  expect('Hide handled rows leaves only the rows still to decide', await graham.locator('tbody.igroup:visible').count()===n-2-picked);
+  expect('Hide reviewed rows leaves only the rows still to decide', await graham.locator('tbody.igroup:visible').count()===n-2-picked);
   await graham.locator('.ihidebox').uncheck();
   // the whole review is kept for the next visit: ticks, comments ticked (as edited) and written, and the TS Notes checklist
   const pick=graham.locator('tbody.igroup').nth(3).locator('.ipick').first();
@@ -71,7 +71,7 @@ async function run(type){
     await graham.locator('tbody.igroup').nth(4).locator('.icustom textarea').inputValue()==='My own words for this row.' &&
     await graham.locator(':scope > .icustom textarea').last().inputValue()==='A note for the whole case.' &&
     (!tsCount || await graham.locator('.itsrow').first().locator('input[value="improve"]').isChecked()) && await baylor.locator('.inocombox:checked').count()===1 &&
-    await graham.locator('.icount').textContent()===`${3+picked} of ${n} rows handled`, await graham.locator('.icount').textContent());
+    await graham.locator('.icount').textContent()===`${3+picked} of ${n} rows reviewed`, await graham.locator('.icount').textContent());
   expect('the feedback letter after a reload is the same as before it', await p.evaluate(()=>JSON.stringify(letterPicks()))===letter);
   expect('Clear this review shows only for a case with something marked', await graham.locator('.iclearbtn').isVisible() && await baylor.locator('.iclearbtn').isVisible());
   await graham.locator('.iclearbtn').click();
@@ -82,12 +82,12 @@ async function run(type){
   expect('Clear it clears everything marked for that case only',
     await graham.locator('.inocombox:checked').count()===0 && await graham.locator('.ipickbox:checked').count()===0 && await graham.locator('.icustom').count()===0 &&
     await graham.locator('.itsrow input:checked').count()===0 && await baylor.locator('.inocombox:checked').count()===1 &&
-    await graham.locator('.icount').textContent()===`0 of ${n} rows handled` && await graham.locator('.iclearbtn').isHidden(), await graham.locator('.icount').textContent());
+    await graham.locator('.icount').textContent()===`0 of ${n} rows reviewed` && await graham.locator('.iclearbtn').isHidden(), await graham.locator('.icount').textContent());
   await reload(p); await p.setInputFiles('#ifile',['Baylor','Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
   expect('after a reload the cleared case stays clear and the other case keeps its tick', await graham.locator('.inocombox:checked').count()===0 && await graham.locator('.icustom').count()===0 && await baylor.locator('.inocombox:checked').count()===1);
   await baylor.locator('.inocombox').first().uncheck();
   await graham.locator('.inocombox').nth(0).check(); await graham.locator('.inocombox').nth(2).check();
-  expect('the ticks never go into the report text', !/No comment needed|handled/.test(await p.evaluate(()=>reportText())));
+  expect('the ticks never go into the report text', !/No comment needed|reviewed/.test(await p.evaluate(()=>reportText())));
   // Show both pages
   const row=graham.locator('tbody.igroup[data-kind="r"]').first();
   await row.locator('.ishow').click();
@@ -114,12 +114,11 @@ async function run(type){
     await p.click('#bpclose'); }
   // the ticks are kept for this counselor and case after the page is closed and opened again
   await reload(p); await p.setInputFiles('#ifile',['Graham'].map(c=>path.join(FIX,`EF ${c}.pdf`))); await ready(p);
-  expect('after a reload with only the Graham PDF, its ticks are still there', await p.locator('.icase .inocombox:checked').count()===2 && await p.textContent('.icase .icount')===`2 of ${n} rows handled`, await p.textContent('.icase .icount'));
+  expect('after a reload with only the Graham PDF, its ticks are still there', await p.locator('.icase .inocombox:checked').count()===2 && await p.textContent('.icase .icount')===`2 of ${n} rows reviewed`, await p.textContent('.icase .icount'));
   expect('the golden PDFs are still kept after a reload', /6 golden PDFs kept/.test(await p.textContent('#igset')));
   await p.setInputFiles('#ifile',[path.join(FIX,'JD Graham.pdf')]); await ready(p);
   expect('another counselor\'s report starts with nothing marked', await p.locator('.icase .inocombox:checked').count()===0 && await p.locator('.icase .icustom').count()===0);
-  await p.click('#igremove'); await p.waitForSelector('text=The golden PDFs were removed from this computer.');
-  expect('Remove the copies clears them, and the Show both pages buttons go away', await p.locator('.ishow:not(.hidden)').count()===0 && await p.isVisible('#igchoose'));
+  expect('the kept golden box offers Replace golden PDFs and no remove button', await p.textContent('#igchoose')==='Replace golden PDFs' && !(await p.$('#igremove')));
   expect('no page errors', errs.length===0, errs.join(' | '));
   await b.close();
 }

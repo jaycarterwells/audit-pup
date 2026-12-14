@@ -77,7 +77,7 @@ function reviewRestore(sec,r){
   Object.keys(r.ts||{}).forEach(function(st){ var row=sec.querySelector('.itsrow[data-step="'+CSS.escape(st)+'"]'), c=row && row.querySelector('input[value="'+CSS.escape(r.ts[st])+'"]'); if(c) c.checked=true; });
 }
 function handledCountHtml(fi){ return '<span class="icount" data-f="'+fi+'" role="status"></span>'; }
-function hideHandledHtml(fi){ return '<div class="ihiderow"><label class="ihide"><input type="checkbox" class="ihidebox" data-f="'+fi+'"> Hide handled rows</label></div>'; }
+function hideHandledHtml(fi){ return '<div class="ihiderow"><label class="ihide"><input type="checkbox" class="ihidebox" data-f="'+fi+'"> Hide reviewed rows</label></div>'; }
 var CLEAR_BTN='<button type="button" class="ilink iclearbtn">Clear this review</button>';
 function clearHtml(){ return '<div class="iclear hidden">'+CLEAR_BTN+'</div>'; }
 /* Clear this review (Carter, December 14): everything marked for this counselor's case, after a yes or no question */
@@ -115,7 +115,7 @@ function updateHandled(sec){
   var gs=sec.querySelectorAll('tbody.igroup'), n=0;
   Array.prototype.forEach.call(gs,function(g){ var on=groupHandled(g); g.classList.toggle('handled',on); if(on) n++; });
   var c=sec.querySelector('.icount');
-  if(c){ c.textContent=n+' of '+gs.length+' row'+(gs.length===1?'':'s')+' handled'; c.classList.toggle('all',n===gs.length); }
+  if(c){ c.textContent=n+' of '+gs.length+' row'+(gs.length===1?'':'s')+' reviewed'; c.classList.toggle('all',n===gs.length); }
   /* Clear this review shows while the case has anything marked */
   var cl=sec.querySelector('.iclear'); if(cl && !cl.querySelector('.iclearask')) cl.classList.toggle('hidden',!reviewOf(sec));
 }
@@ -185,8 +185,9 @@ function goldBox(){
     if(ok.length) h+='<p><span class="igkept">&#10003; '+ok.length+' golden PDF'+(ok.length===1?'':'s')+' kept</span>: '+esc(listWords(ok.map(goldName)))+', '+(ok.length===1?'the version':'each the version')+' Audit Pup compares with.</p>';
     if(stale.length) h+='<div class="iwarn" role="status">'+esc(listWords(stale.map(goldName)))+': the golden file Audit Pup compares with has changed since '+(stale.length===1?'this copy was':'these copies were')+' kept. Choose the new golden PDF'+(stale.length===1?'':'s')+' to use Show both pages for '+(stale.length===1?'it':'them')+'.</div>';
     if(none.length) h+='<p class="igsafe">Not kept: '+esc(listWords(none.map(goldName)))+'.</p>';
-    box.innerHTML=h+note+'<div class="igbtns"><button type="button" class="ilink" id="igchoose">'+(none.length||stale.length?'Choose golden PDFs':'Choose them again')+'</button> <button type="button" class="ilink" id="igremove">Remove the copies</button></div>'+input;
-    document.getElementById('igremove').addEventListener('click',goldRemove);
+    /* Replace golden PDFs picks new ones; there is no remove button (Carter, December 14: it read as deleting the
+       instructor's own files) */
+    box.innerHTML=h+note+'<div class="igbtns"><button type="button" class="choose" id="igchoose">Replace golden PDFs</button></div>'+input;
   }
   var inp=document.getElementById('igfile');
   document.getElementById('igchoose').addEventListener('click',function(){ pickPdfs(inp,true,goldAdd); });
@@ -232,10 +233,6 @@ async function goldAdd(files){
   goldBusy=false;
   goldNote=wrong.length ? {bad:true, html:(kept.length?'Kept '+esc(listWords(kept))+'. ':'')+wrong.join('. ')+'.'} : null;
   goldBox(); showBothButtons();
-}
-function goldRemove(){
-  goldRun('readwrite',function(pdfs,meta){ pdfs.clear(); meta.clear(); }).then(function(){ goldMeta={}; goldNote={html:'The golden PDFs were removed from this computer.'}; goldBox(); showBothButtons(); },
-    function(){ goldNote={bad:true, html:'The golden PDFs could not be removed.'}; goldBox(); });
 }
 
 /* ----- Show both pages ----- */
