@@ -148,7 +148,7 @@ Steps: A, B, C, E, F, G, H, I, J, L, M, N, O, P, R.
 
 | Line | What it is | Hint |
 | --- | --- | --- |
-| Line 5a | State and local income tax | Schedule A, line 5a picks up California withholding (box 17) and CASDI (box 14) from the W-2s. Compare boxes 14 and 17 on each W-2 you entered with the problem. |
+| Line 5a | State and local income tax | Schedule A, line 5a is state income tax: California withholding (box 17) and CASDI (box 14) from the W-2s, not general sales tax, so do not add the sales tax worksheet. Compare boxes 14 and 17 on each W-2 you entered with the problem. |
 | Line 17 | Total itemized deductions | Schedule A, line 17 totals the itemized deductions entered. Only the state taxes from the W-2s belong here in this case. |
 
 ### Form 8880

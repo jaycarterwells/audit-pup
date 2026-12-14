@@ -22,6 +22,10 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 
 ### Changed
 
+#### For Counselors
+
+* Baylor, Schedule A line 5a: the hint now says the line is state income tax, not general sales tax, so a counselor who added the sales tax worksheet sees why the line is wrong.
+
 #### For Instructors
 
 * The Instructor link at the bottom of the page is now an outlined button, Instructor mode, so it is clear that it is a button.
