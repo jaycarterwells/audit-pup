@@ -181,7 +181,7 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 
 ## Appendix B: Instructor Review Aids (Proposed)
 
-Two optional additions to Instructor mode, proposed December 14, 2026 for a release after 1.1.3, for the instructors to review. Neither makes a report row wider, and an instructor who ignores them sees the report as it is today. The pictures are mock-ups drawn on a real Audit Pup report (counselor EF's Graham return) with real TaxSlayer pages. (Appendix A, the state pilot plan, is on `dev/state-pilot`.)
+Two optional additions to Instructor mode, proposed December 14, 2026 for a release after 1.1.3, for the instructors to review. The pictures are mock-ups drawn on a real Audit Pup report with real TaxSlayer pages. (Appendix A, the state pilot plan, is on `dev/state-pilot`.)
 
 ### No Comment Needed
 
@@ -189,7 +189,7 @@ Each row gets one small tick, **No comment needed**, so an instructor can mark a
 
 * A row is **handled** when the instructor ticks No comment needed or picks or writes a comment for it. A handled row is dimmed.
 * The case heading counts them, for example **3 of 41 rows handled**, so the instructor knows when the case is done.
-* **Hide handled rows** (off at first) leaves only the rows still to decide.
+* **Hide handled rows** (off at first) leaves only the rows still to decide visible.
 * The ticks stay with the report on screen until the next report. They never go into the feedback letter.
 
 It does not clutter the report: it is one line under each row, shared with the Show both pages button below. The counter replaces counting by hand, and hiding handled rows makes a long report shorter as the instructor works.
@@ -200,24 +200,16 @@ It does not clutter the report: it is one line under each row, shared with the S
 
 ### Show Both Pages
 
-An instructor who wants more context than the row picture opens the real golden page and the real counselor page side by side, with the row marked on both. Audit Pup never draws a form: it shows the PDF pages as printed (Carter, December 14).
+An instructor who wants more context than the row picture opens the real golden page and the real counselor page side by side, with the row marked on both.
 
-One-time setup. A box on the Instructor screen asks for the folder where the instructor keeps the golden PDFs. Chrome remembers the folder, so it is picked once per computer. Audit Pup only reads the PDFs and never changes or sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that the PDF is the same golden return it compares with (its `golden.json`); an older copy is named so the instructor can replace it.
+One-time setup. A box on the Instructor screen asks the instructor to pick the golden PDFs once. Audit Pup keeps its own copy of them in the browser's storage on that computer, the same place it keeps saved progress, so they are there at every visit. It never sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that each PDF is the same golden return it compares with (its `golden.json`). When a golden file changes, it names the copy that is out of date and asks for the new PDF.
 
-![The setup box before a folder is picked](architecture/review-aids-setup.png)
+![The setup box before the golden PDFs are picked](architecture/review-aids-setup.png)
 
-![The setup box once the folder is picked](architecture/review-aids-setup-done.png)
+![The setup box once the golden PDFs are kept](architecture/review-aids-setup-done.png)
 
-The viewer. With the folder set, each row has a **Show both pages** button. It opens both pages at the row: the golden page boxed in gold, the counselor's in red. **Previous row** and **Next row** step through the report without closing it, and each page can be scrolled or zoomed. The counselor's page comes from the PDF already dropped.
+The viewer. With the golden PDFs kept, each row has a **Show both pages** button. It opens both pages at the row: the golden page boxed in gold, the counselor's in red. **Previous row** and **Next row** step through the report without closing it, and each page can be scrolled or zoomed. The counselor's page comes from the PDF already dropped.
 
 ![Show both pages on the Graham dependents row: the real golden page 13 and the counselor's page 13](architecture/review-aids-both-pages.png)
 
-How it fits the code: `instructor.js` keeps the folder handle in the browser (IndexedDB) and draws the two pages with pdf.js, as the row pictures are drawn today; `compare.js` already gives each row its golden page and the counselor's page and place. Limits: Chrome and Edge only (Chromebooks included); Safari cannot remember a folder, so on a Mac the setup box and the button stay hidden. Without the folder nothing changes. No new outside address, so the security policy stays as it is.
-
-### Questions For The Instructors
-
-1. Would you use **No comment needed**, or is the comment you pick enough to show a row is done?
-2. Should the ticks be kept if the browser is closed and the same report is made again later?
-3. Do you keep the golden PDFs in one folder on your computer today? If not, would you set one up for **Show both pages**?
-4. Is a pop-up over the report right, or would you rather have both pages open in a separate window (for a second screen)?
-5. Does any instructor review on a Mac, where Show both pages would not be offered?
+How it fits the code: `instructor.js` keeps the golden PDFs in the browser's storage (IndexedDB, which Chrome, Edge and Safari all have) and draws the two pages with pdf.js, as the row pictures are drawn today; `compare.js` already gives each row its golden page and the counselor's page and place. It works the same in every browser the instructors use, Chromebooks and Macs (Chrome or Safari) alike. Safari can clear a site's storage after a few weeks without a visit, so after a long break Audit Pup may ask for the golden PDFs again. Without them nothing changes. No new outside address, so the security policy stays as it is.
