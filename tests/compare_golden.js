@@ -110,6 +110,20 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
     expect('a check mark moved to the other box is one labeled row naming both boxes', !bad.length, bad.slice(0,6).join(' || '));
     expect('the check mark sweep found boxes to move', boxes>0, String(boxes));
     console.log(`CHECK MARK SWEEP: ${boxes} check marks moved to the other box, ${bad.length} not shown clearly`); }
+  // a check mark alone on its line moved to another question's line (an instructor's sales tax worksheets, December 16: an X
+  // for another question had been paired with the golden X and left out): every lone mark moved 20 to 40 points down, to a
+  // place where nothing prints, is reported
+  { let marks=0, bad=[];
+    for(const c of CASES){ const G=goldenPages(c,E), taxYear=E.taxYearOf(G);
+      G.forEach(g=>{ const its=g.items;
+        E.rowsOf(its,3).forEach(r=>{ if(r.items.length!==1 || !/^X$/.test(r.items[0].s)) return; const x=r.items[0];
+          const to=[20,26,31,36,40].map(d=>x.y-d).find(y=>!its.some(o=>Math.abs(o.y-y)<=6)); if(to===undefined) return; marks++;
+          const sp={page:g.page, form:g.form, items:its.map(i=>({x:i.x, y:i===x?to:i.y, s:i.s}))};
+          const rows=E.comparePage(g,sp,taxYear,{form:E.shownName(g), person:E.personTest(G)}).filter(d=>!d.unreported);
+          if(!rows.some(d=>/^X\b/.test(d.golden)) || !rows.some(d=>/^X\b/.test(d.student))) bad.push(`${c} p.${g.page} ${E.shownName(g)} y${Math.round(x.y)}`); }); }); }
+    expect('a lone check mark moved to another question\'s line is reported', !bad.length, bad.slice(0,6).join(' | '));
+    expect('the lone check mark sweep found marks to move', marks>0, String(marks));
+    console.log(`LONE MARK SWEEP: ${marks} lone check marks moved to another line, ${bad.length} not reported`); }
   expect('every planted difference is reported', !missed, `${missed} of ${planted} hidden`);
   expect('the first 6 characters rule covers some planted letters on the W-2s and 1099s, so the sweep runs it', sixCovered>0);
   console.log(`COMPARE SWEEP: ${planted} differences planted, ${missed} hidden (${sixCovered} letters in payer, provider and charity names left out by the first 6 characters rule)`);

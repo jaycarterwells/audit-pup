@@ -2,7 +2,7 @@
 
 Instructor mode compares a counselor's final Quality Review PDFs with the instructors' golden files and lists every difference, in place of the manual PDF compare. Counselors never see it.
 
-This guide is for Audit Pup 1.2.0. It changes with every release, so use the guide for the version on the website.
+This guide is for Audit Pup 1.2.1. It changes with every release, so use the guide for the version on the website.
 
 ## Use It
 
@@ -22,7 +22,7 @@ Tip: before you compare, check the counselor's last step of each case in counsel
 
 ## Show Both Pages
 
-When the picture under a row is not enough to judge a difference, **Show both pages** opens the real golden page and the counselor's page side by side, in a window over the report. The golden page has the row boxed in gold and the counselor's page has it boxed in red. Scroll inside either page, or make it larger or smaller with the + and − buttons above it. **Previous row** and **Next row** move through the case's rows without closing the window, and **Close** (or the Esc key) goes back to the report at that row. For a missing page only the golden page is shown, and for an extra page only the counselor's.
+When the picture under a row is not enough to judge a difference, **Show both pages** opens the real golden page and the counselor's page side by side, in a window over the report. The golden page has the row boxed in gold and the counselor's page has it boxed in red. Scroll inside either page, or make it larger or smaller with the + and − buttons above it. **Previous row** and **Next row** move through the case's rows without closing the window, and **Close** (or the Esc key) goes back to the report at that row. For a missing page only the golden page is shown, and for an extra page only the counselor's. A line that only one return prints, such as direct debit lines the counselor's return does not have, is boxed on the other page where it would print.
 
 It needs the golden PDFs on your computer, once:
 

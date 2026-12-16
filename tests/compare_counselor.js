@@ -254,5 +254,26 @@ const COMMENTS={
     const off=sum.filter(d=>!about.test(d.label+' '+d.golden+' '+d.student));
     expect(`${key}: the Return summary shows only its ${want} real differences`, sum.length===want && !off.length, `${sum.length} rows; `+off.slice(0,3).map(d=>`p${d.page} ${d.golden} / ${d.student}`).join(' | '));
     expect(`${key}: a summary page is never missing or extra`, !r.missingPages.concat(r.extraPages).some(p=>/^Return summary/.test(p.name))); }
+  // counselor GS (an instructor, December 16): mail instead of direct debit leaves out the Quick Summary block, so the W-2 list
+  // prints lower; a W-2 entered with another EIN must still be one row, the EIN, and Show both pages must box that line on
+  // each page, not the line printed at the same height on the other page. Made from EF's Baylor (also mail) with W-2 #3's EIN changed.
+  { const g=goldenPages('baylor',E), s=await readPdf(studentFile('baylor','EF'),E);
+    s.forEach(p=>p.items.forEach(i=>{ if(i.s==='94-2906316') i.s='03-1002025'; }));
+    const r=E.compareReturn(g,s,'baylor'), ein=r.rows.filter(d=>/2906316|1002025/.test(d.golden+' '+d.student));
+    const at=(pages,n,y)=>pages[n-1].items.filter(i=>Math.abs(i.y-y)<=3).map(i=>i.s).join(' ');
+    expect('GS baylor: a W-2 entered with another EIN on a summary moved down is one row, the EIN', ein.length===1 && ein[0].golden==='94-2906316' && ein[0].student==='03-1002025', JSON.stringify(ein));
+    expect('GS baylor: Show both pages boxes the ESKATON line on both pages', ein.length===1 && /ESKATON/.test(at(g,ein[0].goldenPage,ein[0].gy)) && /ESKATON/.test(at(s,ein[0].page,ein[0].y)),
+      ein.length && at(g,ein[0].goldenPage,ein[0].gy)+' / '+at(s,ein[0].page,ein[0].y)); }
+  // every row of every counselor return: each side's box is on a line that prints that side's value (a line only one side has
+  // is placed where it would be, so only the side that has it is checked)
+  { let bad=[], n2=0;
+    for(const who of ['AB','CD','EF','JD']) for(const c of ['quinn','baylor','graham','parks','kent']){
+      const sp=await readPdf(studentFile(c,who),E), b=E.bestGolden(goldenSets(c,E),sp,c), gp=b.set.pages;
+      const near=(pages,n,y,v)=>{ const w=String(v).split(/\s+/).filter(x=>x.length>1 && !/^_+$/.test(x))[0]; if(!w || !pages[n-1]) return true;
+        return pages[n-1].items.some(i=>Math.abs(i.y-y)<=4 && String(i.s).indexOf(w)>=0); };
+      b.result.rows.forEach(d=>{ if(/^Supporting Notes for /.test(d.name)) return; n2++;
+        if(d.golden && !near(gp,d.goldenPage,d.gy,d.golden)) bad.push(`${who} ${c} golden p${d.goldenPage} y${Math.round(d.gy)} ${d.golden}`);
+        if(d.student && !near(sp,d.page,d.y,d.student)) bad.push(`${who} ${c} counselor p${d.page} y${Math.round(d.y)} ${d.student}`); }); }
+    expect(`each of ${n2} report rows is boxed on its own line on both pages`, !bad.length, bad.slice(0,8).join(' | ')); }
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });
