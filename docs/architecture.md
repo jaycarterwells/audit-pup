@@ -216,3 +216,61 @@ The viewer. With the golden PDFs kept, each row has a **Show both pages** button
 ![Show both pages on the Graham dependents row: the real golden page 13 and the counselor's page 13](architecture/review-aids-both-pages.png)
 
 How it fits the code: `review.js` (put into the page after `instructor.js`) keeps the golden PDFs in the browser's storage (IndexedDB, database `auditpup-golden`, which Chrome, Edge and Safari all have) and draws the two pages with pdf.js, as the row pictures are drawn; `compare.js` gives each row its golden page and place (`goldenPage`, `gy`, `gxr`) beside the counselor's. A PDF is accepted when its SHA-256 matches a `golden.json`, or, for a golden PDF saved again, when its printed text matches exactly; a variant golden return (Graham itemized) draws each page from the PDF it came from. It works the same in every browser the instructors use, Chromebooks and Macs (Chrome or Safari) alike. Safari can clear a site's storage after a few weeks without a visit, so after a long break Audit Pup may ask for the golden PDFs again. Without them nothing changes. No new outside address, so the security policy stays as it is.
+
+## Appendix C: Return Summary Compared Section By Section
+
+A change to how Instructor mode compares TaxSlayer's Return summary, proposed December 16, 2026, chosen by Carter the same day, and built in 1.2.1 (Carter: a bug from the instructors' point of view, so in the same release).
+
+### Why The Summary Needs Its Own Approach
+
+Every other page Audit Pup compares is a fixed form: Form 1040 line 11 is always in the same place. The Return summary is a report that TaxSlayer builds from what was entered, so what it holds, and where, changes from return to return:
+
+* Sections come and go. Parks has an Estimated Payment Voucher Amounts section only when vouchers were made; a Baylor return with mail instead of direct debit has no Direct Debit Information block; a return with no W-2G has no W-2G section.
+* The same section changes length. A W-2 section lists as many W-2s as were entered, in the order they were entered.
+* The report runs on from page to page, so one block more or less moves every later line, across the page breaks.
+
+Today the summary is compared line by line, as a form is, with fixes on top: the pages are joined into one long page (1.1.3), rows that moved are paired by what they print (1.1.3), and list entries pair by EIN or name (1.2.1). Each fix answered one report from the instructors (EF's Graham, December 13; GS's Baylor, December 16), and the next variation can still put lines out of step. The cause is that the summary is read as lines on a page instead of as the report it is.
+
+### How The Summary Is Built
+
+All 25 returns Audit Pup has (the five golden returns and four counselors' five each) print the summary the same way:
+
+* **Client facts** at the top of the first page, each a label and a value: CLIENT, ADDRESS, BIRTH DATE, STATUS, FED TYPE (Direct Debit, Direct Deposit, Electronic Mail and so on), ST TYPE, E-MAIL, the phone numbers, PREPARER, PROCESS DATE.
+* **Dependents**, one line each: name, birth date, age, SSN, relation, months.
+* **Listing Of Forms For This Return**: one form a line, in TaxSlayer's order.
+* **Sections**, each starting with a title between stars: \* QUICK SUMMARY \* (the federal and state totals by label, then, on a later page, the direct debit or direct deposit block), \* W-2 INCOME FORMS SUMMARY \*, \* FORM 1099-G INCOME FORMS SUMMARY \*, \* 1099-R INCOME FORMS SUMMARY \*, \* ESTIMATED PAYMENT VOUCHER AMOUNTS FOR NEXT YEAR \*, and others. An income section is a numbered list of entries (EIN, payer, amounts) and a TOTALS line.
+
+### How The Comparison Works
+
+The summary is read into its parts first, and each part is compared by what it is, never by where it prints:
+
+1. **Client facts** pair by label: STATUS with STATUS, FED TYPE with FED TYPE. A different value is one row with the label ("FED TYPE: Direct Debit, Electronic Mail"). The unreported list applies as today (dates after the tax year, the preparer's number).
+2. **Dependents** pair by SSN, then by name, as the dependents on Form 1040 do.
+3. **Listing of forms** is compared as a set: each form only the golden return lists is one row ("FORM 8863 listed in the golden return only"), each form only the counselor's lists is one row. The order does not matter.
+4. **Sections** pair by their title. A section only one return has is **one row** for the whole section ("Direct Debit Information: in the golden return, not in the counselor's"), not one row per line. Inside a paired section:
+   * a table of labels (the Quick Summary totals) pairs by label, so TOTAL INCOME is compared with TOTAL INCOME;
+   * a list pairs its entries by EIN, then by payer name, so entries in another order are the same entries and a wrong EIN is one row; an entry only one return has is one row;
+   * the TOTALS line pairs with TOTALS.
+5. **Anything Audit Pup cannot place** in one of these parts (a new kind of line TaxSlayer adds some year) is still compared line by line, as today, so nothing is ever left out of the report.
+
+Page breaks no longer matter at all: a part may start on one page and end on the next. Each row still names the page where it prints on each side, so the row picture and Show both pages box the right line on both pages, and a section only one return has is boxed as a whole.
+
+### What The Instructor Sees
+
+The report looks the same: rows under the case, with a picture, suggestions and the review checkboxes. The rows on the summary are fewer and say more. Examples from the returns in hand:
+
+* GS's Baylor (mail, not direct debit), checked on EF's Baylor, which also chose mail: one row for the payment method (Direct Debit in the golden return, Electronic Mail in the counselor's, on FED TYPE and ST TYPE), one for the forms list (DIRECT DEBIT PAYMENT in the golden return, PAYMENT VOUCHER in the counselor's), one for the missing Direct Debit Information block, and one for W-2 3's EIN. Today the missing block alone is four rows.
+* AB's Parks (no vouchers): one row for the missing Estimated Payment Voucher Amounts section. Today it is four rows, besides the vouchers' own pages.
+* EF's Graham (no direct deposit): one row for the missing Direct Deposit Information block, and rows only for the 1099-R and benefits entries that really differ: 8 summary rows instead of 11.
+
+### Other Pages Like This
+
+Carter asked whether other pages work the same way. Every page of the 25 returns was compared with its golden page, counting lines that print in another place: the Return summary had 155 such lines in 10 of the 20 counselor returns. The others were few: Graham's Supporting Notes for Schedule A (20 lines, the counselor's own words, already one row per page), the two consent pages (12 lines in 3 Graham returns: TaxSlayer's text and signature block run across "1 of 2" and "2 of 2", and move when a line such as the spouse PIN comes or goes), and one or two check marks on the Sales tax worksheet and FTB 3853 (covered by the 1.2.1 check mark fix). The government forms print every line in a fixed place. The rule: TaxSlayer's own reports run on from page to page and change with what was entered; the forms do not. So the consent pages, known by their "n of m" footer, are joined into one document across the page break as the summary is, and any other TaxSlayer report printed with such a footer is joined the same way.
+
+### How It Fits The Code
+
+The change stays in `compare.js`, behind the same `compareReturn` the report uses, so the report, the comment library, the review aids and the feedback letter do not change. `summarySections` splits the joined summary (`flowUnits` joins it) into its sections by the starred titles and the titles of capitals over a rule; the header repeated at the top of a continuation page is a block of its own. `compareSummary` pairs sections by title (a title with nothing under it pairs only with such a title, in order; a title that reads differently pairs with the section that prints most of the same lines) and compares each pair as its own page, lined up at its title, with the same row comparison as every form, so the client facts pair by label, the forms list as a set and list entries by EIN or payer. `flowKey` joins the Return summary and any report with an "n of m" footer. Section titles are not listed anywhere: any title between stars is a section, so a section TaxSlayer adds later is handled without a change. Rows keep each side's own page and place (`page`, `y`, `goldenPage`, `gy`), as since 1.2.1.
+
+Tests: every planted change in the summary (each value, each entry, each title) must still be a row (the compare sweep, "never hide a real difference"); each section of every golden summary is left out in turn, with every later line moved up, and must be exactly one row naming the section; two entries of a list swapped must give no rows; the counselors' summaries are checked row by row against their PDFs; a consent line moved across the page break is no row, and the spouse PIN left out is one row.
+
+The comment library needs no change: summary comments are filed under Return summary and matched by the words of the row, as today.

@@ -200,10 +200,14 @@ const reportReady=async p=>{ await p.waitForFunction(()=>/^(ready|ask)$/.test(do
   s1=await st();
   expect('a file with other initials starts a new report and says which cases the cleared one had', s1.who==='Counselor: CD' && s1.heads===1 &&
     /^A new report was started\. These files are named for CD, so the report for JD was cleared\. It had Parks and Quinn; Baylor, Graham and Kent were not added\./.test(s1.fresh), JSON.stringify(s1));
-  await p3.setInputFiles('#ifile',[path.join(JD,'CD Kent.pdf'),path.join(JD,'JD Kent.pdf')]);
-  await p3.waitForFunction(()=>document.getElementById('ireport').dataset.state==='ask'); await p3.click('#iasknew'); await reportReady(p3);
+  // one drop with files for two counselors reads nothing and keeps the report on screen (Carter, December 16)
+  await p3.setInputFiles('#ifile',[path.join(JD,'CD Kent.pdf'),path.join(JD,'JD Kent.pdf')]); await reportReady(p3);
   s1=await st();
-  expect('one drop with files for two counselors names both', /^These files are named for different counselors: CD and JD\./.test(s1.mixed), JSON.stringify(s1));
+  expect('one drop with files for two counselors names both, reads nothing, and keeps the report on screen',
+    /^These files are named for different counselors: CD and JD\. Nothing was read\. Drop one counselor's files at a time/.test(s1.mixed) && s1.who==='Counselor: CD' && s1.heads===1 && !(await p3.$('#iask')), JSON.stringify(s1));
+  await p3.setInputFiles('#ifile',[path.join(JD,'CD Kent.pdf')]); await reportReady(p3);
+  s1=await st();
+  expect('the next drop of one counselor\'s files is read, and the yellow box is gone', s1.who==='Counselor: CD' && s1.heads===2 && !s1.mixed, JSON.stringify(s1));
   await b.close();
   console.log('instructor mode checked');
 })().catch(e=>{ console.error(e); process.exit(1); });

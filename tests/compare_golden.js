@@ -62,18 +62,30 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
     // every page removed, one at a time, is a missing page; a page of a report that runs on from page to page (the Return
     // summary) is joined with the rest of its report, so its lines are reported as rows on that page instead
     G.forEach((g,pi)=>{ planted++; const S=copy(G); S.splice(pi,1); const r=E.compareReturn(G,S);
-      const flowing=E.FLOWING.test(E.shownName(g)), lines=E.rowsOf(g.items,3).length;
-      if(!r.missingPages.some(m=>m.page===pi+1) && !(flowing && r.rows.filter(d=>d.goldenPage===pi+1).length>=Math.min(5,lines))){ missed++; if(missed<=15) expect(`${c}: removing page ${pi+1} shows it missing`, false, JSON.stringify(r.missingPages)); } });
+      const flowing=E.isFlowing(g), lines=E.rowsOf(g.items,3).length;
+      if(!r.missingPages.some(m=>m.page===pi+1) && !(flowing && r.rows.filter(d=>d.goldenPage===pi+1).length>=(/^Return summary/.test(E.shownName(g)) ? 1 : Math.min(5,lines)))){ missed++; if(missed<=15) expect(`${c}: removing page ${pi+1} shows it missing`, false, JSON.stringify(r.missingPages)); } });
     // the Return summary runs on from page to page: a line left out near the top (no direct deposit lines, a form left
     // out; KM's Graham, December 13) moves every later line up, across the page breaks. Only that line is reported.
     // And every number and word of the joined report, changed one at a time, is reported.
     { const sum=G.filter(g=>E.FLOWING.test(E.shownName(g)));
       if(sum.length>1){
-        const headCut=(g,k)=>{ if(!k) return Infinity; const d=g.items.filter(i=>i.y>600 && /^(DATE|PREPARER)\b/.test(i.s)).map(i=>i.y); if(!d.length) return Infinity;
+        const headCut=(g,k)=>{ if(!k) return Infinity; const d=g.items.filter(i=>i.y>600 && /^(DATE|PREPARER) :/.test(i.s)).map(i=>i.y); if(!d.length) return Infinity;
           const low=Math.min(...d), rule=g.items.filter(i=>/^_{10,}$/.test(i.s) && i.y<low).sort((a,b)=>b.y-a.y)[0]; return rule?rule.y:low; };
         const slots=[]; sum.forEach((g,k)=>{ const cut=headCut(g,k); E.rowsOf(g.items.filter(i=>i.y<cut),3).forEach(r=>slots.push({k, y:r.y, items:r.items})); });
-        const reflow=drop=>{ const S=sum.map((g,k)=>({page:g.page, form:g.form, items:g.items.filter(i=>i.y>=headCut(g,k)).map(i=>({x:i.x,y:i.y,s:i.s}))}));
-          let to=0; slots.forEach((r,j)=>{ if(j===drop) return; const at=slots[to++]; r.items.forEach(i=>S[at.k].items.push({x:i.x, y:at.y+(i.y-r.y), s:i.s})); }); return S; };
+        const reflow=(drop,order)=>{ const S=sum.map((g,k)=>({page:g.page, form:g.form, items:g.items.filter(i=>i.y>=headCut(g,k)).map(i=>({x:i.x,y:i.y,s:i.s}))}));
+          const gone=[].concat(drop); let to=0; (order||slots.map((_,j)=>j)).forEach(j=>{ const r=slots[j]; if(gone.indexOf(j)>=0) return; const at=slots[to++]; r.items.forEach(i=>S[at.k].items.push({x:i.x, y:at.y+(i.y-r.y), s:i.s})); }); return S; };
+        // section by section (Carter, December 16): each section of the summary left out, with every later line moved up, is
+        // exactly one row naming the section; two entries of a list swapped are no row
+        const titled=slots.map(r=>E.sectionTitle(r));
+        titled.forEach((t,j)=>{ if(!t) return; const part=[j]; for(let n=j+1;n<slots.length && !titled[n];n++) part.push(n);
+          if(part.length<2) return; planted++;
+          const rr=E.compareReturn(sum,reflow(part)).rows.filter(d=>!d.unreported);
+          if(!(rr.length===1 && / \(whole section\)$/.test(rr[0].label) && rr[0].label.startsWith(t.text))){ missed++;
+            expect(`${c}: the summary section "${t.text}" left out is one row`, false, rr.slice(0,4).map(d=>`[${d.label}] ${d.golden.slice(0,40)} / ${d.student.slice(0,40)}`).join(' | ')); } });
+        slots.forEach((r,j)=>{ const n=slots[j+1]; if(!n || !/^\d+\.$/.test(r.items[0].s) || !/^\d+\.$/.test((n.items[0]||{}).s) || n.k!==r.k) return; planted++;
+          const order=slots.map((_,x)=>x); order[j]=j+1; order[j+1]=j;
+          const rr=E.compareReturn(sum,reflow([],order)).rows.filter(d=>!d.unreported);
+          if(rr.length){ missed++; expect(`${c}: summary entries ${r.items[0].s} and ${n.items[0].s} swapped show no row`, false, rr.slice(0,3).map(d=>`${d.golden} / ${d.student}`).join(' | ')); } });
         const drop=Math.floor(slots.length/6), gone=slots[drop].items.map(i=>i.s).join(' '); planted++;
         const r=E.compareReturn(sum,reflow(drop)), shown=r.rows.filter(d=>!d.unreported);
         if(!(shown.length===1 && !shown[0].student && r.missingPages.length+r.extraPages.length===0)){ missed++;
@@ -110,6 +122,20 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
     expect('a check mark moved to the other box is one labeled row naming both boxes', !bad.length, bad.slice(0,6).join(' || '));
     expect('the check mark sweep found boxes to move', boxes>0, String(boxes));
     console.log(`CHECK MARK SWEEP: ${boxes} check marks moved to the other box, ${bad.length} not shown clearly`); }
+  // a check mark alone on its line moved to another question's line (an instructor's sales tax worksheets, December 16: an X
+  // for another question had been paired with the golden X and left out): every lone mark moved 20 to 40 points down, to a
+  // place where nothing prints, is reported
+  { let marks=0, bad=[];
+    for(const c of CASES){ const G=goldenPages(c,E), taxYear=E.taxYearOf(G);
+      G.forEach(g=>{ const its=g.items;
+        E.rowsOf(its,3).forEach(r=>{ if(r.items.length!==1 || !/^X$/.test(r.items[0].s)) return; const x=r.items[0];
+          const to=[20,26,31,36,40].map(d=>x.y-d).find(y=>!its.some(o=>Math.abs(o.y-y)<=6)); if(to===undefined) return; marks++;
+          const sp={page:g.page, form:g.form, items:its.map(i=>({x:i.x, y:i===x?to:i.y, s:i.s}))};
+          const rows=E.comparePage(g,sp,taxYear,{form:E.shownName(g), person:E.personTest(G)}).filter(d=>!d.unreported);
+          if(!rows.some(d=>/^X\b/.test(d.golden)) || !rows.some(d=>/^X\b/.test(d.student))) bad.push(`${c} p.${g.page} ${E.shownName(g)} y${Math.round(x.y)}`); }); }); }
+    expect('a lone check mark moved to another question\'s line is reported', !bad.length, bad.slice(0,6).join(' | '));
+    expect('the lone check mark sweep found marks to move', marks>0, String(marks));
+    console.log(`LONE MARK SWEEP: ${marks} lone check marks moved to another line, ${bad.length} not reported`); }
   expect('every planted difference is reported', !missed, `${missed} of ${planted} hidden`);
   expect('the first 6 characters rule covers some planted letters on the W-2s and 1099s, so the sweep runs it', sixCovered>0);
   console.log(`COMPARE SWEEP: ${planted} differences planted, ${missed} hidden (${sixCovered} letters in payer, provider and charity names left out by the first 6 characters rule)`);
