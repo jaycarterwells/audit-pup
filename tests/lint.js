@@ -16,14 +16,18 @@ const { expect }=require('./expect');
   const pageScript='\n'.repeat(before)+tpl.slice(start+'<script>\n'.length,end);
   const pageFiles=[['source/engine.js',fs.readFileSync(path.join(SRC,'engine.js'),'utf8')],['source/unreported.js',fs.readFileSync(path.join(SRC,'unreported.js'),'utf8')],['source/compare.js',fs.readFileSync(path.join(SRC,'compare.js'),'utf8')],['source/library.js',fs.readFileSync(path.join(SRC,'library.js'),'utf8')],
     ...fs.readdirSync(path.join(SRC,'cases')).filter(f=>f.endsWith('.js')).map(f=>['source/cases/'+f,fs.readFileSync(path.join(SRC,'cases',f),'utf8')]),
-    ['source/audit-pup-template.html.page-script.js',pageScript],['source/instructor.js',fs.readFileSync(path.join(SRC,'instructor.js'),'utf8')]];   // a .js name so ESLint lints it; messages give template line numbers
+    ['source/audit-pup-template.html.page-script.js',pageScript],['source/instructor.js',fs.readFileSync(path.join(SRC,'instructor.js'),'utf8')],['source/review.js',fs.readFileSync(path.join(SRC,'review.js'),'utf8')]];   // a .js name so ESLint lints it; messages give template line numbers
   // names any page file defines at the top level are known to all of them
-  const shared={ ANSWER_KEYS:'readonly', GOLDEN_DATA:'readonly', LIBRARY_SNAPSHOT:'readonly' };
-  for(const [,code] of pageFiles){
-    for(const m of code.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/gm)) shared[m[1]]='writable';
+  const shared={ ANSWER_KEYS:'readonly', GOLDEN_DATA:'readonly', LIBRARY_SNAPSHOT:'readonly' }, defined={};
+  for(const [file,code] of pageFiles){
+    for(const m of code.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/gm)){ shared[m[1]]='writable'; (defined[m[1]]=defined[m[1]]||[]).push(file); }
     for(const m of code.matchAll(/^var\s+([^;=\n]+(?:=[^;\n]*)?)/gm))
       for(const part of m[1].split(',')){ const n=part.trim().match(/^([A-Za-z_$][\w$]*)/); if(n) shared[n[1]]='writable'; }
   }
+  // the page files share one scope, so a top-level function defined twice silently replaces the first (December 14: review.js's
+  // updateSummary replaced the counselor page's and broke Check); ESLint sees one file at a time, so check across the files here
+  const twice=Object.keys(defined).filter(n=>defined[n].length>1);
+  expect('no top-level function is defined in two page files', !twice.length, twice.map(n=>n+' in '+defined[n].join(' and ')).join('; '));
   const rules={ ...js.configs.recommended.rules,
     'no-unused-vars':['error',{vars:'local', args:'none', caughtErrors:'none'}],   // top-level names are used by other files
     'no-empty':['error',{allowEmptyCatch:true}],                                     // storage and clipboard calls may fail quietly on purpose

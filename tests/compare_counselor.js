@@ -246,13 +246,47 @@ const COMMENTS={
   // the Return summary is one report across its pages (an instructor, December 13: EF's Graham left out the direct deposit
   // lines, and every later summary line was paired with the wrong one across the page break). Each return's summary
   // shows only what really differs; the numbers were checked line by line against the PDFs (December 14).
-  const SUMMARY={ 'EF graham':[11,/DIRECT DEPOSIT|Direct Deposit|HOME DEPOT|RAILRO|U\.S\.|TOTALS|RTN|^10\. /], 'EF quinn':[4,/DIRECT DEPOSIT|Direct Deposit|RTN/],
-    'EF baylor':[6,/DIRECT DEBIT|Direct Debit|RTN|QUICK SUMMARY/], 'AB parks':[10,/APT 101|1040-ES|ARTS COUNC|CUPPA|TOTALS|VOUCHER|ENTITY|TYPE|FEDERAL/],
+  // From 1.2.1 the summary is compared section by section (Carter, December 16): a section only one return has is one row
+  // (EF's direct deposit or debit block, AB's estimated payment vouchers), and the counts below were checked against the PDFs.
+  const SUMMARY={ 'EF graham':[8,/DIRECT DEPOSIT|Direct Deposit|HOME DEPOT|RAILRO|U\.S\.|TOTALS|RTN|^10\. |12500 200 189/], 'EF quinn':[2,/DIRECT DEPOSIT|Direct Deposit|RTN/],
+    'EF baylor':[3,/DIRECT DEBIT|Direct Debit|RTN|QUICK SUMMARY/], 'AB parks':[7,/APT 101|1040-ES|ARTS COUNC|CUPPA|TOTALS|VOUCHER|ENTITY|TYPE|FEDERAL/],
     'AB quinn':[4,/JAMES QUINN|RTN|BETTS|TOTALS/] };
   for(const [key,[want,about]] of Object.entries(SUMMARY)){ const [who,c]=key.split(' ');
     const r=E.bestGolden(goldenSets(c,E), await readPdf(studentFile(c,who),E), c).result, sum=r.rows.filter(d=>/^Return summary/.test(d.name));
     const off=sum.filter(d=>!about.test(d.label+' '+d.golden+' '+d.student));
     expect(`${key}: the Return summary shows only its ${want} real differences`, sum.length===want && !off.length, `${sum.length} rows; `+off.slice(0,3).map(d=>`p${d.page} ${d.golden} / ${d.student}`).join(' | '));
     expect(`${key}: a summary page is never missing or extra`, !r.missingPages.concat(r.extraPages).some(p=>/^Return summary/.test(p.name))); }
+  // counselor GS (an instructor, December 16): mail instead of direct debit leaves out the Quick Summary block, so the W-2 list
+  // prints lower; a W-2 entered with another EIN must still be one row, the EIN, and Show both pages must box that line on
+  // each page, not the line printed at the same height on the other page. Made from EF's Baylor (also mail) with W-2 #3's EIN changed.
+  { const g=goldenPages('baylor',E), s=await readPdf(studentFile('baylor','EF'),E);
+    s.forEach(p=>p.items.forEach(i=>{ if(i.s==='94-2906316') i.s='03-1002025'; }));
+    const r=E.compareReturn(g,s,'baylor'), ein=r.rows.filter(d=>/2906316|1002025/.test(d.golden+' '+d.student));
+    const at=(pages,n,y)=>pages[n-1].items.filter(i=>Math.abs(i.y-y)<=3).map(i=>i.s).join(' ');
+    expect('GS baylor: a W-2 entered with another EIN on a summary moved down is one row, the EIN', ein.length===1 && ein[0].golden==='94-2906316' && ein[0].student==='03-1002025', JSON.stringify(ein));
+    expect('GS baylor: Show both pages boxes the ESKATON line on both pages', ein.length===1 && /ESKATON/.test(at(g,ein[0].goldenPage,ein[0].gy)) && /ESKATON/.test(at(s,ein[0].page,ein[0].y)),
+      ein.length && at(g,ein[0].goldenPage,ein[0].gy)+' / '+at(s,ein[0].page,ein[0].y)); }
+  // every row of every counselor return: each side's box is on a line that prints that side's value (a line only one side has
+  // is placed where it would be, so only the side that has it is checked)
+  { let bad=[], n2=0;
+    for(const who of ['AB','CD','EF','JD']) for(const c of ['quinn','baylor','graham','parks','kent']){
+      const sp=await readPdf(studentFile(c,who),E), b=E.bestGolden(goldenSets(c,E),sp,c), gp=b.set.pages;
+      const near=(pages,n,y,v)=>{ const w=String(v).split(/\s+/).filter(x=>x.length>1 && !/^_+$/.test(x))[0]; if(!w || !pages[n-1]) return true;
+        return pages[n-1].items.some(i=>Math.abs(i.y-y)<=4 && String(i.s).indexOf(w)>=0); };
+      b.result.rows.forEach(d=>{ if(/^Supporting Notes for /.test(d.name)) return; n2++;
+        if(d.golden && !near(gp,d.goldenPage,d.gy,d.golden)) bad.push(`${who} ${c} golden p${d.goldenPage} y${Math.round(d.gy)} ${d.golden}`);
+        if(d.student && !near(sp,d.page,d.y,d.student)) bad.push(`${who} ${c} counselor p${d.page} y${Math.round(d.y)} ${d.student}`); }); }
+    expect(`each of ${n2} report rows is boxed on its own line on both pages`, !bad.length, bad.slice(0,8).join(' | ')); }
+  // TaxSlayer's consent pages run on from page to page ("... - 1 of 2"): a line moved from the top of page 2 to the bottom of
+  // page 1 (the page break falling elsewhere) is no row, and the spouse PIN left out is one row (December 16)
+  { const g=goldenPages('graham',E), copy=()=>JSON.parse(JSON.stringify(g,(k,v)=>k==='cmpItems' ? undefined : v));
+    const p1=g.findIndex(p=>E.shownName(p)==='Consent to disclose'), p2=p1+1;
+    const S=copy(), top=S[p2].items.filter(i=>i.y>600 && !/ of \d+$/.test(i.s)), high=Math.max(...top.map(i=>i.y)), first=top.filter(i=>Math.abs(i.y-high)<=3);
+    first.forEach(i=>{ S[p2].items.splice(S[p2].items.indexOf(i),1); S[p1].items.push({x:i.x, y:40, s:i.s}); });
+    let r=E.compareReturn(g,S,'graham');
+    expect('a consent line carried to the other page by the page break is no row', !r.rows.some(d=>/^Consent/.test(d.name)) && !r.missingPages.length, JSON.stringify(r.rows.filter(d=>/^Consent/.test(d.name))));
+    const T=copy(), sp=T[p2].items.find(i=>i.s==='Spouse'); T[p2].items=T[p2].items.filter(i=>Math.abs(i.y-sp.y)>3);
+    r=E.compareReturn(g,T,'graham');
+    expect('the spouse PIN left out of the consent is one row', r.rows.filter(d=>/^Consent/.test(d.name)).length===1 && /^Spouse PIN/.test(r.rows.find(d=>/^Consent/.test(d.name)).golden), JSON.stringify(r.rows.filter(d=>/^Consent/.test(d.name)))); }
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });

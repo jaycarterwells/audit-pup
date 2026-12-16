@@ -12,6 +12,7 @@ function showInstructor(on){
   document.querySelectorAll('.student-only').forEach(function(el){ el.classList.toggle('hidden',on); });
   document.getElementById('instrlink').classList.toggle('hidden',on);
   try{ if(on) localStorage.setItem(INSTR_KEY,'1'); else localStorage.removeItem(INSTR_KEY); }catch(e){}
+  if(on) setTimeout(goldInit,0);   /* the golden PDFs kept in this browser, for Show both pages (review.js) */
 }
 /* the golden return for a case, as pages the engine and compare.js read (built from cases/<case>/golden.json) */
 function goldenPages(caseId){
@@ -89,6 +90,12 @@ async function addInstructorFiles(files,confirmed){
   if(!confirmed){ await checkForUpdate(3000); }
   if(updateBlocks()){ instrReport.dataset.state='ready'; blockedForUpdate(); return; }
   var names=files.map(function(f){ return f.name; }), newWho=studentInitials(names,caseNames());
+  /* one drop with files named for different counselors reads nothing (Carter, December 16: an instructor dropped every
+     counselor's PDFs at once, and each case showed whichever counselor's file was read last); the report on screen stays */
+  var each={}; names.forEach(function(n){ var i=fileInitials(n,caseNames()); if(i) each[i]=1; });
+  instrMixed=Object.keys(each).length>1 ? Object.keys(each).sort() : null;
+  if(instrMixed){ renderInstructor(); if(instrFiles.length) await drawSpots(); instrReport.dataset.state='ready';
+    var mx=instrReport.querySelector('.imixed'); if(mx && mx.scrollIntoView) mx.scrollIntoView({block:'nearest'}); return; }
   var oldWho=instrFiles.length ? studentInitials(instrFiles.map(function(f){ return f.name; }),caseNames()) : null;
   if(oldWho!==null && newWho!==oldWho){
     var had=instrFiles.filter(function(f){ return f.caseId; }).map(function(f){ return caseShort(f.caseId); }).sort();
@@ -97,8 +104,6 @@ async function addInstructorFiles(files,confirmed){
     instrNotice={was:oldWho, now:newWho, had:had};
     instrFiles=[];
   } else instrNotice=null;
-  var each={}; names.forEach(function(n){ var i=fileInitials(n,caseNames()); if(i) each[i]=1; });
-  instrMixed=Object.keys(each).length>1 ? Object.keys(each).sort() : null;
   instrReport.dataset.state='busy';
   instrReport.innerHTML='<p class="ibusy" id="ibusy" role="status"></p>';
   var busy=document.getElementById('ibusy');
@@ -167,7 +172,7 @@ function libraryLine(){
 }
 function caseOf(id){ return CASES.filter(function(c){ return c.id===id; })[0]; }
 function stepName(caseId, step){ var c=caseOf(caseId), s=c && c.steps.filter(function(x){ return x.id===step; })[0]; return s ? s.name : (step ? 'Step '+step : 'Other comments'); }
-/* one library comment the instructor can tick and then edit; the text is plain text, never HTML */
+/* one library comment the instructor can check and then edit; the text is plain text, never HTML */
 function pickHtml(caseId, c, value){
   var t=fillValue(c.comment, value);
   return '<div class="ipick"><label><input type="checkbox" class="ipickbox" data-case="'+esc(caseId)+'" data-step="'+esc(c.steps?c.steps[0]:c.step)+'"> '+
@@ -279,8 +284,9 @@ function askNewReport(files,oldWho,newWho,had){
 function casesLine(){
   var have={}; instrFiles.forEach(function(f){ if(f.caseId) have[caseShort(f.caseId)]=1; });
   var all=caseNames().slice().sort(), inn=all.filter(function(c){ return have[c]; }), out=all.filter(function(c){ return !have[c]; });
-  return '<div class="icases" id="icases">Cases in this report: <b>'+(inn.length?esc(listWords(inn)):'none')+'</b> ('+inn.length+' of '+all.length+').'+
-    (out.length?' Not added yet: '+esc(listWords(out))+'.':'')+'</div>';
+  /* the review summary buttons go in #ichips (review.js, updateReviewSummary) */
+  return '<div class="icases" id="icases"><span id="icasestext">Cases in this report: <b>'+(inn.length?esc(listWords(inn)):'none')+'</b> ('+inn.length+' of '+all.length+').'+
+    (out.length?' Not added yet: '+esc(listWords(out))+'.':'')+'</span><div class="ichips" id="ichips" role="status"></div></div>';
 }
 function listWords(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
 function noticeHtml(){
@@ -290,33 +296,37 @@ function noticeHtml(){
       esc('These files are named for '+(n.now==='Unknown'?'other initials':n.now)+', so the report for '+(n.was==='Unknown'?'the earlier files':n.was)+' was cleared. ')+
       esc(n.had.length ? 'It had '+listWords(n.had)+(miss.length ? '; '+listWords(miss)+(miss.length===1?' was':' were')+' not added. ' : ' (all '+all.length+' cases). ') : '')+
       esc('To see it again, drop that counselor\'s files again.')+'</div>'; }
-  if(instrMixed) h+='<div class="ireview imixed" role="note"><b>These files are named for different counselors:</b> '+esc(listWords(instrMixed))+
-    '. Drop one counselor\'s files at a time, or rename a file that has the wrong initials.</div>';
+  if(instrMixed) h+=mixedHtml();
   return h;
 }
+function mixedHtml(){
+  return '<div class="ireview imixed" role="alert"><b>These files are named for different counselors:</b> '+esc(listWords(instrMixed))+
+    '. Nothing was read. Drop one counselor\'s files at a time, or rename a file that has the wrong initials.</div>'; }
 function renderInstructor(){
-  if(!instrFiles.length){ instrReport.innerHTML=''; instrReport.dataset.state='ready'; return; }
+  if(!instrFiles.length){ instrReport.innerHTML=instrMixed ? mixedHtml() : ''; instrReport.dataset.state='ready'; return; }
   var s=studentLine(), h='<div class="ihdr"><div><div class="iwho">Counselor: '+esc(s.who)+'</div>'+
     '<div class="isub">'+instrFiles.length+' PDF'+(instrFiles.length===1?'':'s')+(s.printed.length?', printed '+esc(s.printed.join(', ')):'')+'</div></div>'+
     '<div class="ibtns"><button type="button" class="choose" id="icopy">Copy report</button> <button type="button" class="choose" id="iletterbtn">Copy feedback letter</button></div></div>'+
     noticeHtml()+casesLine()+libraryLine()+'<div class="icopied hidden" id="icopied" role="status">Report copied.</div><pre class="iletter hidden" id="iletter" tabindex="0" aria-label="The feedback letter"></pre>';
   reportOrder().forEach(function(f,fi){
-    h+='<section class="icase">';
+    h+='<section class="icase" data-f="'+fi+'">';
     if(f.err){ h+='<h3>'+esc(f.name)+'</h3><p class="ierr">'+esc(f.err)+'</p></section>'; return; }
     var r=f.result, forms={};
-    h+='<h3>'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3><div class="ifile">'+esc(f.name)+'</div>';
+    h+='<div class="ihead3"><h3 tabindex="-1">'+esc(caseShort(f.caseId))+': '+esc(caseHeadline(r))+'</h3>'+handledCountHtml(fi)+'</div><div class="ifile">'+esc(f.name)+'</div>';
     if(f.goldenChoices>1) h+='<div class="ifile igolden">'+esc(goldenLine(f))+'</div>';
     if(r.unidentified.length) h+='<div class="ireview iunknown" role="note"><b>'+unknownTitle(r)+'</b> '+esc(unknownText(r))+'</div>';
     if(r.missingPages.length||r.extraPages.length||r.rows.length){
-      h+='<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th></tr></thead><tbody>';
+      h+=hideHandledHtml(fi)+'<div class="itable" tabindex="0"><table><thead><tr><th scope="col">Form and page</th><th scope="col">Line or box</th><th scope="col">Golden</th><th scope="col">Counselor</th></tr></thead>';
+      /* each row is its own group (tbody): the difference, its picture, its comments, and No comment needed with Show both pages */
       var sug=function(row,value){ forms[row.name]=1; return '<tr class="isugrow"><td colspan="4">'+suggestionHtml(f.caseId,row,value)+'</td></tr>'; };
-      r.missingPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (golden p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>printed</td><td class="ibad">missing</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
-      r.extraPages.forEach(function(p){ h+='<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},''); });
+      var group=function(kind,i,key){ return '<tbody class="igroup" data-f="'+fi+'" data-kind="'+kind+'" data-i="'+i+'" data-key="'+esc(key)+'">'; };
+      r.missingPages.forEach(function(p,pi){ h+=group('m',pi,handledKey('m',p))+'<tr class="idiff"><td>'+esc(p.name)+' (golden p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>printed</td><td class="ibad">missing</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},'')+reviewActionsHtml()+'</tbody>'; });
+      r.extraPages.forEach(function(p,pi){ h+=group('e',pi,handledKey('e',p))+'<tr class="idiff"><td>'+esc(p.name)+' (p. '+[p.page].concat(p.also).join(', ')+')</td><td>Whole page</td><td>not printed</td><td class="ibad">extra</td></tr>'+sug({name:p.name, label:'Whole page', golden:'', student:''},'')+reviewActionsHtml()+'</tbody>'; });
       r.rows.forEach(function(d,di){
-        h+='<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td></tr>'+
+        h+=group('r',di,handledKey('r',d))+'<tr class="idiff"><td>'+esc(d.name)+' (p. '+d.page+')'+(d.also.length?'<div class="ialso">Also on p. '+esc(d.also.join(', '))+'</div>':'')+'</td><td>'+esc(d.label||'')+(d.mayVary?'<div class="ivary">Placement may vary</div>':'')+'</td><td>'+(d.golden?esc(d.golden):'<i>blank</i>')+'</td><td class="ibad">'+(d.student?esc(d.student):'<i>blank</i>')+'</td></tr>'+
            /* the whole printed line across the page, the difference outlined (Carter, December 8) */
-           '<tr class="ispotrow"><td colspan="4"><img class="ispot" alt="The whole line on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student); });
-      h+='</tbody></table></div>';
+           '<tr class="ispotrow"><td colspan="4"><img class="ispot" alt="The whole line on page '+d.page+' of the counselor\'s PDF" data-f="'+fi+'" data-d="'+di+'"></td></tr>'+sug(d,d.student)+reviewActionsHtml()+'</tbody>'; });
+      h+='</table></div>';
     }
     if(instrLib){
       var other=otherComments(instrLib.lib, caseShort(f.caseId), Object.keys(forms));
@@ -325,6 +335,7 @@ function renderInstructor(){
     }
     h+=tsHtml(fi,f.caseId);
     h+='<div class="iacts"><button type="button" class="ilink iwrite" data-case="'+esc(f.caseId)+'">Write a comment for '+esc(caseShort(f.caseId))+'</button></div>';
+    h+=clearHtml();   /* Clear this review (review.js) */
     if(r.unreported.length){
       h+='<details class="iunrep"><summary>'+r.unreported.length+' unreported difference'+(r.unreported.length===1?'':'s')+'</summary><ul>';
       r.unreported.forEach(function(d){ h+='<li>'+esc(d.name)+' (p. '+d.page+'): '+esc(d.golden||'blank')+' / '+esc(d.student||'blank')+' <span class="irule">('+esc(ruleName(d.rule))+')</span></li>'; });
@@ -333,10 +344,11 @@ function renderInstructor(){
     h+='</section>';
   });
   instrReport.innerHTML=h;
+  applyHandled();
   document.getElementById('icopy').addEventListener('click',copyReport);
   document.getElementById('iletterbtn').addEventListener('click',copyLetter);
 }
-/* ticking a comment opens its words for editing; Write a comment adds a box under the button */
+/* checking a comment opens its words for editing; Write a comment adds a box under the button */
 instrReport.addEventListener('change',function(e){
   if(e.target.classList && e.target.classList.contains('ipickbox')){ var pk=e.target.closest('.ipick'); pk.classList.toggle('on',e.target.checked); pk.querySelector('textarea').classList.toggle('hidden',!e.target.checked); }
   /* a comment written for several steps: the step chosen here is the one the letter uses */
@@ -349,7 +361,7 @@ instrReport.addEventListener('click',function(e){
        added twice (December 10 and 11) */
     var q=new URL(a.href).searchParams, text=q.get(LIBRARY_FORM.fields.comment)||'',
       like=text && instrLib ? similarComment(instrLib.lib.comments, caseShort(a.dataset.case), text, q.get(LIBRARY_FORM.fields.step), q.get(LIBRARY_FORM.fields.form)) : null;
-    if(like && !window.confirm('The comment library already has a comment much like this one ('+(like.step?'Step '+like.step+', ':'')+(like.form||'no form')+'):\n\n"'+like.comment+'"\n\nTo use that one instead, click Cancel and tick it under the row, in More comments, or in Other comments. To add yours anyway, click OK.')) e.preventDefault();
+    if(like && !window.confirm('The comment library already has a comment much like this one ('+(like.step?'Step '+like.step+', ':'')+(like.form||'no form')+'):\n\n"'+like.comment+'"\n\nTo use that one instead, click Cancel and check its box under the row, in More comments, or in Other comments. To add yours anyway, click OK.')) e.preventDefault();
     return; }
   var b=e.target.closest ? e.target.closest('.iwrite') : null; if(!b) return;
   var box=writeBox(b.dataset.case); b.parentNode.parentNode.insertBefore(box,b.parentNode.nextSibling); box.querySelector('textarea').focus();
@@ -370,7 +382,7 @@ instrReport.addEventListener('change',refreshAddLib);
 /* the report as plain text, for notes or an email */
 function reportText(){
   var s=studentLine(), out=['Audit Pup Instructor report','Counselor: '+s.who+(s.printed.length?' (printed '+s.printed.join(', ')+')':''),
-    document.getElementById('icases') ? document.getElementById('icases').textContent : '',''];
+    document.getElementById('icasestext') ? document.getElementById('icasestext').textContent : '',''];   /* not the review summary */
   reportOrder().forEach(function(f){
     if(f.err){ out.push(f.name+': '+f.err,''); return; }
     var r=f.result; out.push(caseShort(f.caseId)+': '+caseHeadline(r)); if(f.goldenChoices>1) out.push(goldenLine(f));

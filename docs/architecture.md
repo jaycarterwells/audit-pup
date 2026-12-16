@@ -64,7 +64,7 @@ An instructor drops a counselor's final PDFs and sees every difference from the 
 1. Click **Instructor** at the bottom of the page and enter the passcode. It stays on in that browser until **Leave instructor mode**.
 2. Drop one counselor's Quality Review PDFs, up to 5, all at once or one at a time. Each file's case is picked from the 1040 name. One report is one counselor: the report lists which of the five cases it has so far. A file named for another counselor starts a new report, and Audit Pup asks first when the report on screen does not have all five cases.
 3. While it works, the screen says which file and case it is reading and comparing. Then read the report: one section per case, in alphabetical order, as in the example below.
-4. Under each row, pick a suggested comment, write one, or add a new one to the library. Tick each TS Note Found, Needs improvement, or Missing.
+4. Under each row, pick a suggested comment, write one, or add a new one to the library. Mark each TS Note Found, Needs improvement, or Missing.
 5. Click **Copy report** to paste the report into notes or an email, or **Copy feedback letter** for the letter to the counselor.
 
 ![Instructor mode report: an example for one counselor, made-up values](architecture/instructor-report.png)
@@ -113,10 +113,10 @@ Each report row gets the best matching comment from a library the instructors ke
 
 ### What the instructor gets
 
-- Under each row, the library's best matching comment (two when tied), with the counselor's value filled in where a comment says $xxxx. A comment matches when it names a word of the row, its line number, or the whole page or part on that form. Tick one to use it, edit its words, or write a new one. A comment written for several steps is offered once, with a step menu.
+- Under each row, the library's best matching comment (two when tied), with the counselor's value filled in where a comment says $xxxx. A comment matches when it names a word of the row, its line number, or the whole page or part on that form. Check one to use it, edit its words, or write a new one. A comment written for several steps is offered once, with a step menu.
 - **Add to library** opens the Google Form with the case, form, line and the comment written for the row already filled in; the instructor submits it, and Audit Pup uses it at once (it reads the form's responses too). There is no approval step.
-- **Copy feedback letter** gives the ticked comments grouped by case and step, in the style of the instructors' comments document.
-- **TS Notes checklist:** TaxSlayer does not print TS Notes, so instructors check them live in TaxSlayer. For each case, the screen lists every TS Note the case expects (the case files already name them, for example Graham Steps C, E, F, G, K, L, M and P). The instructor ticks each one Found, Needs improvement, or Missing, and the letter quotes the answer sheet's example note for each one not found.
+- **Copy feedback letter** gives the checked comments grouped by case and step, in the style of the instructors' comments document.
+- **TS Notes checklist:** TaxSlayer does not print TS Notes, so instructors check them live in TaxSlayer. For each case, the screen lists every TS Note the case expects (the case files already name them, for example Graham Steps C, E, F, G, K, L, M and P). The instructor marks each one Found, Needs improvement, or Missing, and the letter quotes the answer sheet's example note for each one not found.
 
 ### The library
 
@@ -170,7 +170,7 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Form | A tax form or schedule as TaxSlayer prints it, such as Form 1040, Schedule A, California Form 540, or a W-2. Audit Pup knows each page's form from its printed header |
 | Line | One entry Audit Pup checks, such as Form 1040 line 1a, plus where to find it on the page |
 | Answer key | The correct value of every line at every step, imported from the case's answer sheet |
-| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor ticks |
+| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor checks |
 | Hint | The one message under a failed line. It teaches how to find the problem rather than how to fix it, and gives the answer key value from the published key |
 | Step printout | TaxSlayer's PDF of one step (`Quinn_Sec_A.pdf` and so on). Used only by the tests, to prove each step's answer key and reading |
 | Golden file | The instructors' final printout of a case ("JA &lt;Case&gt; GOLDEN"), kept as `cases/<case>/<Case>_Golden.pdf`. Instructor mode compares counselors' returns with it |
@@ -225,22 +225,25 @@ A short plan for trying Audit Pup with the California Tax-Aide state training ca
 - **Support load.** Hundreds of counselors means more questions than D23's classes.
 - **Hosting.** Not a concern at pilot size: GitHub Pages serves the page, and each browser keeps a copy.
 
-## Appendix B: Instructor Review Aids (Proposed)
+## Appendix B: Instructor Review Aids
 
-Two optional additions to Instructor mode, proposed December 14, 2026 for a release after 1.1.3, for the instructors to review. The pictures are mock-ups drawn on a real Audit Pup report with real TaxSlayer pages.
+Two additions to Instructor mode, proposed December 14, 2026, approved by the D23 lead instructor the same day, and built in 1.2.0 (`source/review.js`). The pictures are the mock-ups the instructors reviewed, drawn on a real Audit Pup report with real TaxSlayer pages.
 
 ### No Comment Needed
 
-Each row gets one small tick, **No comment needed**, so an instructor can mark a difference as looked at and fine. A Graham report can have 40 rows; today nothing shows which ones the instructor has already decided on, so after a break, or on a long report, it is easy to lose the place or skip a row.
+Each row gets one small checkbox, **No comment needed**, so an instructor can mark a difference as looked at and fine. A Graham report can have 40 rows; today nothing shows which ones the instructor has already decided on, so after a break, or on a long report, it is easy to lose the place or skip a row.
 
-* A row is **handled** when the instructor ticks No comment needed or picks or writes a comment for it. A handled row is dimmed.
-* The case heading counts them, for example **3 of 41 rows handled**, so the instructor knows when the case is done.
-* **Hide handled rows** (off at first) leaves only the rows still to decide visible.
-* The ticks stay with the report on screen until the next report. They never go into the feedback letter.
+* A row is **reviewed** when the instructor checks No comment needed or picks or writes a comment for it. A reviewed row is grayed as a whole, and its box can still be unchecked.
+* The case heading counts them, with every TS Note marked in the TS Notes checklist as one more item, for example **3 of 49 reviewed** (41 rows and 8 TS Notes; Carter, December 14), so the instructor knows when the case is done. Each case heading is a gold banner with space above it, so the five cases are easy to tell apart (Carter, December 14).
+* A live summary at the top of the report has one button per case ("Baylor: 3 of 21 reviewed", green when done) that goes to that case, and the total for the counselor (Carter, December 14).
+* **Hide reviewed rows** (off at first) leaves only the rows still to decide visible.
+* The whole review is kept in the browser (local storage, `auditpup.review.v1`) by counselor and case: the No comment needed checkboxes, the comments checked (as edited, with their step), the comments written, and the TS Notes checklist, so it is all there when the instructor drops the same counselor's PDF again later (the lead instructor and Carter, December 14). A row is known by what it shows (its form, line, golden and counselor values), never its place in the list, so a fixed row drops out with its marks. A fully marked counselor (five cases, every row) takes about 50 KB, so a browser holds about a hundred; a review not opened for 200 days is dropped, and when storage is full the oldest review makes room. **Clear this review** clears one case after a yes or no question. The No comment needed checkboxes never go into the copied report or the feedback letter.
 
 It does not clutter the report: it is one line under each row, shared with the Show both pages button below. The counter replaces counting by hand, and hiding handled rows makes a long report shorter as the instructor works.
 
-![The case heading with the handled count and the Hide handled rows switch](architecture/review-aids-counter.png)
+![The case banner with the reviewed count](architecture/review-aids-counter.png)
+
+![The summary at the top of the report, one button per case](architecture/review-aids-summary.png)
 
 ![One row with its suggestion, No comment needed, and Show both pages](architecture/review-aids-row.png)
 
@@ -248,14 +251,72 @@ It does not clutter the report: it is one line under each row, shared with the S
 
 An instructor who wants more context than the row picture opens the real golden page and the real counselor page side by side, with the row marked on both.
 
-One-time setup. A box on the Instructor screen asks the instructor to pick the golden PDFs once. Audit Pup keeps its own copy of them in the browser's storage on that computer, the same place it keeps saved progress, so they are there at every visit. It never sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that each PDF is the same golden return it compares with (its `golden.json`). When a golden file changes, it names the copy that is out of date and asks for the new PDF.
+One-time setup. A box on the Instructor screen asks the instructor to pick the golden PDFs once. Audit Pup keeps its own copy of them in the browser's storage on that computer, the same place it keeps saved progress, so they are there at every visit. It never sends them anywhere. It finds each case by what the PDF says, not its file name, and checks that each PDF is the same golden return it compares with (its `golden.json`). The one-line box says how many golden PDFs are "remembered in this browser" and names any still to pick (Carter, December 14: the instructor's own files are never moved or changed; a web page cannot find a file on the computer again by itself, so the browser keeps a copy). When a golden file changes, it asks for that one again. One button, **Pick golden PDFs**, at the right, replaces what the browser remembers (no remove button: it read as deleting the instructor's own files).
 
 ![The setup box before the golden PDFs are picked](architecture/review-aids-setup.png)
 
-![The setup box once the golden PDFs are kept](architecture/review-aids-setup-done.png)
+![The setup box once the golden PDFs are remembered](architecture/review-aids-setup-done.png)
 
 The viewer. With the golden PDFs kept, each row has a **Show both pages** button. It opens both pages at the row: the golden page boxed in gold, the counselor's in red. **Previous row** and **Next row** step through the report without closing it, and each page can be scrolled or zoomed. The counselor's page comes from the PDF already dropped.
 
 ![Show both pages on the Graham dependents row: the real golden page 13 and the counselor's page 13](architecture/review-aids-both-pages.png)
 
-How it fits the code: `instructor.js` keeps the golden PDFs in the browser's storage (IndexedDB, which Chrome, Edge and Safari all have) and draws the two pages with pdf.js, as the row pictures are drawn today; `compare.js` already gives each row its golden page and the counselor's page and place. It works the same in every browser the instructors use, Chromebooks and Macs (Chrome or Safari) alike. Safari can clear a site's storage after a few weeks without a visit, so after a long break Audit Pup may ask for the golden PDFs again. Without them nothing changes. No new outside address, so the security policy stays as it is.
+How it fits the code: `review.js` (put into the page after `instructor.js`) keeps the golden PDFs in the browser's storage (IndexedDB, database `auditpup-golden`, which Chrome, Edge and Safari all have) and draws the two pages with pdf.js, as the row pictures are drawn; `compare.js` gives each row its golden page and place (`goldenPage`, `gy`, `gxr`) beside the counselor's. A PDF is accepted when its SHA-256 matches a `golden.json`, or, for a golden PDF saved again, when its printed text matches exactly; a variant golden return (Graham itemized) draws each page from the PDF it came from. It works the same in every browser the instructors use, Chromebooks and Macs (Chrome or Safari) alike. Safari can clear a site's storage after a few weeks without a visit, so after a long break Audit Pup may ask for the golden PDFs again. Without them nothing changes. No new outside address, so the security policy stays as it is.
+
+## Appendix C: Return Summary Compared Section By Section
+
+A change to how Instructor mode compares TaxSlayer's Return summary, proposed December 16, 2026, chosen by Carter the same day, and built in 1.2.1 (Carter: a bug from the instructors' point of view, so in the same release).
+
+### Why The Summary Needs Its Own Approach
+
+Every other page Audit Pup compares is a fixed form: Form 1040 line 11 is always in the same place. The Return summary is a report that TaxSlayer builds from what was entered, so what it holds, and where, changes from return to return:
+
+* Sections come and go. Parks has an Estimated Payment Voucher Amounts section only when vouchers were made; a Baylor return with mail instead of direct debit has no Direct Debit Information block; a return with no W-2G has no W-2G section.
+* The same section changes length. A W-2 section lists as many W-2s as were entered, in the order they were entered.
+* The report runs on from page to page, so one block more or less moves every later line, across the page breaks.
+
+Today the summary is compared line by line, as a form is, with fixes on top: the pages are joined into one long page (1.1.3), rows that moved are paired by what they print (1.1.3), and list entries pair by EIN or name (1.2.1). Each fix answered one report from the instructors (EF's Graham, December 13; GS's Baylor, December 16), and the next variation can still put lines out of step. The cause is that the summary is read as lines on a page instead of as the report it is.
+
+### How The Summary Is Built
+
+All 25 returns Audit Pup has (the five golden returns and four counselors' five each) print the summary the same way:
+
+* **Client facts** at the top of the first page, each a label and a value: CLIENT, ADDRESS, BIRTH DATE, STATUS, FED TYPE (Direct Debit, Direct Deposit, Electronic Mail and so on), ST TYPE, E-MAIL, the phone numbers, PREPARER, PROCESS DATE.
+* **Dependents**, one line each: name, birth date, age, SSN, relation, months.
+* **Listing Of Forms For This Return**: one form a line, in TaxSlayer's order.
+* **Sections**, each starting with a title between stars: \* QUICK SUMMARY \* (the federal and state totals by label, then, on a later page, the direct debit or direct deposit block), \* W-2 INCOME FORMS SUMMARY \*, \* FORM 1099-G INCOME FORMS SUMMARY \*, \* 1099-R INCOME FORMS SUMMARY \*, \* ESTIMATED PAYMENT VOUCHER AMOUNTS FOR NEXT YEAR \*, and others. An income section is a numbered list of entries (EIN, payer, amounts) and a TOTALS line.
+
+### How The Comparison Works
+
+The summary is read into its parts first, and each part is compared by what it is, never by where it prints:
+
+1. **Client facts** pair by label: STATUS with STATUS, FED TYPE with FED TYPE. A different value is one row with the label ("FED TYPE: Direct Debit, Electronic Mail"). The unreported list applies as today (dates after the tax year, the preparer's number).
+2. **Dependents** pair by SSN, then by name, as the dependents on Form 1040 do.
+3. **Listing of forms** is compared as a set: each form only the golden return lists is one row ("FORM 8863 listed in the golden return only"), each form only the counselor's lists is one row. The order does not matter.
+4. **Sections** pair by their title. A section only one return has is **one row** for the whole section ("Direct Debit Information: in the golden return, not in the counselor's"), not one row per line. Inside a paired section:
+   * a table of labels (the Quick Summary totals) pairs by label, so TOTAL INCOME is compared with TOTAL INCOME;
+   * a list pairs its entries by EIN, then by payer name, so entries in another order are the same entries and a wrong EIN is one row; an entry only one return has is one row;
+   * the TOTALS line pairs with TOTALS.
+5. **Anything Audit Pup cannot place** in one of these parts (a new kind of line TaxSlayer adds some year) is still compared line by line, as today, so nothing is ever left out of the report.
+
+Page breaks no longer matter at all: a part may start on one page and end on the next. Each row still names the page where it prints on each side, so the row picture and Show both pages box the right line on both pages, and a section only one return has is boxed as a whole.
+
+### What The Instructor Sees
+
+The report looks the same: rows under the case, with a picture, suggestions and the review checkboxes. The rows on the summary are fewer and say more. Examples from the returns in hand:
+
+* GS's Baylor (mail, not direct debit), checked on EF's Baylor, which also chose mail: one row for the payment method (Direct Debit in the golden return, Electronic Mail in the counselor's, on FED TYPE and ST TYPE), one for the forms list (DIRECT DEBIT PAYMENT in the golden return, PAYMENT VOUCHER in the counselor's), one for the missing Direct Debit Information block, and one for W-2 3's EIN. Today the missing block alone is four rows.
+* AB's Parks (no vouchers): one row for the missing Estimated Payment Voucher Amounts section. Today it is four rows, besides the vouchers' own pages.
+* EF's Graham (no direct deposit): one row for the missing Direct Deposit Information block, and rows only for the 1099-R and benefits entries that really differ: 8 summary rows instead of 11.
+
+### Other Pages Like This
+
+Carter asked whether other pages work the same way. Every page of the 25 returns was compared with its golden page, counting lines that print in another place: the Return summary had 155 such lines in 10 of the 20 counselor returns. The others were few: Graham's Supporting Notes for Schedule A (20 lines, the counselor's own words, already one row per page), the two consent pages (12 lines in 3 Graham returns: TaxSlayer's text and signature block run across "1 of 2" and "2 of 2", and move when a line such as the spouse PIN comes or goes), and one or two check marks on the Sales tax worksheet and FTB 3853 (covered by the 1.2.1 check mark fix). The government forms print every line in a fixed place. The rule: TaxSlayer's own reports run on from page to page and change with what was entered; the forms do not. So the consent pages, known by their "n of m" footer, are joined into one document across the page break as the summary is, and any other TaxSlayer report printed with such a footer is joined the same way.
+
+### How It Fits The Code
+
+The change stays in `compare.js`, behind the same `compareReturn` the report uses, so the report, the comment library, the review aids and the feedback letter do not change. `summarySections` splits the joined summary (`flowUnits` joins it) into its sections by the starred titles and the titles of capitals over a rule; the header repeated at the top of a continuation page is a block of its own. `compareSummary` pairs sections by title (a title with nothing under it pairs only with such a title, in order; a title that reads differently pairs with the section that prints most of the same lines) and compares each pair as its own page, lined up at its title, with the same row comparison as every form, so the client facts pair by label, the forms list as a set and list entries by EIN or payer. `flowKey` joins the Return summary and any report with an "n of m" footer. Section titles are not listed anywhere: any title between stars is a section, so a section TaxSlayer adds later is handled without a change. Rows keep each side's own page and place (`page`, `y`, `goldenPage`, `gy`), as since 1.2.1.
+
+Tests: every planted change in the summary (each value, each entry, each title) must still be a row (the compare sweep, "never hide a real difference"); each section of every golden summary is left out in turn, with every later line moved up, and must be exactly one row naming the section; two entries of a list swapped must give no rows; the counselors' summaries are checked row by row against their PDFs; a consent line moved across the page break is no row, and the spouse PIN left out is one row.
+
+The comment library needs no change: summary comments are filed under Return summary and matched by the words of the row, as today.

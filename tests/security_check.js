@@ -33,7 +33,7 @@ expect('the page has its Content Security Policy, unchanged (a change here needs
 expect('the policy comes before any script', page.indexOf('Content-Security-Policy') < page.indexOf('<script'));
 
 // 3 and 4. the page code
-const PAGE_FILES=['audit-pup-template.html','engine.js','compare.js','unreported.js','instructor.js','guide_html.js','build_html.js']
+const PAGE_FILES=['audit-pup-template.html','engine.js','compare.js','unreported.js','instructor.js','review.js','guide_html.js','build_html.js']
   .concat(fs.readdirSync(path.join(SRC,'cases')).map(f=>'cases/'+f)).concat(fs.existsSync(path.join(SRC,'library.js'))?['library.js']:[]);
 const code=PAGE_FILES.map(f=>[f,fs.readFileSync(path.join(SRC,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'')]);
 for(const [f,c] of code){
