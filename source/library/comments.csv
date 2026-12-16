@@ -191,3 +191,8 @@ Graham,Q,Schedule 1,Line 19b,Did not enter the correct SSN for the alimony recip
 Graham,K,Simplified Method Worksheet,Line 6,The amount recovered tax free in years after 1986 entered on the Simplified Method Worksheet was incorrect. This number comes directly from the Colorado Annuity/Pension Exclusion Calculator.,Active
 Parks,H,Form W-2G,Box 3,"Box 3 should be exactly what is on the paper W-2G. Since the CA Lottery is treated differently than other lotteries, it is important to match the paper form.",Active
 Parks,L,Schedule A,Line 5a,"When you entered the Sales Tax Worksheet, you entered that Camino has the additional 1.0% sales tax. Placerville might have this additional tax, but Mary lived in Camino.",Active
+Graham,L,"Return summary, page 2",Recipient,"This 1099-R is for Sean (S, the spouse), not Stacey (T, the taxpayer).",Active
+Graham,A,Form 1040,Occupation,Sean's occupation should be 'Deceased'.,Active
+Kent,N,Form 8283,Section A,The dates entered for the noncash contributions are not correct.,Active
+Kent,R,CA Form 540,Line 92,Did not check the box for full-year health care coverage.,Active
+Parks,M,FTB 3853,Part III,"Sue Jones needs to be entered on the TaxSlayer CA Healthcare screens as having no coverage for the entire year, so the Shared Responsibility Payment is figured.",Active
