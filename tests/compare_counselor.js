@@ -246,8 +246,10 @@ const COMMENTS={
   // the Return summary is one report across its pages (an instructor, December 13: EF's Graham left out the direct deposit
   // lines, and every later summary line was paired with the wrong one across the page break). Each return's summary
   // shows only what really differs; the numbers were checked line by line against the PDFs (December 14).
-  const SUMMARY={ 'EF graham':[11,/DIRECT DEPOSIT|Direct Deposit|HOME DEPOT|RAILRO|U\.S\.|TOTALS|RTN|^10\. /], 'EF quinn':[4,/DIRECT DEPOSIT|Direct Deposit|RTN/],
-    'EF baylor':[6,/DIRECT DEBIT|Direct Debit|RTN|QUICK SUMMARY/], 'AB parks':[10,/APT 101|1040-ES|ARTS COUNC|CUPPA|TOTALS|VOUCHER|ENTITY|TYPE|FEDERAL/],
+  // From 1.2.1 the summary is compared section by section (Carter, December 16): a section only one return has is one row
+  // (EF's direct deposit or debit block, AB's estimated payment vouchers), and the counts below were checked against the PDFs.
+  const SUMMARY={ 'EF graham':[8,/DIRECT DEPOSIT|Direct Deposit|HOME DEPOT|RAILRO|U\.S\.|TOTALS|RTN|^10\. |12500 200 189/], 'EF quinn':[2,/DIRECT DEPOSIT|Direct Deposit|RTN/],
+    'EF baylor':[3,/DIRECT DEBIT|Direct Debit|RTN|QUICK SUMMARY/], 'AB parks':[7,/APT 101|1040-ES|ARTS COUNC|CUPPA|TOTALS|VOUCHER|ENTITY|TYPE|FEDERAL/],
     'AB quinn':[4,/JAMES QUINN|RTN|BETTS|TOTALS/] };
   for(const [key,[want,about]] of Object.entries(SUMMARY)){ const [who,c]=key.split(' ');
     const r=E.bestGolden(goldenSets(c,E), await readPdf(studentFile(c,who),E), c).result, sum=r.rows.filter(d=>/^Return summary/.test(d.name));
@@ -275,5 +277,16 @@ const COMMENTS={
         if(d.golden && !near(gp,d.goldenPage,d.gy,d.golden)) bad.push(`${who} ${c} golden p${d.goldenPage} y${Math.round(d.gy)} ${d.golden}`);
         if(d.student && !near(sp,d.page,d.y,d.student)) bad.push(`${who} ${c} counselor p${d.page} y${Math.round(d.y)} ${d.student}`); }); }
     expect(`each of ${n2} report rows is boxed on its own line on both pages`, !bad.length, bad.slice(0,8).join(' | ')); }
+  // TaxSlayer's consent pages run on from page to page ("... - 1 of 2"): a line moved from the top of page 2 to the bottom of
+  // page 1 (the page break falling elsewhere) is no row, and the spouse PIN left out is one row (December 16)
+  { const g=goldenPages('graham',E), copy=()=>JSON.parse(JSON.stringify(g,(k,v)=>k==='cmpItems' ? undefined : v));
+    const p1=g.findIndex(p=>E.shownName(p)==='Consent to disclose'), p2=p1+1;
+    const S=copy(), top=S[p2].items.filter(i=>i.y>600 && !/ of \d+$/.test(i.s)), high=Math.max(...top.map(i=>i.y)), first=top.filter(i=>Math.abs(i.y-high)<=3);
+    first.forEach(i=>{ S[p2].items.splice(S[p2].items.indexOf(i),1); S[p1].items.push({x:i.x, y:40, s:i.s}); });
+    let r=E.compareReturn(g,S,'graham');
+    expect('a consent line carried to the other page by the page break is no row', !r.rows.some(d=>/^Consent/.test(d.name)) && !r.missingPages.length, JSON.stringify(r.rows.filter(d=>/^Consent/.test(d.name))));
+    const T=copy(), sp=T[p2].items.find(i=>i.s==='Spouse'); T[p2].items=T[p2].items.filter(i=>Math.abs(i.y-sp.y)>3);
+    r=E.compareReturn(g,T,'graham');
+    expect('the spouse PIN left out of the consent is one row', r.rows.filter(d=>/^Consent/.test(d.name)).length===1 && /^Spouse PIN/.test(r.rows.find(d=>/^Consent/.test(d.name)).golden), JSON.stringify(r.rows.filter(d=>/^Consent/.test(d.name)))); }
   console.log(`${n} instructor comments checked; 1 (Kent Step N) cannot be seen in a PDF`);
 })().catch(e=>{ console.error(e); process.exit(1); });

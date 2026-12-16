@@ -364,24 +364,108 @@ function formUnits(pages){
    long page, with the header repeated at the top of each later continuation page (CLIENT, SPOUSE, PREPARER, DATE, down
    to the rule under it) left out when it is exactly the first continuation page's header; rows are mapped back to the page they print on. A different number of report pages is then not
    a difference of its own: what moved shows as the rows that differ. */
-var FLOWING=/^Return summary/, FLOW_GAP=1000;
+/* The same goes for TaxSlayer's other reports that run on from page to page, known by the footer they print on every page
+   ("Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites - 1 of 2"): the consent text and its signature
+   block (a spouse PIN more or less) move across the page break (December 16). */
+var FLOWING=/^Return summary/, FLOW_GAP=1000, REPORT_FOOTER=/^(.*\S)\s+-\s+\d+\s+of\s+\d+$/;
+/* the report a page belongs to ('Return summary', or the title in its "n of m" footer), or null for a form */
+function flowKey(u){
+  if(FLOWING.test(u.naming.name)) return 'Return summary';
+  var f=pageItems(u).filter(function(i){ return i.y<20 && REPORT_FOOTER.test(i.s); })[0];
+  return f ? f.s.match(REPORT_FOOTER)[1] : null;
+}
+function isFlowing(pg){ return !!flowKey({naming:pageNaming(pg), cmpItems:pg.cmpItems, items:pg.items}); }
 function flowUnits(units){
   var out=[], cur=null;
   units.forEach(function(u){
-    if(!FLOWING.test(u.naming.name) || u.back){ cur=null; out.push(u); return; }
-    if(!cur){ cur={page:u.page, pageNo:u.pageNo, back:0, form:u.form, title:u.title, pairTitle:'Return summary', naming:{name:'Return summary', sure:true},
+    var key=u.back ? null : flowKey(u);
+    if(!key){ cur=null; out.push(u); return; }
+    if(!cur || cur.key!==key){ var nm=key==='Return summary' ? key : u.naming.name;
+      cur={key:key, page:u.page, pageNo:u.pageNo, back:0, form:u.form, title:u.title, pairTitle:nm, naming:{name:nm, sure:true},
       items:[], cmpItems:[], parts:[]}; out.push(cur); }
-    var k=cur.parts.length, its=u.cmpItems, cut=Infinity;
-    if(k){ var date=its.filter(function(i){ return i.y>600 && (/^DATE\b/.test(i.s) || /^PREPARER\b/.test(i.s)); }).map(function(i){ return i.y; });
+    var k=cur.parts.length, its=u.cmpItems, cut=Infinity, headAt;
+    if(k && key==='Return summary'){ var date=its.filter(function(i){ return i.y>600 && /^(DATE|PREPARER) :/.test(i.s); }).map(function(i){ return i.y; });
       if(date.length){ var low=Math.min.apply(null,date), rule=its.filter(function(i){ return /^_{10,}$/.test(i.s) && i.y<low; }).sort(function(a,b){ return b.y-a.y; })[0];
         cut=rule ? rule.y : low; }
       // only a header printed exactly as on the first continuation page is left out: that one stays, so a header that
       // differs is still compared and never hidden
       var head=its.filter(function(i){ return i.y>=cut; }).map(function(i){ return Math.round(i.x)+','+Math.round(i.y)+','+i.s; }).sort().join('|');
+      // a header that stays is marked, so the section by section comparison keeps it apart from the section it interrupts
+      headAt=cut;
       if(k===1){ cur.head=head; cut=Infinity; } else if(head!==cur.head) cut=Infinity; }
     cur.parts.push({pageNo:u.pageNo, name:u.naming.name, title:u.title});
-    its.forEach(function(i){ if(i.y>=cut) return; var c={x:i.x, y:i.y-k*FLOW_GAP, s:i.s}; cur.cmpItems.push(c); cur.items.push(c); }); });
+    its.forEach(function(i){ if(i.y>=cut) return; var c={x:i.x, y:i.y-k*FLOW_GAP, s:i.s}; if(k && headAt!==undefined && i.y>=headAt) c.head=k; cur.cmpItems.push(c); cur.items.push(c); }); });
   return out;
+}
+/* The Return summary compared section by section (Carter, December 16, after GS's Baylor: mail instead of direct debit left
+   out a block, and every later line was out of step). TaxSlayer builds the summary from what was entered: sections come and
+   go (direct debit or deposit information, estimated payment vouchers, a W-2G list) and lists change length. So the joined
+   summary is cut into its sections, each starting at a title between stars ("* W-2 INCOME FORMS SUMMARY *") or a title
+   row of capitals over a rule ("DIRECT DEBIT INFORMATION ____", "LISTING OF FORMS FOR THIS RETURN ____"). Sections pair by
+   title (the second of a title with the second), and each pair is compared as its own page, lined up at its title, so
+   nothing above it can move its lines. A section only one return has is one row for the whole section. Any title Audit
+   Pup has not seen before works the same way: no list of titles is kept. */
+function sectionTitle(r){
+  var words=r.items.filter(function(i){ return !/^_{3,}$/.test(i.s); });
+  if(!words.length) return null;
+  if(/^\*/.test(words[0].s) && /\*$/.test(words[words.length-1].s))
+    return {star:true, text:words.map(function(i){ return i.s; }).join(' ').replace(/^\*\s*|\s*\*$/g,'').replace(/\s+/g,' ').trim()};
+  if(words.length===1 && words.length<r.items.length && /^[A-Z][A-Z &/-]{7,}$/.test(words[0].s.trim())) return {star:false, text:words[0].s.trim().replace(/\s+/g,' ')};
+  return null;
+}
+function summarySections(items){
+  var out=[], cur={key:'', title:'', rows:[]}, seen={}, before=null;
+  out.push(cur);
+  rowsOf(items,3).forEach(function(r){ var t=sectionTitle(r), h=r.items[0].head;
+    // the header at the top of a continuation page (CLIENT, PREPARER, DATE) is a block of its own, and the section it
+    // interrupts goes on after it
+    if(h){ if(!before){ before=cur; cur={key:'page header#'+h, title:'Page header', rows:[], header:true}; out.push(cur); } cur.rows.push(r); return; }
+    if(before){ cur=before; before=null; }
+    // a title of capitals (DIRECT DEPOSIT INFORMATION) is known by itself, not by the starred section above it, so a
+    // section left out above it does not change it
+    if(t){ var key=t.text;
+      cur={name:key, title:t.text, rows:[r], titled:true}; out.push(cur); }
+    else cur.rows.push(r); });
+  out.forEach(function(b){ b.top=b.rows.length ? b.rows[0].y : 0; b.bottom=b.rows.length ? b.rows[b.rows.length-1].y : 0;
+    b.items=[]; b.rows.forEach(function(r){ b.items=b.items.concat(r.items); });
+    // what the section says besides its title: a title with nothing under it (a title printed again over a continued
+    // section) is no difference by itself
+    b.content=b.rows.slice(b.titled ? 1 : 0).filter(function(r){ return r.items.some(function(i){ return !/^_{3,}$/.test(i.s); }); });
+    // the second section of a title pairs with the second; a title with nothing under it pairs only with such a title, in
+    // order, so a section left out never moves the ones after it
+    if(b.titled){ var k=b.content.length ? b.name : '(title only)'; seen[k]=(seen[k]||0)+1; b.key=k+'#'+seen[k]; } });
+  return out;
+}
+function compareSummary(g,s,taxYear,info){
+  var G=summarySections(pageItems(g)), S=summarySections(pageItems(s)), out=[], sUsed={};
+  var sByKey={}; S.forEach(function(b,k){ sByKey[b.key]=k; });
+  var text=function(b){ return b.content.map(function(r){ return r.items.filter(function(i){ return !/^_{3,}$/.test(i.s); }).map(function(i){ return i.s; }).join(' '); }).join(' / '); };
+  var shift=function(b){ return {items:b.items.map(function(i){ return {x:i.x, y:i.y-b.top, s:i.s}; })}; };
+  var pairs=[];
+  var gUsed={};
+  G.forEach(function(gb,gk){ var k=sByKey[gb.key]; if(k!==undefined){ sUsed[k]=gUsed[gk]=true; pairs.push({g:gk, s:k}); } });
+  // a section whose title reads differently (a title changed, or a font read another way) pairs with the section left over
+  // that prints most of the same lines, so its lines are compared and the title is a row of its own
+  var lines=function(b){ return b.content.map(function(r){ return r.items.map(function(i){ return i.s; }).join(' '); }); };
+  var cand=[];
+  G.forEach(function(gb,gk){ if(gUsed[gk] || gb.header) return; var gl=lines(gb);
+    S.forEach(function(sb,sk){ if(sUsed[sk] || sb.header) return; var sl=lines(sb), n=gl.filter(function(l){ return sl.indexOf(l)>=0; }).length;
+      var sc=n/Math.max(gl.length,sl.length,1); if(sc>=0.5) cand.push({g:gk, s:sk, sc:sc}); }); });
+  cand.sort(function(a,b){ return b.sc-a.sc; }).forEach(function(c){ if(gUsed[c.g] || sUsed[c.s]) return; gUsed[c.g]=sUsed[c.s]=true; pairs.push({g:c.g, s:c.s}); });
+  sByKey={}; pairs.forEach(function(p){ sByKey[G[p.g].key+'\u0000'+p.g]=p.s; });
+  // where a section only one return has would print on the other: under the last paired section above it
+  var place=function(list,k,side){ for(var j=k-1;j>=0;j--){ var p=pairs.filter(function(x){ return x[side]===j; })[0];
+      if(p){ var o=side==='g' ? S[p.s] : G[p.g]; return o.bottom-12; } }
+    return 600; };
+  pairs.forEach(function(p){ var gb=G[p.g], sb=S[p.s];
+    comparePage(shift(gb),shift(sb),taxYear,info).forEach(function(d){ d.y+=sb.top; d.gy+=gb.top; out.push(d); }); });
+  var whole=function(b,golden,y,gy){ var x=Math.min.apply(null,b.items.map(function(i){ return i.x; })), t=text(b);
+    return {y:y, gy:gy, x:x, xr:x+Math.min(80,t.length)*6, gxr:x+Math.min(80,t.length)*6, label:b.title+' (whole section)',
+      golden:golden ? t : '', student:golden ? '' : t, unreported:null, section:true}; };
+  // a page header only one side has is a summary one page longer or shorter: not a difference of its own
+  G.forEach(function(gb,gk){ if(!gUsed[gk] && gb.content.length && !gb.header) out.push(whole(gb,true,place(G,gk,'g'),gb.content[0].y)); });
+  S.forEach(function(sb,sk){ if(!sUsed[sk] && sb.content.length && !sb.header) out.push(whole(sb,false,sb.content[0].y,place(S,sk,'s'))); });
+  return out.sort(function(a,b){ return b.gy-a.gy; });
 }
 /* the part of a joined report a row prints on, from its place on the joined page */
 function flowPart(unit,y){ var k=Math.max(0,Math.min(unit.parts.length-1,Math.round((400-y)/FLOW_GAP))); return {k:k, part:unit.parts[k], y:y+k*FLOW_GAP}; }
@@ -411,7 +495,8 @@ function compareReturn(goldenPages,studentPages,caseId){
   p.missing.forEach(function(i){ addPage(out.missingPages,i,golden); });
   p.extra.forEach(function(i){ addPage(out.extraPages,i,student); if(!pageNaming(student[i]).sure && out.unidentified.indexOf(student[i].pageNo)<0) out.unidentified.push(student[i].pageNo); });
   var seen={}, person=personTest(goldenPages);
-  p.pairs.forEach(function(pr){ var name=shownName(golden[pr.g]), diffs=comparePage(golden[pr.g],student[pr.s],taxYear,{form:name, person:person});
+  p.pairs.forEach(function(pr){ var name=shownName(golden[pr.g]), info={form:name, person:person};
+    var diffs=golden[pr.g].key==='Return summary' && student[pr.s].key==='Return summary' ? compareSummary(golden[pr.g],student[pr.s],taxYear,info) : comparePage(golden[pr.g],student[pr.s],taxYear,info);
     // a Supporting Notes page holds each counselor's own wording: it is one row, the two sets of notes side by side
     if(isNotesPage(name)){ var rep=diffs.filter(function(d){ return !d.unreported; });
       if(rep.length) diffs=[{y:rep[0].y, gy:rep[0].gy, x:rep[0].x, label:'', unreported:null,

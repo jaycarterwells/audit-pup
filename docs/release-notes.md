@@ -24,6 +24,10 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
   Symptom: When a counselor's return left out a block the golden return has, such as the direct debit lines of the Quick Summary, a later list entry with a different EIN showed as two rows (one only in the golden file, one only in the counselor's), and Show both pages boxed an unrelated line on the golden page.
   Cause: A list entry was paired with its golden entry only by its EIN, so an entry with a wrong EIN was not paired when the lines above had moved. A row was also boxed at the same height on both pages, even when it prints higher or lower on one of them.
   Fix: A list entry whose EIN differs is paired by its name, so the report shows one row, the EIN. Show both pages boxes each row where it prints on each page, and a line only one return has is boxed where it would print on the other.
+* Summary Compared By Section
+  Symptom: When a counselor's Return summary left out a block the golden return has, such as the direct debit lines or the estimated payment vouchers, the report showed a row for each of its lines, and later lines could be paired with the wrong ones.
+  Cause: The Return summary was compared line by line like a fixed form, but TaxSlayer builds it from what was entered, so its sections come and go and change length.
+  Fix: The summary is compared section by section, each section paired by its title and each entry by its EIN or payer. A section only one return has is one row, labeled with its title and (whole section). The consent pages are compared as one document across their page break.
 * Check Marks In Other Questions
   Symptom: A check mark in another question's box could be left out of the report when the mark was alone on its printed line, as on the Sales tax worksheet.
   Cause: A line holding only a check mark was paired with the nearest identical line, even one printed for another question.
