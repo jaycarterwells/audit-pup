@@ -10,6 +10,12 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 
 ## 1.2.1, December 16, 2026
 
+### Changed
+
+#### For Instructors
+
+* One drop with PDFs named for different counselors (for example every counselor's files at once) is no longer read: a yellow box names the counselors and asks for one counselor's files at a time, and the report on screen stays as it was. Before, every file was read and each case showed whichever counselor's file was read last.
+
 ### Fixed
 
 #### For Instructors

@@ -90,6 +90,12 @@ async function addInstructorFiles(files,confirmed){
   if(!confirmed){ await checkForUpdate(3000); }
   if(updateBlocks()){ instrReport.dataset.state='ready'; blockedForUpdate(); return; }
   var names=files.map(function(f){ return f.name; }), newWho=studentInitials(names,caseNames());
+  /* one drop with files named for different counselors reads nothing (Carter, December 16: an instructor dropped every
+     counselor's PDFs at once, and each case showed whichever counselor's file was read last); the report on screen stays */
+  var each={}; names.forEach(function(n){ var i=fileInitials(n,caseNames()); if(i) each[i]=1; });
+  instrMixed=Object.keys(each).length>1 ? Object.keys(each).sort() : null;
+  if(instrMixed){ renderInstructor(); if(instrFiles.length) await drawSpots(); instrReport.dataset.state='ready';
+    var mx=instrReport.querySelector('.imixed'); if(mx && mx.scrollIntoView) mx.scrollIntoView({block:'nearest'}); return; }
   var oldWho=instrFiles.length ? studentInitials(instrFiles.map(function(f){ return f.name; }),caseNames()) : null;
   if(oldWho!==null && newWho!==oldWho){
     var had=instrFiles.filter(function(f){ return f.caseId; }).map(function(f){ return caseShort(f.caseId); }).sort();
@@ -98,8 +104,6 @@ async function addInstructorFiles(files,confirmed){
     instrNotice={was:oldWho, now:newWho, had:had};
     instrFiles=[];
   } else instrNotice=null;
-  var each={}; names.forEach(function(n){ var i=fileInitials(n,caseNames()); if(i) each[i]=1; });
-  instrMixed=Object.keys(each).length>1 ? Object.keys(each).sort() : null;
   instrReport.dataset.state='busy';
   instrReport.innerHTML='<p class="ibusy" id="ibusy" role="status"></p>';
   var busy=document.getElementById('ibusy');
@@ -292,12 +296,14 @@ function noticeHtml(){
       esc('These files are named for '+(n.now==='Unknown'?'other initials':n.now)+', so the report for '+(n.was==='Unknown'?'the earlier files':n.was)+' was cleared. ')+
       esc(n.had.length ? 'It had '+listWords(n.had)+(miss.length ? '; '+listWords(miss)+(miss.length===1?' was':' were')+' not added. ' : ' (all '+all.length+' cases). ') : '')+
       esc('To see it again, drop that counselor\'s files again.')+'</div>'; }
-  if(instrMixed) h+='<div class="ireview imixed" role="note"><b>These files are named for different counselors:</b> '+esc(listWords(instrMixed))+
-    '. Drop one counselor\'s files at a time, or rename a file that has the wrong initials.</div>';
+  if(instrMixed) h+=mixedHtml();
   return h;
 }
+function mixedHtml(){
+  return '<div class="ireview imixed" role="alert"><b>These files are named for different counselors:</b> '+esc(listWords(instrMixed))+
+    '. Nothing was read. Drop one counselor\'s files at a time, or rename a file that has the wrong initials.</div>'; }
 function renderInstructor(){
-  if(!instrFiles.length){ instrReport.innerHTML=''; instrReport.dataset.state='ready'; return; }
+  if(!instrFiles.length){ instrReport.innerHTML=instrMixed ? mixedHtml() : ''; instrReport.dataset.state='ready'; return; }
   var s=studentLine(), h='<div class="ihdr"><div><div class="iwho">Counselor: '+esc(s.who)+'</div>'+
     '<div class="isub">'+instrFiles.length+' PDF'+(instrFiles.length===1?'':'s')+(s.printed.length?', printed '+esc(s.printed.join(', ')):'')+'</div></div>'+
     '<div class="ibtns"><button type="button" class="choose" id="icopy">Copy report</button> <button type="button" class="choose" id="iletterbtn">Copy feedback letter</button></div></div>'+
