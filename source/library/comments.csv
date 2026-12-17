@@ -118,7 +118,7 @@ Kent,N,Sales tax worksheet,Line 7,Forgot to enter the $594 on line 7 for the sal
 Kent,N,Sales tax worksheet,MAGI,"Forgot to increase the MAGI for the sales tax figure by the $30,000 of VA benefits.",Active
 Kent,N,Schedule A,Line 5b,"Add the property taxes on the main and second home together so they are entered as property taxes, not as 'Other Taxes'. The Duck Book says other taxes ""are likely to be rare, if ever used at all"".",Active
 Kent,N,Schedule A,Line 5c,The CA DMV license fee should be entered in the box under Taxes You Paid.,Active
-Kent,N,Form 8283,Section A,"The two non-cash donations were combined into one entry under Salvation Army. If total non-cash donations are over $500, they must be entered separately: one entry for Salvation Army of $400 and another for Snowline Hospice of $250.",Active
+Kent,N,Form 8283,Section A,"The two non-cash donations were combined into one entry under Salvation Army. If total non-cash donations are over $500, they must be entered separately: one entry for Salvation Army of $400 (furniture) and another for Snowline Hospice of $250 (clothes).",Active
 Kent,O,Form 1040,Line 26,Last year's return applied his federal refund of $154 to this year's federal estimated payments.,Active
 Kent,O,CA Form 540,Line 72,Last year's return applied his CA refund of $437 to this year's CA estimated payments.,Active
 Kent,O,Schedule D (Form 1040),Lines 6 and 14,"Forgot to enter last year's capital loss carryover: short-term $800 and long-term $1,200.",Active
@@ -191,3 +191,8 @@ Graham,Q,Schedule 1,Line 19b,Did not enter the correct SSN for the alimony recip
 Graham,K,Simplified Method Worksheet,Line 6,The amount recovered tax free in years after 1986 entered on the Simplified Method Worksheet was incorrect. This number comes directly from the Colorado Annuity/Pension Exclusion Calculator.,Active
 Parks,H,Form W-2G,Box 3,"Box 3 should be exactly what is on the paper W-2G. Since the CA Lottery is treated differently than other lotteries, it is important to match the paper form.",Active
 Parks,L,Schedule A,Line 5a,"When you entered the Sales Tax Worksheet, you entered that Camino has the additional 1.0% sales tax. Placerville might have this additional tax, but Mary lived in Camino.",Active
+Graham,L,"Return summary, page 2",Recipient,"This 1099-R is for Sean (S, the spouse), not Stacey (T, the taxpayer).",Active
+Graham,A,Form 1040,Occupation,Sean's occupation should be 'Deceased'.,Active
+Kent,N,Form 8283,Date of contribution,The dates entered for the noncash contributions are not correct.,Active
+Kent,R,CA Form 540,Line 92,Did not check the box for full-year health care coverage.,Active
+Parks,M,FTB 3853,Part III,"Sue Jones needs to be entered on the TaxSlayer CA Healthcare screens as having no coverage for the entire year, so the Shared Responsibility Payment is figured.",Active

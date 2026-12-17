@@ -2,7 +2,7 @@
 
 Instructor mode compares a counselor's final Quality Review PDFs with the instructors' golden files and lists every difference, in place of the manual PDF compare. Counselors never see it.
 
-This guide is for Audit Pup 1.2.1. It changes with every release, so use the guide for the version on the website.
+This guide is for Audit Pup 1.2.2. It changes with every release, so use the guide for the version on the website.
 
 ## Use It
 
@@ -26,7 +26,7 @@ When the picture under a row is not enough to judge a difference, **Show both pa
 
 It needs the golden PDFs on your computer, once:
 
-1. In the **Golden PDFs** box, above the drop box, click **Pick golden PDFs** and pick the golden PDFs Carter sent (all six: Baylor, Graham, Graham with the itemized list, Kent, Parks and Quinn; you can pick them all at once). Audit Pup checks that each is the golden return it compares with, and says so if a file is not (a counselor's return, or an older golden file).
+1. In the **Golden PDFs** box, above the drop box, click **Pick golden PDFs** and pick the golden PDFs Carter sent (all six: Baylor, Graham, Graham with the itemized list, Kent, Parks and Quinn; you can pick them all at once). Audit Pup checks that each is the golden return it compares with, and says so if a file is not (a counselor's return, or an older golden file). A golden file printed again on another day is accepted: only its print, preparer and signature dates may differ.
 2. The box then says how many golden PDFs are remembered in this browser, and names any still to pick. A web page cannot find a file on your computer again by itself, so the browser keeps its own copy, in the same storage where it keeps saved progress. Your own PDF files are never moved, changed or deleted, and nothing is sent anywhere. From then on every row has a **Show both pages** button, in Chrome, Edge and Safari alike.
 3. When a golden file changes in a new version of Audit Pup, the box asks you to pick that one again. **Pick golden PDFs** always replaces what the browser remembers with the files you pick.
 

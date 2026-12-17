@@ -11,9 +11,17 @@ Timestamp,Case,Step,Form,Line or box,Comment
 ,,,,,
 ,,,,,
 ,,,,,
-12/14/2026 11:14:27,Graham,L,"Return summary, page 2",T/S,"This 1099-R is for Sean (S), not Stacey (T)"
-12/14/2026 11:41:13,Graham,W,Form 1040,Direct Deposit,"Stacey asked for direct deposit of any refund, as stated in the Interview Notes. A paper check was selected for the CA refund."
-12/14/2026 11:47:01,Graham,A,Form 1040,occupation,Sean's occupation should be 'deceased'.
-12/14/2026 11:57:55,Kent,N,Form 8283,,Entered the incorrect dates for the noncash contributions.
-12/14/2026 11:59:21,Kent,R,CA Form 540,Line 92,Did not check the box for having full healthcare coverage
-12/14/2026 12:15:02,Parks,M,FTB 3853,Line 2,Sue Jones needs to be entered under CA Healthcare screen Shared Responsibility Payment for no coverage for the entire year.
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+12/16/2026 14:33:09,Graham,C,Schedule C (Form 1040),Boc B,Did not enter the Business Code given in the exercise
+12/16/2026 14:35:36,Graham,B,Schedule C (Form 1040),Line 47b,"The answer for line 47b should be Yes, the mileage evidence was written"
+12/16/2026 14:41:18,Graham,Q,Schedule CA (540),Line 19,"Did not enter the $1,500 under Unreimbursed Employee Expenses"
+12/16/2026 14:44:58,Kent,L,Statement of Publicly Traded Partnerships,,Did not check the box on the K-1 entry designating it was a Publicly Traded Partnership
+12/16/2026 15:00:20,Parks,B,State and local income tax refund worksheet,,Did not enter the State and Local Income Tax Refund Worksheet to see if Mary's CA refund from the previous year was taxable.
+12/16/2026 15:04:11,Parks,E,Form 1099-R,Recipients address,Mary's address on the 1099-Misc should have been entered as it was listed on the paper form.
+12/16/2026 15:12:12,Parks,M,FTB 3853,,Both Mary and Sue should be entered under both of the TS CA healthcare screens for Coverage and Exemptions. Mary had Full Coverage.  Sue had no coverage.
+12/16/2026 15:17:08,Quinn,F,Return summary,,"James specified that if he had a refund, he wanted it direct deposited into his checking account."

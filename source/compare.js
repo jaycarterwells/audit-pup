@@ -326,6 +326,24 @@ function taxYearOf(pages){
   var t=pages.length ? pages[0].items.map(function(i){ return i.s; }).join(' ') : '';
   var m=t.match(/TAX YEAR:\s*(\d{4})/); return m ? +m[1] : null;
 }
+/* Whether a PDF's text items (pages of [x, y, text], as tools/golden_data.js writes them) are a golden return printed
+   again on another day: the same pages and the same items in the same places, and every text that differs differs only
+   in dates after the tax year (the unreported date rule: when the return was printed, prepared or signed). The instructors'
+   shared "JA Graham.pdf" is the golden file printed on December 4 instead of October 3 (Carter, December 17). Any other
+   difference, even one character, and the PDF is not that golden return. */
+function sameReturnReprinted(goldPages,pages){
+  if(!goldPages || !pages || goldPages.length!==pages.length || !goldPages.length) return false;
+  var year=taxYearOf([{items:goldPages[0].map(function(a){ return {s:a[2]}; })}]), dateRule=UNREPORTED.filter(function(r){ return r.id==='date'; })[0];
+  if(!year || !dateRule) return false;
+  for(var p=0;p<goldPages.length;p++){
+    var g=goldPages[p], s=pages[p]; if(g.length!==s.length) return false;
+    for(var i=0;i<g.length;i++){
+      if(g[i][0]!==s[i][0] || g[i][1]!==s[i][1]) return false;
+      if(g[i][2]!==s[i][2] && !dateRule.test(g[i][2],s[i][2],year)) return false;
+    }
+  }
+  return true;
+}
 /* When the student's PDF was printed ("PROCESS DATE" on its first page) */
 function printDateOf(pages){
   var t=pages.length ? pages[0].items.map(function(i){ return i.s; }).join(' ') : '';

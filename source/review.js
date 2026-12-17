@@ -233,12 +233,14 @@ async function goldSha(bytes){
   if(!(window.crypto && crypto.subtle)) return '';
   try{ var h=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)); return Array.prototype.map.call(h,function(b){ return (b<16?'0':'')+b.toString(16); }).join(''); }catch(e){ return ''; }
 }
-/* which golden return a PDF is: the same file (SHA-256), else the same printed pages; null when it is neither */
+/* which golden return a PDF is: the same file (SHA-256), else the same printed pages, else the same return printed on another day; null when it is none */
 async function goldWhich(bytes){
   var sha=await goldSha(bytes), keys=goldKeys();
   for(var i=0;i<keys.length;i++) if(sha && GOLDEN_DATA[keys[i]].sha256===sha) return {key:keys[i]};
   var pages=await goldText(bytes), txt=JSON.stringify(pages);
   for(var j=0;j<keys.length;j++) if(JSON.stringify(GOLDEN_DATA[keys[j]].pages)===txt) return {key:keys[j]};
+  /* the golden return printed again on another day: only the print, prepare and sign dates differ */
+  for(var k=0;k<keys.length;k++) if(sameReturnReprinted(GOLDEN_DATA[keys[k]].pages,pages)) return {key:keys[k]};
   var asPages=pages.map(function(p,k){ var items=p.map(function(a){ return {x:a[0], y:a[1], s:a[2]}; }); return {page:k+1, form:classifyPage(items), items:items}; });
   return {key:null, caseId:caseOfPages(CASES,asPages)};
 }
