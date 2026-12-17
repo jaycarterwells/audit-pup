@@ -8,6 +8,17 @@ From the release after 1.1.0, each section is split for its two audiences: the c
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.2.2, December 17, 2026
+
+### Fixed
+
+#### For Instructors
+
+* Reprinted Golden Files Accepted
+  Symptom: Pick golden PDFs refused the instructors' shared copy of the Graham golden file, saying it is a Graham return but not the golden file Audit Pup compares with.
+  Cause: A golden PDF was accepted only when its file or its printed text matched exactly. That copy is the same return printed on another day, so its print and signature dates differ.
+  Fix: A golden PDF whose pages match the golden file in every line, except dates after the tax year (when it was printed, prepared or signed), is accepted as that golden file. Any other difference is still refused.
+
 ## 1.2.1, December 16, 2026
 
 ### Changed

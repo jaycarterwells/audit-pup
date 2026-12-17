@@ -36,6 +36,11 @@ async function run(type){
   await p.setInputFiles('#igfile',[path.join(FIX,'JD Quinn.pdf')]);
   await p.waitForFunction(()=>/JD Quinn\.pdf is a Quinn return, but not the golden file/.test(document.getElementById('igset').textContent),null,{timeout:60000});
   expect('a counselor\'s return picked as a golden PDF is refused and named', true);
+  // the golden file printed again on another day (only its print dates differ) is still that golden file (Carter, December 17)
+  await p.setInputFiles('#igfile',[path.join(FIX,'Graham golden reprint.pdf')]);
+  await p.waitForFunction(()=>/Golden PDFs: 1 of 6 remembered in this browser\./.test(document.getElementById('igset').textContent),null,{timeout:60000});
+  expect('a golden PDF printed again on another day is remembered as that golden file',
+    /Still to pick: Baylor, Graham itemized, Kent, Parks and Quinn\./.test(await p.textContent('#igset')) && !/not the golden file/.test(await p.textContent('#igset')), await p.textContent('#igset'));
   await p.setInputFiles('#igfile',GOLDEN);
   await p.waitForFunction(()=>/Golden PDFs: all 6 remembered in this browser\./.test(document.getElementById('igset').textContent),null,{timeout:120000});
   expect('all six golden PDFs are remembered, with nothing still to pick', !/Still to pick/.test(await p.textContent('#igset')), await p.textContent('#igset'));
