@@ -10,6 +10,12 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 
 ## 1.2.2, December 17, 2026
 
+### Changed
+
+#### For Instructors
+
+* The comment library is version 12: five comments the instructors added with Add to library are in the Comments tab, corrected (Graham Steps A and L, Kent Steps N and R, Parks Step M), and the Kent Step N comment on combined donations names the furniture and the clothes.
+
 ### Fixed
 
 #### For Instructors
