@@ -4,7 +4,8 @@ Items that must be settled before the next release. Each one says what is known,
 
 ## Must resolve before the next release
 
-Nothing open for the next release.
+* **Parks and Kent pay by Mail Payment (1.3.0 E-File checks, waiting on the D23 lead instructor).** The lead instructor asked (December 23, 2026) for the E-File section to be checked at every case's last step and said no return should show mail any longer. Both Parks and Kent owe tax, and their golden returns, every counselor return Audit Pup has (AB, CD, EF, JD), and the step printouts all print FED TYPE and ST TYPE: Electronic Mail. Kent Step T says "For IRS Direct Pay, select 'Mail Payment' option in e-file," and Karl's Intake form has IRS.gov Direct Pay checked; the Parks problem gives no bank account and its Intake form shows no payment choice. TaxSlayer prints Electronic Mail for both Mail Payment and IRS Direct Pay. 1.3.0 expects Electronic Mail for Parks and Kent, as the golden returns print. If the lead instructor wants Direct Debit instead, the Parks and Kent problems and golden returns change first; then change `fed` and `st` of note NE in `source/cases/parks.js` and `kent.js`, replace the golden files, and rerun `source/tools/golden_data.js`.
+* **Graham's spouse PIN on the consent page (question for the lead instructor).** The Graham golden return prints a Spouse PIN on page 2 of the consent; AB's and JD's Graham returns do not. Note NC checks the taxpayer PIN only. Instructor mode still reports the missing spouse PIN.
 
 ## Also pending (not blocking a release)
 

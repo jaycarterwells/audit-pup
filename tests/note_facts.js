@@ -8,6 +8,8 @@
 //   * one digit of the Identity Protection PIN, changed, fails.
 //   * each estimated tax voucher amount changed or blank, or a voucher left out, fails;
 //   * each Capital Loss Carryover Worksheet amount, one more or one less, blank, or the worksheet left out, fails.
+//   * the E-File refund or payment method (federal or California) changed to any other choice, or the return summary left
+//     out, fails; the Global Carry Forward consent declined, its taxpayer PIN blank or cut short, or the consent page left out, fails.
 // Also: the Quinn printouts as the case author made them (cases/quinn/original/, 12 months) fail N1.
 // The planted-mistake sweep (engine_sweep.js) changes dollar amounts only; this is its counterpart for notes.
 const path=require('path'), fs=require('fs');
@@ -78,6 +80,38 @@ const STATUSES=['Single','Married filing jointly','Married filing separately','H
           cell.s=''; fails(`voucher ${k+1} has no amount`,()=>{ cell.s=orig; });
           const saved=pg.items; pg.items=[]; fails(`voucher ${k+1} is not in the PDF`,()=>{ pg.items=saved; });
         });
+      }
+      if(N.kind==='efile'){
+        // the return summary's FED TYPE and ST TYPE: every other choice TaxSlayer prints, and the page left out
+        const CHOICES=['Direct Debit','Direct Deposit','Electronic Mail','Regular Tax','Paper Check'];
+        const pg=pages.find(p=>E.rowsOf(p.items,3).some(r=>/^FED TYPE\s*:/.test(r.text)));
+        if(expect(`${c.id} ${id}: the return summary shows FED TYPE and ST TYPE`, !!pg)){
+          const rowOf=re=>E.rowsOf(pg.items,3).find(r=>re.test(r.text.trim()));
+          const fedRow=rowOf(/^FED TYPE\s*:/), stRow=rowOf(/^ST TYPE\s*:/);
+          const fedItem=fedRow.items.find(i=>!/^FED TYPE/.test(i.s)) || fedRow.items[0], stItem=stRow.items.find(i=>/^ST TYPE/.test(i.s));
+          for(const v of CHOICES){
+            if(v!==N.fed){ const o=fedItem.s; fedItem.s=fedItem===fedRow.items[0]?'FED TYPE: '+v:v; fails(`the federal method is ${v}, not ${N.fed}`,()=>{ fedItem.s=o; }); }
+            if(v!==N.st){ const o=stItem.s; stItem.s=o.replace(N.st,v); fails(`the California method is ${v}, not ${N.st}`,()=>{ stItem.s=o; }); }
+          }
+          const saved=pg.items; pg.items=[]; fails('the return summary is not in the PDF',()=>{ pg.items=saved; });
+        }
+      }
+      if(N.kind==='consent'){
+        // the Global Carry Forward answer and the taxpayer PIN on the consent page, and the page left out
+        const pg=pages.find(p=>p.items.some(i=>/^Consent to Disclose Tax Return Information to VITA\/TCE Tax Prep Sites - 1 of/.test(i.s)));
+        if(expect(`${c.id} ${id}: the PDF has the Consent to Disclose page`, !!pg)){
+          const rows=E.rowsOf(pg.items,3), k=rows.findIndex(r=>/^Global Carry Forward of data/.test(r.text)), ans=k>0?rows[k-1]:null;
+          if(expect(`${c.id} ${id}: the consent answer is printed above Global Carry Forward`, !!ans && /^I authorize\b/.test(ans.text))){
+            const word=ans.items.find(i=>i.s==='authorize'), o=word.s; word.s='do not authorize'; fails('the consent is declined (I do not authorize)',()=>{ word.s=o; });
+          }
+          const lab=pg.items.find(i=>i.s==='Taxpayer'&&pg.items.some(j=>j.s==='PIN:'&&Math.abs(j.y-i.y)<2));
+          const pin=lab && pg.items.find(i=>/^\d{5}$/.test(i.s)&&Math.abs(i.y-lab.y)<2);
+          if(expect(`${c.id} ${id}: the consent page shows the taxpayer PIN`, !!pin)){
+            const o=pin.s; pin.s=''; fails('the consent has no taxpayer PIN',()=>{ pin.s=o; });
+            pin.s=o.slice(0,4); fails('the taxpayer PIN on the consent is cut short',()=>{ pin.s=o; });
+          }
+          const saved=pg.items; pg.items=[]; fails('the consent page is not in the PDF',()=>{ pg.items=saved; });
+        }
       }
       if(N.kind==='ippin'){
         // the PIN boxes beside the 1040 signature line, found the way the reader finds them

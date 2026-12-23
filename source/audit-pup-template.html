@@ -1012,6 +1012,23 @@ function noteRow(step,id,got,present,pages){
     if(!okv) addHint(r,null,function(box){ box.appendChild(answerLine(esc(N.key))); box.appendChild(el('div',null,N.coach)); });
     return r;
   }
+  if(N.kind==='efile'){
+    var et=efileTypes(pages), oke=noteOk(N,pages);
+    setStatus(r, oke?'pass':'fail', {nochange:false});   /* the E-File section is this step's own work, not a change from the step before */
+    r.body.appendChild(el('div','yours', et ? 'Your return summary shows federal <b>'+esc(et.fed||'not found')+'</b> and California <b>'+esc(et.st||'not found')+'</b>.' :
+      'Your PDF has <b>no return summary</b> (the first page TaxSlayer prints), so the checker cannot see the E-File choices.'));
+    if(!oke) addHint(r,null,function(box){ box.appendChild(answerLine('federal <b>'+esc(N.fed)+'</b> and California <b>'+esc(N.st)+'</b>')); box.appendChild(el('div',null,esc(N.coach))); });
+    return r;
+  }
+  if(N.kind==='consent'){
+    var cf=carryForwardConsent(pages), okg=noteOk(N,pages);
+    setStatus(r, okg?'pass':'fail', {nochange:false});
+    r.body.appendChild(el('div','yours', !cf ? 'Your PDF has <b>no Consent to Disclose page</b> for the Global Carry Forward consent.' :
+      'Your consent page shows the Global Carry Forward consent <b>'+(cf.agree===true?'accepted':(cf.agree===false?'declined':'not answered'))+'</b>'+
+      (cf.pin ? ', signed with the taxpayer PIN <b>'+esc(cf.pin)+'</b>.' : ', with <b>no taxpayer PIN</b>.')));
+    if(!okg) addHint(r,null,function(box){ box.appendChild(answerLine(esc(N.key))); box.appendChild(el('div',null,esc(N.coach))); });
+    return r;
+  }
   if(N.kind==='mwpRefunds'){
     var a=got.fed_35a, b=got.ca540_115, fr=w[4], cr=w[6];
     var ok2=present.fed && present.ca540 && a!=null && b!=null && a===fr && b===cr;

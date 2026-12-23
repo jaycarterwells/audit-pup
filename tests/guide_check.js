@@ -42,7 +42,7 @@ const NOT_PAGE_TEXT={
   'keyboard keys': ['Ctrl + R','Ctrl + D','Ctrl + Tab','Ctrl +','Ctrl -','Ctrl 0','Ctrl + Show windows'],
   'colors the guide names': ['red','yellow','green'],
   "the guide's headings and labels": ['Open it here:','Worksheet entries:','Items you confirm yourself:','Notes Audit Pup checks for you:',
-    'Lines that should be blank:','Notes from earlier steps:','No-change steps:','Your reward:','No dog photo',
+    'Lines that should be blank:','Notes from earlier steps:','The last step of each case:','No-change steps:','Your reward:','No dog photo',
     'Most important to report:'],
   "the guide's emphasis": ['case','step','new','next step','no change','only in Chrome on this Chromebook',
     'In Guest mode or an Incognito window, your progress is erased when you close the window'],

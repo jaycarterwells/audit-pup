@@ -141,14 +141,14 @@ var K_STEPS = [
   {id:'Q', name:'Step Q: IRA contribution', type:'check', expected:K_EXP.Q, notes:['NN_Q']},
   {id:'R', name:'Step R: Health insurance (1095-A)', type:'check', expected:K_EXP.R, notes:[], hints:{fed_12e:K_N15}},
   {id:'S', name:'Step S: State section (no change expected from Step R)', type:'nochange', basis:'Step R', expected:K_EXP.R, notes:[]},
-  {id:'T', name:'Step T: Finish the return (no change expected from Step R)', type:'nochange', basis:'Step R', expected:K_EXP.R, notes:[]}
+  {id:'T', name:'Step T: Finish the return (no change expected from Step R)', type:'nochange', basis:'Step R', expected:K_EXP.R, notes:['NE','NC']}
 ];
 
 var K_ORDER = ['fed_1a','fed_2a','fed_2b','fed_3a','fed_3b','fed_7a','fed_8','fed_9','fed_10','fed_11a','fed_12e','fed_13a','fed_13b','fed_15','fed_16',
   'fed_19','fed_20','fed_21','fed_22','fed_24','fed_25d','fed_26','fed_31','fed_33','fed_35a','fed_37',
   'N1','N9','NN_N','N13b','NN_Q',
   'sch1_5','sch1_18','sch1_20','sch3_1','sch3_2','sch3_9','schA_5a',
-  'ca540_11','ca540_14','ca540_16','ca540_17','ca540_18','ca540_19','ca540_31','ca540_35','ca540_46','ca540_48','ca540_64','ca540_72','ca540_76','ca540_78','ca540_111','ca540_115'];
+  'ca540_11','ca540_14','ca540_16','ca540_17','ca540_18','ca540_19','ca540_31','ca540_35','ca540_46','ca540_48','ca540_64','ca540_72','ca540_76','ca540_78','ca540_111','ca540_115','NE','NC'];
 
 var K_TSNOTE_COACH="Good TS Notes explain why items are treated differently than expected and flag anything unusual that next year's counselor should know.";
 function kNN(step,what,example){ return {form:'fed', kind:'confirm', carry:false, chip:'NN', name:'TS Note added for Step '+step, mark:'nn_'+step,
@@ -169,7 +169,15 @@ var K_NOTES = {
     key:'Capital Loss Carryover Worksheet line 8 = 786 and line 13 = 3,992',
     coach:"Last year's return (Step O) adds last year's capital loss carryover on Schedule D, lines 6 and 14. Line 7a stops at -$3,000, so it cannot show a mistake here. Scroll down in your PDF to the Capital Loss Carryover Worksheet (Worksheet 4-1), after Schedule D. If it does not match, compare the carryover amounts you entered with last year's return in the problem."},
   NN_N:kNN('N','the VA benefits',"STEP N - VA BENEFITS: ENTERED $30,000 OF NON-TAXABLE VA BENEFITS INTO THE SALES TAX MAGI."),
-  NN_Q:kNN('Q','the IRA contribution',"STEP Q - IRA CONTRIBUTION: KARL AGREED TO MAKE HIS 2025 IRA CONTRIBUTION OF $8,000 PRIOR TO 4/15.")
+  NN_Q:kNN('Q','the IRA contribution',"STEP Q - IRA CONTRIBUTION: KARL AGREED TO MAKE HIS 2025 IRA CONTRIBUTION OF $8,000 PRIOR TO 4/15."),
+  /* Step T, the E-File section, read from the PDF (the D23 lead instructor, December 23, 2026), as the golden return prints it.
+     One-time: Step T is the last step. */
+  NE:{form:'fed', kind:'efile', carry:false, name:'Payment method (E-File section)', fed:'Electronic Mail', st:'Electronic Mail',
+    key:'Federal and California balance due paid outside TaxSlayer, Mail Payment (TaxSlayer prints FED TYPE: Electronic Mail and ST TYPE: Electronic Mail on the return summary)',
+    coach:"Karl owes tax. The Intake form (page 2 of the problem) has IRS.gov Direct Pay checked, and Step T says: 'For IRS Direct Pay, select 'Mail Payment' option in e-file.' In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet."},
+  NC:{form:'fed', kind:'consent', carry:false, name:'Global Carry Forward consent accepted',
+    key:"Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN",
+    coach:"Step T says Karl accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with his PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN."}
 };
 
 CASES.push({id:'kent', label:'Case: Kent (Karl Kent, 2025)', short:'Kent', lastName:'KENT',

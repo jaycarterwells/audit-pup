@@ -170,7 +170,7 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Form | A tax form or schedule as TaxSlayer prints it, such as Form 1040, Schedule A, California Form 540, or a W-2. Audit Pup knows each page's form from its printed header |
 | Line | One entry Audit Pup checks, such as Form 1040 line 1a, plus where to find it on the page |
 | Answer key | The correct value of every line at every step, imported from the case's answer sheet |
-| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor checks |
+| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor checks. From 1.3.0 each case's last step also has two notes for the E-File section, read from the PDF: NE, the refund or payment method (FED TYPE and ST TYPE on the return summary), and NC, the Global Carry Forward consent accepted and signed with the taxpayer PIN |
 | Hint | The one message under a failed line. It teaches how to find the problem rather than how to fix it, and gives the answer key value from the published key |
 | Step printout | TaxSlayer's PDF of one step (`Quinn_Sec_A.pdf` and so on). Used only by the tests, to prove each step's answer key and reading |
 | Golden file | The instructors' final printout of a case ("JA &lt;Case&gt; GOLDEN"), kept as `cases/<case>/<Case>_Golden.pdf`. Instructor mode compares counselors' returns with it |

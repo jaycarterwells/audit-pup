@@ -8,6 +8,21 @@ From the release after 1.1.0, each section is split for its two audiences: the c
 
 Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that names the improvement, with every word capitalized, then three lines, each indented two spaces: `Symptom:` what the counselor saw, `Cause:` what was wrong in the code, and `Fix:` what changed. Keep each line to one or two short sentences, start every sentence with a capital letter (also right after Symptom, Cause, or Fix), and state facts only: generic, with no blame on a person or a source file. The build refuses a Fixed item that does not follow this.
 
+## 1.3.0, December 23, 2026
+
+### Added
+
+#### For Counselors
+
+* The last step of every case now checks the E-File section: how the refund is paid or the balance due is paid, federal and California (for example Direct Debit for Baylor and Direct Deposit for Quinn and Graham), and that the Global Carry Forward consent was accepted and signed with the taxpayer's PIN. Before, a return set to mail, or with the consent declined, could pass the last step.
+* Parks has a Step P, Finish the return, the E-File section of the Parks problem.
+
+### Changed
+
+#### For Counselors
+
+* The last step of Quinn (F), Baylor (R), and Graham (W) is named Finish the return, as Kent's Step T already was.
+
 ## 1.2.2, December 17, 2026
 
 ### Changed

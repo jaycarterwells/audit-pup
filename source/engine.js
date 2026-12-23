@@ -243,6 +243,36 @@ function preparerNotes(pages){
   return null;
 }
 
+/* The E-File section's refund or payment method, from TaxSlayer's return summary (page 1): "FED TYPE: Direct Debit" and
+   "ST TYPE : Direct Debit". Before the E-File section is done TaxSlayer prints its defaults, Electronic Mail and Regular Tax.
+   {fed, st}, or null when no summary page is printed. */
+function efileTypes(pages){
+  for(var p=0;p<pages.length;p++){
+    var rows=rowsOf(pages[p].items,3), fed=null, st=null;
+    rows.forEach(function(r){ var t=r.text.replace(/\s+/g,' ').trim(), m;
+      if(fed===null && (m=/^FED TYPE\s*:\s*(.*)$/.exec(t))) fed=m[1].trim();
+      if(st===null && (m=/^ST TYPE\s*:\s*(.*?)\s*(EFFECTIVE RATE\b.*)?$/.exec(t))) st=m[1].trim(); });
+    if(fed!==null || st!==null) return {fed:fed||'', st:st||''};
+  }
+  return null;
+}
+/* The Global Carry Forward consent, from TaxSlayer's "Consent to Disclose Tax Return Information to VITA/TCE Tax Prep
+   Sites" page: "I authorize <site>:" (accepted) or "I do not authorize <site>:" (declined) just above "Global Carry
+   Forward of data", and the taxpayer PIN that signs it. {agree, pin}, or null when the consent page is not printed. */
+function carryForwardConsent(pages){
+  for(var p=0;p<pages.length;p++){ var its=pages[p].items;
+    if(!its.some(function(i){ return /^Consent to Disclose Tax Return Information to VITA\/TCE Tax Prep Sites - 1 of \d+$/.test(i.s.trim()); })) continue;
+    var rows=rowsOf(its,3).map(function(r){ return r.text.replace(/\s+/g,' ').trim(); }), agree=null, pin='';
+    rows.forEach(function(t,k){ var m;
+      if(/^Global Carry Forward of data\b/.test(t) && k>0 && (m=/^I (do not )?authorize\b.*:$/.exec(rows[k-1]))) agree=!m[1];
+      if((m=/^Taxpayer PIN:\s*(\d*)/.exec(t))) pin=m[1]; });
+    return {agree:agree, pin:pin};
+  }
+  return null;
+}
+function efileOk(pages,N){ var t=efileTypes(pages); return !!t && t.fed===N.fed && t.st===N.st; }
+function consentOk(pages){ var c=carryForwardConsent(pages); return !!c && c.agree===true && /^\d{5}$/.test(c.pin); }
+
 /* Is an answer key note that Audit Pup reads from the PDF met by this printout? true or false; null for a note the
    student enters or ticks (a worksheet, a TS Note box), which a printout cannot show. The page's note rows and the
    "Notes from earlier steps" row both use this, and so do the tests. */
@@ -266,6 +296,8 @@ function noteOk(N,pages){
   if(N.kind==='prepnote') return !!preparerNotes(pages);
   if(N.kind==='carryws') return worksheetOk(pages,N.lines);
   if(N.kind==='esvouchers') return vouchersOk(pages,N);
+  if(N.kind==='efile') return efileOk(pages,N);
+  if(N.kind==='consent') return consentOk(pages);
   return null;
 }
 /* The notes checked again at a step: every note marked carry:true that an EARLIER step lists, and this step does not.

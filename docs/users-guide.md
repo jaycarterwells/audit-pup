@@ -2,7 +2,7 @@
 
 Audit Pup checks your TaxSlayer Practice Lab PDF for one step of a training case against the answer key, and gives a hint for every line that needs another look. It runs in Chrome on your Chromebook, and nothing is uploaded.
 
-This guide is for Audit Pup 1.2.2. Audit Pup also works in Safari on a Mac, with the same steps.
+This guide is for Audit Pup 1.3.0. Audit Pup also works in Safari on a Mac, with the same steps.
 
 **Open it here:** https://jaycarterwells.github.io/audit-pup/ (press **Ctrl + D** to bookmark it). The **Users Guide** button at the top of Audit Pup opens this guide; **Close** (or Esc) goes back.
 
@@ -106,6 +106,7 @@ Each case keeps its own progress, saved **only in Chrome on this Chromebook**: i
 
 * **Lines that should be blank:** lines with nothing on them yet at your step are checked together in one row at the end. If any has an amount or a check mark, the row lists it, and its hint shows **blank or $0**.
 * **Notes Audit Pup checks for you:** some answer key notes, such as an Identity Protection PIN, a Preparer Note, the address on a W-2, the Capital Loss Carryover Worksheet, or estimated tax vouchers, are read from your PDF and show **Correct** or **Check**.
+* **The last step of each case:** it finishes the return in TaxSlayer's E-File section, so Audit Pup also reads how the refund is paid or the balance due is paid (federal and California, from the return summary on page 1 of your PDF) and whether the Global Carry Forward consent was accepted and signed with the taxpayer's PIN (from the consent page). Each shows **Correct** or **Check**, and the hint says where the problem gives the answer.
 * **Notes from earlier steps:** notes that must stay in the return, such as your filing status, are checked again at later steps in one row, which names any that are missing.
 * **Worksheet entries:** some steps ask you to type values from a worksheet and pick the option you chose.
 * **Items you confirm yourself:** a TS Note is not printed in the PDF, so check its box once you have added it. Click **See an example note** for a sample.

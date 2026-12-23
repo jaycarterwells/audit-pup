@@ -12,7 +12,10 @@
   "todoWhy": "Steps C, E, F, G, K, L, M, and P each leave one TS Note box for the student to tick (the answer sheet marks NN at C, E, F, G, K, L, M; Carter added P, which the problem and the TS Note examples ask for).",
   "ownTsNoteBox": ["C", "E", "F", "G", "K", "L", "M", "P"],
   "ownTsNoteBoxWhy": "Each of these steps keeps its own TS Note box: ticking one must not tick another.",
-  "sameReturn": [["Q", "R", "R2"], ["S", "U", "V", "W"]],
+  "sameReturn": [["Q", "R", "R2"], ["S", "U", "V"]],
+  "sameLines": [["Q", "R", "R2"], ["S", "U", "V", "W"]],
+  "finishes": { "W": "S" },
+  "finishesWhy": "Each case's last step finishes the return in the E-File section, so its printout must show the refund or payment method and the Global Carry Forward consent (notes NE and NC; the D23 lead instructor, December 23, 2026). Steps U, V, and W use the Step W printout, which passes Step S; the Step S printout (made before the E-File section) passes U and V but must fail W.",
   "printoutErrors": {
     "G": { "lines": ["schA_1"], "why": "The Step G printout shows Schedule A line 1 = $983 (the Step H amount); the answer sheet's $700 is right. Confirmed by the case author, November 17, 2026; no corrected printout will be sent." }
   },
