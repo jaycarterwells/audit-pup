@@ -23,6 +23,15 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 
 * The last step of Quinn (F), Baylor (R), and Graham (W) is named Finish the return, as Kent's Step T already was.
 
+### Fixed
+
+#### For Instructors
+
+* Street Types Left Out Everywhere
+  Symptom: A street type written out or abbreviated (ST or STREET, DR or DRIVE) was still shown as a difference on a few forms, such as the Form 1099-NEC recipient address and Schedule E line 1a.
+  Cause: The street type rule looked only at the words that changed. On some forms the house number prints apart from the street, and after a longer street word the rest of the address prints further right, so the rule did not see a whole address.
+  Fix: The rules now look at the whole printed address on the line. A misspelled street name or a different house number is still shown.
+
 ## 1.2.2, December 17, 2026
 
 ### Changed

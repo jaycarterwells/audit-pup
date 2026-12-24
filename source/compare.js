@@ -210,7 +210,7 @@ function comparePage(g,s,taxYear,info){
     var sy=r.s.length ? r.s[0].oy : across(r.y,'g','s'), gy=r.g.length || moved ? r.y : across(r.y,'s','g');
     var d={y:sy, gy:gy, x:x0, xr:Math.max.apply(null,ends), gxr:gEnds.length?Math.max.apply(null,gEnds):Math.max.apply(null,ends), label:label, golden:shown(r.g,gi), student:shown(r.s,si), unreported:null};
     d.unreported=unreportedRule(r,taxYear,{pinRow:isPinRow(near), preparerRow:/PTIN/.test(gi.filter(function(i){ return Math.abs(i.y-r.y)<=30; }).map(function(i){ return i.s; }).join(' ')) && / S$/.test(label),
-      form:info.form||'', person:info.person, field:fieldOf(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
+      form:info.form||'', person:info.person, field:fieldOf(r,gi,si), wide:wideFields(r,gi,si), sourceArea:inSourceArea(info.form,gi,r)});
     return d;
   }).sort(function(a,b){ return b.gy-a.gy; });
 }
@@ -307,6 +307,22 @@ function fieldOf(r,gi,si){
   var g=pick(runs(gi,r.y),r.g), s=pick(runs(si,r.y),r.s);
   return g!==null && s!==null ? {g:g, s:s} : null;
 }
+/* The printed pieces of a row's line that hold its difference, on each side, as pairs [golden, counselor]: the words that
+   print together with a gap of about four letters or less, so a house number printed apart from its street ("2621" and
+   "WASHINGTON ST" on Form 1099-NEC) is one piece, and words that only moved because a word before them grew ("DR
+   FAIRBANKS" and "DRIVE FAIRBANKS" on Schedule E) are seen in place. A rule then sees the whole address and not only the
+   words that changed (RP's Graham and Kent, December 24). null when the two sides hold different numbers of pieces. */
+function wideFields(r,gi,si){
+  var runs=function(items,y){
+    var row=items.filter(function(i){ return Math.abs(i.y-y)<=3; }).sort(function(a,b){ return a.x-b.x; }), out=[], cur=null;
+    row.forEach(function(i){ if(cur && i.x-(cur.end)<=24){ cur.items.push(i); cur.end=i.x+i.s.length*5.5; } else { cur={items:[i], end:i.x+i.s.length*5.5}; out.push(cur); } });
+    return out; };
+  var pick=function(list,diff){ return list.filter(function(run){ return diff.some(function(d){ return run.items.some(function(i){ return i.x===d.x && i.s===d.s; }); }); })
+    .map(function(run){ return run.items.map(function(i){ return i.s; }).join(' '); }); };
+  if(!r.g.length || !r.s.length) return null;
+  var g=pick(runs(gi,r.y),r.g), s=pick(runs(si,r.y),r.s);
+  return g.length && g.length===s.length ? g.map(function(t,k){ return [t,s[k]]; }) : null;
+}
 /* the rule that covers every item in a row, or null (reported). Items are paired left to right; a row whose two sides
    have different numbers of items is compared as one piece of text. */
 function unreportedRule(r,taxYear,ctx){
@@ -318,6 +334,10 @@ function unreportedRule(r,taxYear,ctx){
     if(rule.field ? !!(ctx && ctx.field) && rule.test(ctx.field.g,ctx.field.s,taxYear,ctx) : pairs.every(function(p){ return covers(rule,p); })) return rule.id; }
   // a row can mix kinds (a date and a PTIN in the preparer box): unreported when each pair has a rule
   if(pairs.length>1 && pairs.every(function(p){ return UNREPORTED.some(function(rule){ return covers(rule,p); }); })) return 'mixed';
+  /* else the whole printed pieces the difference is in (wideFields): each piece the same, or covered by one rule */
+  var wide=ctx && ctx.wide ? ctx.wide.filter(function(p){ return p[0].replace(/\s+/g,' ')!==p[1].replace(/\s+/g,' '); }) : [];
+  var ids=wide.map(function(p){ var hit=UNREPORTED.filter(function(rule){ return covers(rule,p); })[0]; return hit ? hit.id : null; });
+  if(ids.length && ids.every(Boolean)) return ids.every(function(id){ return id===ids[0]; }) ? ids[0] : 'mixed';
   return null;
 }
 
