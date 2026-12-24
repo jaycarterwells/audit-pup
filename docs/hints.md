@@ -617,7 +617,7 @@ At these steps the line's hint above is replaced by the answer sheet note, or th
 **NE: Payment method (E-File section)** (Step T)
 
 * Answer key: Federal and California balance due paid outside TaxSlayer, Mail Payment (TaxSlayer prints FED TYPE: Electronic Mail and ST TYPE: Electronic Mail on the return summary)
-* Hint: Karl owes tax. The Intake form (page 2 of the problem) has IRS.gov Direct Pay checked, and Step T says: 'For IRS Direct Pay, select 'Mail Payment' option in e-file.' In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet.
+* Hint: Karl owes tax. The Intake form (page 2 of the problem) has IRS.gov Direct Pay checked, and Step T says: 'For IRS Direct Pay, select 'Mail Payment' option in e-file.' In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due, so TaxSlayer prints payment vouchers as Karl's record for paying online with IRS Direct Pay. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet.
 * Checked: at this step only
 
 **NC: Global Carry Forward consent accepted** (Step T)
@@ -754,7 +754,7 @@ At these steps the line's hint above is replaced by the answer sheet note, or th
 **NE: Payment method (E-File section)** (Step P)
 
 * Answer key: Federal and California balance due paid outside TaxSlayer, Mail Payment (TaxSlayer prints FED TYPE: Electronic Mail and ST TYPE: Electronic Mail on the return summary)
-* Hint: Mary owes tax. Step P says to review the Intake form (page 2 of the problem) to see how she wants to pay; the problem gives no bank account for a direct debit. In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due, as the golden return does. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet.
+* Hint: Mary owes tax. Step P says to review the Intake form (page 2 of the problem) to see how she wants to pay; the problem gives no bank account for a direct debit. In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due, so TaxSlayer prints payment vouchers as Mary's record for paying online with IRS Direct Pay. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet.
 * Checked: at this step only
 
 **NC: Global Carry Forward consent accepted** (Step P)

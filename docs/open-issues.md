@@ -4,10 +4,11 @@ Items that must be settled before the next release. Each one says what is known,
 
 ## Must resolve before the next release
 
-* **Parks and Kent pay by Mail Payment (1.3.0 E-File checks, waiting on the D23 lead instructor).** The lead instructor asked (December 23, 2026) for the E-File section to be checked at every case's last step and said no return should show mail any longer. Both Parks and Kent owe tax, and their golden returns, every counselor return Audit Pup has (AB, CD, EF, JD), and the step printouts all print FED TYPE and ST TYPE: Electronic Mail. Kent Step T says "For IRS Direct Pay, select 'Mail Payment' option in e-file," and Karl's Intake form has IRS.gov Direct Pay checked; the Parks problem gives no bank account and its Intake form shows no payment choice. TaxSlayer prints Electronic Mail for both Mail Payment and IRS Direct Pay. 1.3.0 expects Electronic Mail for Parks and Kent, as the golden returns print. If the lead instructor wants Direct Debit instead, the Parks and Kent problems and golden returns change first; then change `fed` and `st` of note NE in `source/cases/parks.js` and `kent.js`, replace the golden files, and rerun `source/tools/golden_data.js`.
-* **Graham's spouse PIN on the consent page (question for the lead instructor).** The Graham golden return prints a Spouse PIN on page 2 of the consent; AB's and JD's Graham returns do not. Note NC checks the taxpayer PIN only. Instructor mode still reports the missing spouse PIN.
+Nothing open for the next release.
 
 ## Also pending (not blocking a release)
+
+* **Graham's spouse PIN on the consent page (question for the lead instructor).** The Graham golden return prints a Spouse PIN on page 2 of the consent; AB's and JD's Graham returns do not. Note NC checks the taxpayer PIN only. Instructor mode still reports the missing spouse PIN.
 
 * Possible next check: California Form 3532 line 5 (days the qualifying person lived with the taxpayer; Quinn prints 214). Not on the answer sheet, so not checked yet.
 * Comment library rows the format check flags (Instructor mode phase 2; `node source/tools/check_library.js` lists them, and `tests/library.js` fails on any new one). None today: Baylor rows 35 and 36 (Step S, a step Baylor does not have) moved to Step R on December 8, as the instructors answered (library version 5).
@@ -26,6 +27,10 @@ Items that must be settled before the next release. Each one says what is known,
 * 1.1.1 (December 8): Instructor mode checks for a new version before each report, and the release notes are split for counselors and instructors.
 
 ## Resolved
+
+### 8. Parks and Kent pay by Mail Payment (1.3.0, December 24, 2026)
+
+The lead instructor asked (December 23) that no return show mail any longer, but Parks and Kent owe tax and their golden returns print Electronic Mail. She confirmed (December 24) that Mail Payment is right for both: it prints payment vouchers as the record for paying online with IRS Direct Pay (Kent Step T says so). Note NE expects Electronic Mail for both, and the hints say why.
 
 ### 7. An instructor's rerun of counselor RK's returns, December 10, 2026
 
