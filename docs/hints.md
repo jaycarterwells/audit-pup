@@ -468,8 +468,8 @@ At these steps the line's hint above is replaced by the answer sheet note, or th
 
 **NC: Global Carry Forward consent accepted** (Step W)
 
-* Answer key: Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN
-* Hint: Step W says Stacey accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with her PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN.
+* Answer key: Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN and the spouse's PIN
+* Hint: Step W says Stacey accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with Stacey's PIN and Sean's PIN: on a joint return both must sign. TaxSlayer prints it on the pages 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then read 'I authorize' and show the taxpayer PIN (page 1 of 2) and the spouse PIN (page 2 of 2).
 * Checked: at this step only
 
 

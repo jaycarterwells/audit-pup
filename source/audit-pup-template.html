@@ -1025,7 +1025,8 @@ function noteRow(step,id,got,present,pages){
     setStatus(r, okg?'pass':'fail', {nochange:false});
     r.body.appendChild(el('div','yours', !cf ? 'Your PDF has <b>no Consent to Disclose page</b> for the Global Carry Forward consent.' :
       'Your consent page shows the Global Carry Forward consent <b>'+(cf.agree===true?'accepted':(cf.agree===false?'declined':'not answered'))+'</b>'+
-      (cf.pin ? ', signed with the taxpayer PIN <b>'+esc(cf.pin)+'</b>.' : ', with <b>no taxpayer PIN</b>.')));
+      (cf.pin ? ', signed with the taxpayer PIN <b>'+esc(cf.pin)+'</b>' : ', with <b>no taxpayer PIN</b>')+
+      (N.spouse ? (cf.spousePin ? ' and the spouse PIN <b>'+esc(cf.spousePin)+'</b>.' : ' and <b>no spouse PIN</b>.') : '.')));
     if(!okg) addHint(r,null,function(box){ box.appendChild(answerLine(esc(N.key))); box.appendChild(el('div',null,esc(N.coach))); });
     return r;
   }

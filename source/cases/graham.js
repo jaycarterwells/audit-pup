@@ -194,9 +194,9 @@ var G_NOTES = {
   NE:{form:'fed', kind:'efile', carry:false, name:'Refund method (E-File section)', fed:'Direct Deposit', st:'Direct Deposit',
     key:'Federal and California refunds by Direct Deposit (TaxSlayer prints FED TYPE: Direct Deposit and ST TYPE: Direct Deposit on the return summary)',
     coach:"The Grahams are due refunds. The Interview Notes say Stacey checked 'Check by mail' on the Intake form, but the IRS no longer sends paper checks, so she chose direct deposit. In TaxSlayer's E-File section, choose Direct Deposit for the federal and the California refund and enter the bank account from the check in the problem (with Step W). TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE."},
-  NC:{form:'fed', kind:'consent', carry:false, name:'Global Carry Forward consent accepted',
-    key:"Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN",
-    coach:"Step W says Stacey accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with her PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN."}
+  NC:{form:'fed', kind:'consent', carry:false, spouse:true, name:'Global Carry Forward consent accepted',
+    key:"Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN and the spouse's PIN",
+    coach:"Step W says Stacey accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with Stacey's PIN and Sean's PIN: on a joint return both must sign. TaxSlayer prints it on the pages 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then read 'I authorize' and show the taxpayer PIN (page 1 of 2) and the spouse PIN (page 2 of 2)."}
 };
 
 CASES.push({id:'graham', label:'Case: Graham (Stacey and Sean Graham, 2025)', short:'Graham', lastName:'GRAHAM',

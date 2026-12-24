@@ -14,7 +14,7 @@ Each item under Fixed (from 0.19.1 on) is a short title of 3 to 5 words that nam
 
 #### For Counselors
 
-* The last step of every case now checks the E-File section: how the refund is paid or the balance due is paid, federal and California (for example Direct Debit for Baylor and Direct Deposit for Quinn and Graham), and that the Global Carry Forward consent was accepted and signed with the taxpayer's PIN. Before, a return set to mail, or with the consent declined, could pass the last step.
+* The last step of every case now checks the E-File section: how the refund is paid or the balance due is paid, federal and California (for example Direct Debit for Baylor and Direct Deposit for Quinn and Graham), and that the Global Carry Forward consent was accepted and signed with every PIN the problem gives (the taxpayer's PIN, and on a joint return such as Graham the spouse's PIN too). Before, a return set to mail, or with the consent declined, could pass the last step.
 * Parks has a Step P, Finish the return, the E-File section of the Parks problem.
 
 ### Changed

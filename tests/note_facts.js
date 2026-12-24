@@ -9,7 +9,7 @@
 //   * each estimated tax voucher amount changed or blank, or a voucher left out, fails;
 //   * each Capital Loss Carryover Worksheet amount, one more or one less, blank, or the worksheet left out, fails.
 //   * the E-File refund or payment method (federal or California) changed to any other choice, or the return summary left
-//     out, fails; the Global Carry Forward consent declined, its taxpayer PIN blank or cut short, or the consent page left out, fails.
+//     out, fails; the Global Carry Forward consent declined, its taxpayer PIN (or on a joint return the spouse PIN) blank or cut short, or the consent page left out, fails.
 // Also: the Quinn printouts as the case author made them (cases/quinn/original/, 12 months) fail N1.
 // The planted-mistake sweep (engine_sweep.js) changes dollar amounts only; this is its counterpart for notes.
 const path=require('path'), fs=require('fs');
@@ -109,6 +109,17 @@ const STATUSES=['Single','Married filing jointly','Married filing separately','H
           if(expect(`${c.id} ${id}: the consent page shows the taxpayer PIN`, !!pin)){
             const o=pin.s; pin.s=''; fails('the consent has no taxpayer PIN',()=>{ pin.s=o; });
             pin.s=o.slice(0,4); fails('the taxpayer PIN on the consent is cut short',()=>{ pin.s=o; });
+          }
+          // a joint return: the spouse PIN on page 2 of the consent is required too (Carter, December 24)
+          const pg2=pages.find(p=>p.items.some(i=>/^Consent to Disclose Tax Return Information to VITA\/TCE Tax Prep Sites - 2 of/.test(i.s)));
+          const slab=pg2 && pg2.items.find(i=>i.s==='Spouse'&&pg2.items.some(j=>j.s==='PIN:'&&Math.abs(j.y-i.y)<2));
+          const spin=slab && pg2.items.find(i=>/^\d{5}$/.test(i.s)&&Math.abs(i.y-slab.y)<2);
+          expect(`${c.id} ${id}: the note asks for the spouse PIN exactly when the printout has one`, !!N.spouse===!!spin);
+          if(N.spouse && spin){
+            const o=spin.s; spin.s=''; fails('the consent has no spouse PIN',()=>{ spin.s=o; });
+            spin.s=o.slice(0,4); fails('the spouse PIN on the consent is cut short',()=>{ spin.s=o; });
+            const lines=pg2.items.filter(i=>Math.abs(i.y-slab.y)<2), keep=pg2.items; pg2.items=keep.filter(i=>lines.indexOf(i)<0);
+            fails('the Spouse PIN line is not printed',()=>{ pg2.items=keep; });
           }
           const saved=pg.items; pg.items=[]; fails('the consent page is not in the PDF',()=>{ pg.items=saved; });
         }

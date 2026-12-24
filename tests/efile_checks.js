@@ -4,8 +4,9 @@
 //    NC (Global Carry Forward consent) of the case's last step agree with the golden return: they pass where the return
 //    prints the golden return's choices and fail where it does not. GH's Baylor (mail, consent declined) fails both, and
 //    EF's Baylor, Graham and Quinn (Electronic Mail where the golden return has direct debit or direct deposit) fail NE.
+//    On a joint return (Graham) the spouse PIN is required too (Carter, December 24): AB, EF and JD left it out and fail NC.
 //  * Instructor mode: the same returns show a report row for each of those differences, and on every golden return the
-//    payment method changed to each other choice, the consent declined, its PIN left out, or the consent page left out,
+//    payment method changed to each other choice, the consent declined, its PIN (or the spouse PIN) left out, or the consent pages left out,
 //    is reported, never left out as unreported.
 const fs=require('fs'), path=require('path');
 const { expect }=require('./expect');
@@ -24,15 +25,19 @@ const reported=r=>r.rows.filter(d=>!d.unreported).length+r.missingPages.length+r
     const sets=goldenSets(c,E), G=sets[0].pages;
     expect(`${c}: NE expects what the golden return prints (${NE.fed} and ${NE.st})`, E.noteOk(NE,G)===true, JSON.stringify(E.efileTypes(G)));
     expect(`${c}: the golden return passes NC`, E.noteOk(NC,G)===true);
+    // every PIN the golden return gives is required (Carter, December 24): NC asks for the spouse PIN exactly when it is printed
+    const gc=E.carryForwardConsent(G);
+    expect(`${c}: NC ${gc.spousePin?'asks':'does not ask'} for the spouse PIN, as the golden return prints it`, !!NC.spouse===!!gc.spousePin);
     // every real counselor return of this case
     for(const f of fs.readdirSync(FIX).filter(x=>x.endsWith(` ${NAMES[c]}.pdf`))){
       counselors++; const pages=await readPdf(path.join(FIX,f),E), t=E.efileTypes(pages), cf=E.carryForwardConsent(pages);
-      const sameType=!!t && t.fed===NE.fed && t.st===NE.st, sameConsent=!!cf && cf.agree===true && /^\d{5}$/.test(cf.pin);
+      const sameType=!!t && t.fed===NE.fed && t.st===NE.st, sameConsent=!!cf && cf.agree===true && /^\d{5}$/.test(cf.pin) && (!gc.spousePin || /^\d{5}$/.test(cf.spousePin));
       expect(`${f}: NE ${sameType?'passes':'fails'} as the return prints ${t?t.fed+' and '+t.st:'no summary'}`, E.noteOk(NE,pages)===sameType);
       expect(`${f}: NC ${sameConsent?'passes':'fails'}`, E.noteOk(NC,pages)===sameConsent);
       const r=E.compareReturn(G,pages,c), rowText=d=>(d.golden+' | '+d.student);
       if(!sameType) expect(`${f}: Instructor mode reports the payment method (${NE.fed} vs ${t&&t.fed})`, r.rows.some(d=>!d.unreported && d.golden.indexOf(NE.fed)>=0 && d.student.indexOf(t.fed)>=0), r.rows.slice(0,4).map(rowText).join(' / '));
-      if(!sameConsent) expect(`${f}: Instructor mode reports the declined consent`, r.rows.some(d=>!d.unreported && /\bauthorize\b/.test(d.golden) && /do not authorize/.test(d.student)));
+      if(cf && cf.agree===false) expect(`${f}: Instructor mode reports the declined consent`, r.rows.some(d=>!d.unreported && /\bauthorize\b/.test(d.golden) && /do not authorize/.test(d.student)));
+      if(cf && gc.spousePin && !cf.spousePin) expect(`${f}: Instructor mode reports the missing spouse PIN`, r.rows.some(d=>!d.unreported && /Spouse PIN/.test(rowText(d)+' '+d.label)), r.rows.filter(d=>/PIN/.test(rowText(d)+' '+d.label)).map(rowText).join(' / '));
     }
     // planted on every golden return of the case: each must be reported
     for(const set of sets){
@@ -46,6 +51,7 @@ const reported=r=>r.rows.filter(d=>!d.unreported).length+r.missingPages.length+r
       const consentPage=sp=>sp.find(p=>p.items.some(i=>/^Consent to Disclose Tax Return Information to VITA\/TCE Tax Prep Sites - 1 of/.test(i.s)));
       plant('the consent declined', sp=>{ const p=consentPage(sp), w=p&&p.items.find(i=>i.s==='authorize' && p.items.some(j=>j.s==='PRACTICE' && Math.abs(j.y-i.y)<2)); if(w){ w.s='do not authorize'; return true; } });
       plant('the consent PIN left out', sp=>{ const p=consentPage(sp), lab=p&&p.items.find(i=>i.s==='PIN:'), pin=lab&&p.items.find(i=>/^\d{5}$/.test(i.s) && Math.abs(i.y-lab.y)<2); if(pin){ p.items.splice(p.items.indexOf(pin),1); return true; } });
+      if(E.carryForwardConsent(set.pages).spousePin) plant('the spouse PIN left out', sp=>{ const p=sp.find(q=>q.items.some(i=>/Sites - 2 of/.test(i.s))), lab=p&&p.items.find(i=>i.s==='Spouse'&&p.items.some(j=>j.s==='PIN:'&&Math.abs(j.y-i.y)<2)), pin=lab&&p.items.find(i=>/^\d{5}$/.test(i.s)&&Math.abs(i.y-lab.y)<2); if(pin){ p.items.splice(p.items.indexOf(pin),1); return true; } });
       plant('the consent pages left out', sp=>{ const n=sp.length; for(let i=sp.length-1;i>=0;i--) if(sp[i].items.some(x=>/^Consent to Disclose Tax Return Information to VITA\/TCE Tax Prep Sites - \d+ of/.test(x.s))) sp.splice(i,1); return sp.length<n; });
     }
   }

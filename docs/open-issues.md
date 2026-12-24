@@ -8,8 +8,6 @@ Nothing open for the next release.
 
 ## Also pending (not blocking a release)
 
-* **Graham's spouse PIN on the consent page (question for the lead instructor).** The Graham golden return prints a Spouse PIN on page 2 of the consent; AB's and JD's Graham returns do not. Note NC checks the taxpayer PIN only. Instructor mode still reports the missing spouse PIN.
-
 * Possible next check: California Form 3532 line 5 (days the qualifying person lived with the taxpayer; Quinn prints 214). Not on the answer sheet, so not checked yet.
 * Comment library rows the format check flags (Instructor mode phase 2; `node source/tools/check_library.js` lists them, and `tests/library.js` fails on any new one). None today: Baylor rows 35 and 36 (Step S, a step Baylor does not have) moved to Step R on December 8, as the instructors answered (library version 5).
   * Kent rows 130 to 132 (Form 8962) are right: the Kent golden file has Form 8962 (page 28, family size 2), but its title prints in a font Audit Pup cannot read. Fixed December 5: every golden page whose title Audit Pup cannot read is named by hand in its case file (`goldenPageNames`), so this page is Form 8962.
@@ -27,6 +25,10 @@ Nothing open for the next release.
 * 1.1.1 (December 8): Instructor mode checks for a new version before each report, and the release notes are split for counselors and instructors.
 
 ## Resolved
+
+### 9. Graham's spouse PIN on the consent page (1.3.0, December 24, 2026)
+
+The Graham golden return prints a Spouse PIN on page 2 of the consent; AB's, EF's and JD's Graham returns do not. Carter decided (December 24): if PINs are provided they are required. Note NC now also requires the spouse PIN on a joint return (`spouse:true` in Graham's NC), and `tests/efile_checks.js` fails if a case's NC and its golden return disagree about the spouse PIN. Instructor mode already reported the missing spouse PIN.
 
 ### 8. Parks and Kent pay by Mail Payment (1.3.0, December 24, 2026)
 

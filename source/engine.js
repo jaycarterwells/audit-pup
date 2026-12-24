@@ -257,21 +257,29 @@ function efileTypes(pages){
   return null;
 }
 /* The Global Carry Forward consent, from TaxSlayer's "Consent to Disclose Tax Return Information to VITA/TCE Tax Prep
-   Sites" page: "I authorize <site>:" (accepted) or "I do not authorize <site>:" (declined) just above "Global Carry
-   Forward of data", and the taxpayer PIN that signs it. {agree, pin}, or null when the consent page is not printed. */
+   Sites" pages: "I authorize <site>:" (accepted) or "I do not authorize <site>:" (declined) just above "Global Carry
+   Forward of data", the taxpayer PIN that signs it (page 1), and the spouse PIN (page 2 of a joint return; TaxSlayer
+   leaves the whole "Spouse PIN:" line out when it is blank). {agree, pin, spousePin}, or null when the consent page is
+   not printed. */
 function carryForwardConsent(pages){
-  for(var p=0;p<pages.length;p++){ var its=pages[p].items;
-    if(!its.some(function(i){ return /^Consent to Disclose Tax Return Information to VITA\/TCE Tax Prep Sites - 1 of \d+$/.test(i.s.trim()); })) continue;
-    var rows=rowsOf(its,3).map(function(r){ return r.text.replace(/\s+/g,' ').trim(); }), agree=null, pin='';
+  var found=null;
+  for(var p=0;p<pages.length;p++){ var its=pages[p].items, head=null;
+    its.some(function(i){ var m=/^Consent to Disclose Tax Return Information to VITA\/TCE Tax Prep Sites - (\d+) of \d+$/.exec(i.s.trim()); if(m) head=+m[1]; return !!m; });
+    if(head===null) continue;
+    if(!found) found={agree:null, pin:'', spousePin:''};
+    var rows=rowsOf(its,3).map(function(r){ return r.text.replace(/\s+/g,' ').trim(); });
     rows.forEach(function(t,k){ var m;
-      if(/^Global Carry Forward of data\b/.test(t) && k>0 && (m=/^I (do not )?authorize\b.*:$/.exec(rows[k-1]))) agree=!m[1];
-      if((m=/^Taxpayer PIN:\s*(\d*)/.exec(t))) pin=m[1]; });
-    return {agree:agree, pin:pin};
+      if(/^Global Carry Forward of data\b/.test(t) && k>0 && (m=/^I (do not )?authorize\b.*:$/.exec(rows[k-1]))) found.agree=!m[1];
+      if((m=/^Taxpayer PIN:\s*(\d*)/.exec(t)) && !found.pin) found.pin=m[1];
+      if((m=/^Spouse PIN:\s*(\d*)/.exec(t)) && !found.spousePin) found.spousePin=m[1]; });
   }
-  return null;
+  return found;
 }
 function efileOk(pages,N){ var t=efileTypes(pages); return !!t && t.fed===N.fed && t.st===N.st; }
-function consentOk(pages){ var c=carryForwardConsent(pages); return !!c && c.agree===true && /^\d{5}$/.test(c.pin); }
+/* Every PIN the problem gives is required (Carter, December 24): the taxpayer PIN always, the spouse PIN on a joint
+   return (the note's spouse:true). */
+function consentOk(pages,N){ var c=carryForwardConsent(pages);
+  return !!c && c.agree===true && /^\d{5}$/.test(c.pin) && (!(N&&N.spouse) || /^\d{5}$/.test(c.spousePin)); }
 
 /* Is an answer key note that Audit Pup reads from the PDF met by this printout? true or false; null for a note the
    student enters or ticks (a worksheet, a TS Note box), which a printout cannot show. The page's note rows and the
@@ -297,7 +305,7 @@ function noteOk(N,pages){
   if(N.kind==='carryws') return worksheetOk(pages,N.lines);
   if(N.kind==='esvouchers') return vouchersOk(pages,N);
   if(N.kind==='efile') return efileOk(pages,N);
-  if(N.kind==='consent') return consentOk(pages);
+  if(N.kind==='consent') return consentOk(pages,N);
   return null;
 }
 /* The notes checked again at a step: every note marked carry:true that an EARLIER step lists, and this step does not.
