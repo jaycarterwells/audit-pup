@@ -26,6 +26,14 @@ Nothing open for the next release.
 
 ## Resolved
 
+### 9. Graham's spouse PIN on the consent page (1.3.0, December 24, 2026)
+
+The Graham golden return prints a Spouse PIN on page 2 of the consent; AB's, EF's and JD's Graham returns do not. Carter decided (December 24): if PINs are provided they are required. Note NC now also requires the spouse PIN on a joint return (`spouse:true` in Graham's NC), and `tests/efile_checks.js` fails if a case's NC and its golden return disagree about the spouse PIN. Instructor mode already reported the missing spouse PIN.
+
+### 8. Parks and Kent pay by Mail Payment (1.3.0, December 24, 2026)
+
+The lead instructor asked (December 23) that no return show mail any longer, but Parks and Kent owe tax and their golden returns print Electronic Mail. She confirmed (December 24) that Mail Payment is right for both: it prints payment vouchers as the record for paying online with IRS Direct Pay (Kent Step T says so). Note NE expects Electronic Mail for both, and the hints say why.
+
 ### 7. An instructor's rerun of counselor RK's returns, December 10, 2026
 
 An instructor reran RK's five returns with 1.1.1. Settled: Kent misspelled names stay reported (both instructors agree); the Graham railroad payer name stays reported (US RAILROAD is not UNITED STATES RAILROAD in the first 6 characters; Carter: a 1099 payer name must match). Fixed in 1.1.2: the Baylor Form 8863 1098-T box looked unreported because the row read X and X with no line name; the day care name was unreported on Form 2441 but reported on FTB 3506 (Carter: treat FTB 3506 like Form 2441). Found while fixing: check mark rows were merged across pages (counselor CD's Form 1040 QCD box), and Add to library filled in Line 0. Why the instructors sent repeats and misfiled comments: the link's line guess, the form name taken from the page the difference printed on, no word that a comment was already in the library, and freely typed Google Form fields. Fixed in 1.1.2 except the last; turning the Google Form's Case, Form and Step into drop-down lists is held until it proves needed (Carter, December 10). Open: an instructor's Graham Step J comment says Box 5 should be $550; the golden file and the library say $650 (asked of the instructor).

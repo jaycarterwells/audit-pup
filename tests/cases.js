@@ -14,7 +14,11 @@ function loadCases(){
     m.stepsOf=file=>m.steps.filter(s=>m.pdf[s]===file);
     m.todo=m.todo||{}; m.sameReturn=m.sameReturn||[]; m.awaiting=m.awaiting||{}; m.printoutErrors=m.printoutErrors||{};
     // a PDF may pass a step when it is that step's printout or a printout of a step with the same return
-    m.mayPass=(file,step)=>m.stepsOf(file).some(s=>s===step||m.sameReturn.some(g=>g.includes(s)&&g.includes(step)));
+    // case.json "finishes": a last step that is an earlier step's return finished in the E-File section ({"R":"O"}). Its
+    // printout may pass the earlier step and every step that one may pass; the earlier printout must fail the last step.
+    m.finishes=m.finishes||{};
+    const same=(s,step)=>s===step||m.sameReturn.some(g=>g.includes(s)&&g.includes(step));
+    m.mayPass=(file,step)=>m.stepsOf(file).some(s=>same(s,step)||(m.finishes[s]!==undefined&&same(m.finishes[s],step)));
     // checking lines only (the engine tests): steps whose answer key lines are the same, even when a later one adds a note the
     // earlier printout cannot meet (case.json "sameLines"; Parks M, N and O: O adds the voucher note). Defaults to sameReturn.
     m.sameLines=m.sameLines||m.sameReturn;

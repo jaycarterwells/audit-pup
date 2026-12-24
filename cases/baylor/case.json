@@ -4,12 +4,15 @@
   "about": "Test description of the Baylor case. The answer key is answer_key.json (made from answer_sheet.doc); the lines, steps, and notes are in source/cases/baylor.js. This file tells the tests which PDF goes with each step.",
   "pdf": { "A": "Baylor_Sec_A.pdf", "B": "Baylor_Sec_B.pdf", "C": "Baylor_Sec_C.pdf", "E": "Baylor_Sec_E.pdf", "F": "Baylor_Sec_F.pdf",
            "G": "Baylor_Sec_G.pdf", "H": "Baylor_Sec_H.pdf", "I": "Baylor_Sec_I.pdf", "J": "Baylor_Sec_J.pdf", "L": "Baylor_Sec_L.pdf",
-           "M": "Baylor_Sec_M.pdf", "N": "Baylor_Sec_N.pdf", "O": "Baylor_Sec_O.pdf", "P": "Baylor_Sec_O.pdf", "R": "Baylor_Sec_R.pdf" },
-  "pdfWhy": "Step P has no printout of its own; its return is the same as Step O's.",
+           "M": "Baylor_Sec_M.pdf", "N": "Baylor_Sec_N.pdf", "O": "Baylor_Sec_O.pdf", "P": "Baylor_Golden.pdf", "R": "Baylor_Golden.pdf" },
+  "pdfWhy": "Steps P and R have no printouts of their own: they use Baylor_Golden.pdf, the instructors' final Quality Review printout ('JA Baylor GOLDEN.pdf'), whose values match Step O. The case author's Step R printout (Baylor_Sec_R.pdf, kept for the record) was printed before the E-File section was done: it shows Electronic Mail and Regular Tax and has no consent page, so the D23 lead instructor chose the golden return for Step R (December 23, 2026).",
   "todo": { "A": 1, "E": 1, "I": 1, "N": 1 },
   "todoWhy": "Steps A, E, I, and N each leave one TS Note box for the student to tick.",
   "ownTsNoteBox": ["A", "E", "I", "N"],
   "ownTsNoteBoxWhy": "Each of these steps keeps its own TS Note box: ticking one must not tick another.",
-  "sameReturn": [["E", "F"], ["L", "M"], ["O", "P", "R"]],
+  "sameReturn": [["E", "F"], ["L", "M"], ["O", "P"]],
+  "sameLines": [["E", "F"], ["L", "M"], ["O", "P", "R"]],
+  "finishes": { "R": "O" },
+  "finishesWhy": "Each case's last step finishes the return in the E-File section, so its printout must show the refund or payment method and the Global Carry Forward consent (notes NE and NC; the D23 lead instructor, December 23, 2026). Step R is Step O's return finished: a Step R printout may pass Step O and every step Step O may pass, but a Step O printout must fail Step R.",
   "speed": { "step": "O", "maxSeconds": 15 }
 }

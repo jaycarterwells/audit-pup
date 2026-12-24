@@ -41,6 +41,7 @@ run cases_steps node tests/cases_steps.js $CASEARGS
 run golden_data node tests/golden_data.js
 run compare_golden node tests/compare_golden.js
 run compare_counselor node tests/compare_counselor.js
+run efile_checks node tests/efile_checks.js
 run page_titles node tests/page_titles.js
 run library node tests/library.js
 echo; [ $bad -eq 0 ] && echo "DEVELOPER TEST PASSED" || echo "DEVELOPER TEST FAILED"

@@ -136,6 +136,34 @@ const copy=pages=>pages.map(p=>({page:p.page, form:p.form, items:p.items.map(i=>
     expect('a lone check mark moved to another question\'s line is reported', !bad.length, bad.slice(0,6).join(' | '));
     expect('the lone check mark sweep found marks to move', marks>0, String(marks));
     console.log(`LONE MARK SWEEP: ${marks} lone check marks moved to another line, ${bad.length} not reported`); }
+  // a street type written out or abbreviated in an address (an instructor, December 24: RP's Graham 1099-NEC, where the house
+  // number prints apart from the street, and Kent Schedule E, where the words after DRIVE print further right): every street
+  // word in a golden address swapped for its other form, with the words after it on the line moved over as TaxSlayer prints
+  // them, is no row; the same swap with another word of the address changed, or the house number changed, is reported
+  { let swaps=0, shown=[], hidden=[];
+    for(const c of CASES){ const G=goldenPages(c,E), taxYear=E.taxYearOf(G);
+      G.forEach(g=>{ const its=g.items, info={form:E.shownName(g), person:E.personTest(G)};
+        its.forEach(it=>{ const words=it.s.split(' ');
+          const k=words.findIndex((w,n)=>n>0 && (!!E.STREET_TYPES[w] || Object.values(E.STREET_TYPES).includes(w)));
+          const line=its.filter(o=>Math.abs(o.y-it.y)<=3);
+          if(k<0 || !line.some(o=>/^\d+$/.test(o.s.split(' ')[0]) && o.x<=it.x)) return;
+          const w=words[k], to=E.STREET_TYPES[w]||Object.keys(E.STREET_TYPES).find(a=>E.STREET_TYPES[a]===w); if(to===w) return;
+          const grow=(to.length-w.length)*6, after=line.filter(o=>o.x>it.x && o.x<it.x+it.s.length*6+60).sort((a,b)=>a.x-b.x);
+          const make=change=>{ const sp={page:g.page, form:g.form, items:its.map(i=>({x:after.includes(i)?i.x+grow:i.x, y:i.y, s:i.s}))};
+            const o=sp.items[its.indexOf(it)]; const ws=words.slice(); ws[k]=to; o.s=ws.join(' '); if(change) change(sp,o); return sp; };
+          swaps++;
+          const rows=E.comparePage(g,make(),taxYear,info).filter(d=>!d.unreported);
+          if(rows.length) shown.push(`${c} p.${g.page} ${info.form}: "${it.s}" / ${rows.map(d=>d.student).join(' | ')}`);
+          // the same swap with a real change: a letter of another word of the address, or a digit of the house number
+          const other=after.find(o=>/[A-Z]{3}/.test(o.s)), num=line.filter(o=>/^\d+/.test(o.s) && o.x<=it.x).sort((a,b)=>b.x-a.x)[0];
+          [[other,o=>{ o.s=o.s.replace(/[A-Z](?=[^A-Z]*$)/,ch=>ch==='Z'?'A':String.fromCharCode(ch.charCodeAt(0)+1)); }],
+           [num,o=>{ o.s=o.s.replace(/\d/,d=>String((+d+1)%10)); }]].forEach(([at,change])=>{ if(!at) return; planted++;
+            const rr=E.comparePage(g,make(sp=>change(sp.items[its.indexOf(at)])),taxYear,info).filter(d=>!d.unreported);
+            if(!rr.length){ missed++; hidden.push(`${c} p.${g.page} ${info.form}: "${at.s}" with "${it.s}"`); } }); }); }); }
+    expect('a street type written out or abbreviated, in any golden address, is no row', !shown.length, shown.slice(0,6).join(' || '));
+    expect('a street type swapped together with a real change to the address is reported', !hidden.length, hidden.slice(0,6).join(' || '));
+    expect('the street type sweep found street words to swap', swaps>0, String(swaps));
+    console.log(`STREET TYPE SWEEP: ${swaps} street words swapped, ${shown.length} shown as a row, ${hidden.length} real changes beside them hidden`); }
   expect('every planted difference is reported', !missed, `${missed} of ${planted} hidden`);
   expect('the first 6 characters rule covers some planted letters on the W-2s and 1099s, so the sweep runs it', sixCovered>0);
   console.log(`COMPARE SWEEP: ${planted} differences planted, ${missed} hidden (${sixCovered} letters in payer, provider and charity names left out by the first 6 characters rule)`);
