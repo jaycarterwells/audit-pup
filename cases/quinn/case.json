@@ -18,12 +18,22 @@
     [
       "B",
       "D"
+    ]
+  ],
+  "sameLines": [
+    [
+      "B",
+      "D"
     ],
     [
       "E",
       "F"
     ]
   ],
+  "finishes": {
+    "F": "E"
+  },
+  "finishesWhy": "Each case's last step finishes the return in the E-File section, so its printout must show the refund or payment method and the Global Carry Forward consent (notes NE and NC; the D23 lead instructor, December 23, 2026). Step F is Step E's return finished: the Step F printout passes Step E, but the Step E printout must fail Step F.",
   "speed": {
     "step": "F",
     "maxSeconds": 15

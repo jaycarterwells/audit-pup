@@ -150,6 +150,15 @@ const COMMENTS={
   for(const [g,st,want] of [['8899 E 56TH STREET','8899 E 56TH ST',true],['123 MAIN AVE.','123 MAIN AVENUE',true],['12 OAK COURT','12 OAK CT',true],
       ['516 FREMONT RD','516 FREEMONT RD',false],['12 OAK CT','12 OAK LN',false],['12 ELM ST','13 ELM STREET',false],['MARY COURT','MARY CT',false]])
     expect(`the street rule ${want?'covers':'does not cover'} "${g}" and "${st}"`, !!street.test(g,st,2025,{})===want);
+  // a street type in an address whose house number prints apart from the street (Form 1099-NEC), or whose later words print
+  // further right after a longer street word (Schedule E line 1a, with its Link number too): counselor MN's Graham and Kent,
+  // an instructor, December 24. The whole printed address is compared, so both are unreported; MN's real misspelling of the
+  // street name (RIVERMEADE DR as RIVERSIDE DRIVE) is still a row.
+  { const mg=E.compareReturn(goldenPages('graham',E), await readPdf(studentFile('graham','MN'),E), 'graham');
+    const mk=E.compareReturn(goldenPages('kent',E), await readPdf(studentFile('kent','MN'),E), 'kent');
+    expect('graham MN: WASHINGTON STREET for WASHINGTON ST on the 1099-NEC is no row', !mg.rows.some(d=>/WASHINGTON/.test(d.golden+d.student)) && mg.unreported.some(d=>d.rule==='street' && d.name==='Form 1099-NEC'));
+    expect('kent MN: DRIVE for DR on Schedule E line 1a, with another Link number, is no row', !mk.rows.some(d=>/FAIRBANKS/.test(d.golden+d.student)) && mk.unreported.some(d=>/FAIRBANKS/.test(d.golden)));
+    expect('kent MN: RIVERSIDE DRIVE for RIVERMEADE DR is still a row', mk.rows.some(d=>/RIVERMEADE/.test(d.golden) && /RIVERSIDE/.test(d.student))); }
   // the instructors' December 5 answers: directions, middle initials only off the Form 1040, the Due Diligence line, and
   // the first 6 characters of a payer's or employer's name or address on a W-2 or 1099 (never digits, never the family)
   const rule=id=>E.UNREPORTED.find(x=>x.id===id), ctx=(form,person)=>({form, person:person||(()=>false)});

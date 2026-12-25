@@ -126,13 +126,13 @@ var B_STEPS = [
   {id:'N', name:'Step N: Health savings account (HSA)', type:'check', expected:B_EXP.N, notes:['NN_N'], hints:{ca540_14:B_N13, ca540_16:B_N13}},
   {id:'O', name:'Step O: Education credit (1098-T)', type:'check', expected:B_EXP.O, notes:[]},
   {id:'P', name:'Step P: no change expected from Step O', type:'nochange', basis:'Step O', expected:B_EXP.O, notes:[]},
-  {id:'R', name:'Step R: no change expected from Step O', type:'nochange', basis:'Step O', expected:B_EXP.O, notes:[]}
+  {id:'R', name:'Step R: Finish the return (no change expected from Step O)', type:'nochange', basis:'Step O', expected:B_EXP.O, notes:['NE','NC']}
 ];
 
 var B_ORDER = ['fed_1a','fed_1b','fed_2a','fed_8','fed_9','fed_11a','fed_12e','fed_15','fed_16','fed_24','fed_25d','fed_27a','fed_28','fed_33','fed_35a','fed_37',
   'N1','N2','NN_A','N4','NP','NN_E','NN_I','NN_N',
   'sch1_7','sch1_8c','sch1_8f','sch1_8h','sch1_13','sch1_20','sch1_24a','sch2_17c','sch3_2','sch3_3','schA_5a','schA_17','f8880_2',
-  'ca540_12','ca540_14','ca540_16','ca540_18','ca540_19','ca540_31','ca540_32','ca540_40','ca540_46','ca540_47','ca540_71','ca540_75','ca540_78','ca540_91','ca540_111','ca540_115'];
+  'ca540_12','ca540_14','ca540_16','ca540_18','ca540_19','ca540_31','ca540_32','ca540_40','ca540_46','ca540_47','ca540_71','ca540_75','ca540_78','ca540_91','ca540_111','ca540_115','NE','NC'];
 
 var B_TSNOTE_COACH="Good TS Notes explain why items are treated differently than expected and flag anything unusual that next year's counselor should know.";
 /* carry: true = checked at its own step and again at every later step (read from the PDF, stays once added);
@@ -154,7 +154,14 @@ var B_NOTES = {
   NN_I:{form:'fed', kind:'confirm', carry:false, chip:'NN', name:'TS Note added for Step I', mark:'nn_I', confirm:'I added a TS Note for Step I (election worker pay) in TaxSlayer',
     example:'STEP I - ELECTION WORKER PAY: ELECTION WORKER PAY ENTERED AS HOUSEHOLD EMPLOYEE INCOME.', coach:B_TSNOTE_COACH},
   NN_N:{form:'fed', kind:'confirm', carry:false, chip:'NN', name:'TS Note added for Step N', mark:'nn_N', confirm:'I added a TS Note for Step N (the HSA interest) in TaxSlayer',
-    example:'STEP N - HSA INTEREST: INTEREST AMOUNT OF $10 MUST BE REPORTED AS TAXABLE FOR CA. ENTERED ON 1099-INT, FED TAX EXEMPT MADE TAXABLE FOR CA.', coach:B_TSNOTE_COACH}
+    example:'STEP N - HSA INTEREST: INTEREST AMOUNT OF $10 MUST BE REPORTED AS TAXABLE FOR CA. ENTERED ON 1099-INT, FED TAX EXEMPT MADE TAXABLE FOR CA.', coach:B_TSNOTE_COACH},
+  /* Step R, the E-File section, read from the PDF (the D23 lead instructor, December 23, 2026). One-time: Step R is the last step. */
+  NE:{form:'fed', kind:'efile', carry:false, name:'Payment method (E-File section)', fed:'Direct Debit', st:'Direct Debit',
+    key:'Federal and California balance due by Direct Debit (TaxSlayer prints FED TYPE: Direct Debit and ST TYPE: Direct Debit on the return summary)',
+    coach:"Michael owes tax. The Interview Notes say he checked 'Mail payment to IRS' on the Intake form, but the IRS no longer takes paper checks, so he chose the direct debit option (bank account). In TaxSlayer's E-File section, choose Direct Debit for the federal and the California balance due and enter the bank account from the check in the problem (with Step R). TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE."},
+  NC:{form:'fed', kind:'consent', carry:false, name:'Global Carry Forward consent accepted',
+    key:"Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN",
+    coach:"Step R says Michael accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with his PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN."}
 };
 
 CASES.push({id:'baylor', label:'Case: Baylor (Michael Baylor, 2025)', short:'Baylor', lastName:'BAYLOR',

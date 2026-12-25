@@ -30,7 +30,7 @@ async function grade(p,step,file){ await p.selectOption('#step',step); await p.s
   { const s=(await p.textContent('#score')).replace(/\s/g,''); console.log('E N3 right totals, wrong option circled:', s); expect('wrong option circled does not pass N3',s==='27/29',s); }
   await p.selectOption('.ws-grid select','1'); await p.check('.confirm input');
   { const s=(await p.textContent('#score')).replace(/\s/g,''); console.log('E all notes done:', s, '|', await p.textContent('#verdictV')); expect('E with all notes done scores 29/29',s==='29/29',s); }
-  r=await grade(p,'F',`${U}/Quinn_Sec_F.pdf`); console.log('F (entries kept)', r.score, '|', r.verdict); expect('F keeps the worksheet entries and scores 29/29',r.score==='29/29',r.score);
+  r=await grade(p,'F',`${U}/Quinn_Sec_F.pdf`); console.log('F (entries kept)', r.score, '|', r.verdict); expect('F keeps the worksheet entries and scores 31/31 (with the E-File notes)',r.score==='31/31',r.score);
   r=await grade(p,'B',`${T}/B_plus_extra_forms.pdf`); console.log('B+extra forms', r.score); expect('extra forms are ignored',r.score==='23/23',r.score);
   r=await grade(p,'B',`${T}/B_without_3514.pdf`); console.log('B-3514', r.score); expect('a missing 3514 shows its 3 filled lines as Form missing',r.score==='20/23'&&r.rows.filter(x=>/=Form missing/.test(x)).length===3,r.score);
   r=await grade(p,'B',`${T}/B_without_scheduleA.pdf`); console.log('B-Schedule A', r.score); expect('removing a form that is not checked changes nothing',r.score==='23/23',r.score);

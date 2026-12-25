@@ -99,7 +99,7 @@ These differences are never shown as rows. Each case lists them in a closed list
 | Page order | The whole printout | Pages are paired by form, so a different order is not a difference |
 | TaxSlayer's own Link numbers (for example Link:5004) | Schedule E and other forms TaxSlayer links | TaxSlayer prints them; the counselor never types them |
 | A middle initial added or left out | Names of the taxpayer, spouse and dependents, except on Form 1040 and 1040-SR (the instructors, December 8) | A middle initial does not matter elsewhere. First and last names must be spelled exactly, so every other spelling difference in a name or address is reported |
-| A street type or direction written out or abbreviated (Court or CT, Avenue or AVE, North or N) | Addresses on every form | The same address either way. A misspelled street name, a different street type or a different number is still reported |
+| A street type or direction written out or abbreviated (Court or CT, Avenue or AVE, North or N) | Addresses on every form | The same address either way, checked on the whole printed address of the line (from 1.3.0), so a house number printed apart from its street still counts. A misspelled street name, a different street type or a different number is still reported |
 | A payer's, provider's or charity's name or address whose first 6 characters and every number match (the instructors, December 8) | W-2, 1099, 1098, SSA-1099, RRB-1099; Form 2441 Part I and FTB 3506 Part II (Carter, December 10); Form 8283 Section A | A small typo there does not change the return. Never the filer, spouse or dependents, and never the property description |
 | FORM 8867 (due diligence checklist) listed or not | Return summary | TaxSlayer lists it on its own |
 | Social Security and railroad retirement benefits on one line or on two (the instructors, December 2) | Return summary, page 2 (Graham) | Two rows read together: left out only when the one-line amounts equal the two lines added together, amount by amount. Any other amount is still reported |
@@ -170,7 +170,7 @@ Testing has its own document: [docs/test-plan.md](test-plan.md). In short, a 4 m
 | Form | A tax form or schedule as TaxSlayer prints it, such as Form 1040, Schedule A, California Form 540, or a W-2. Audit Pup knows each page's form from its printed header |
 | Line | One entry Audit Pup checks, such as Form 1040 line 1a, plus where to find it on the page |
 | Answer key | The correct value of every line at every step, imported from the case's answer sheet |
-| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor checks |
+| Note | An answer sheet note checked as a whole: filing status and dependents, IP PIN, Preparer Note, or a TS Note box the counselor checks. From 1.3.0 each case's last step also has two notes for the E-File section, read from the PDF: NE, the refund or payment method (FED TYPE and ST TYPE on the return summary), and NC, the Global Carry Forward consent accepted and signed with the taxpayer PIN |
 | Hint | The one message under a failed line. It teaches how to find the problem rather than how to fix it, and gives the answer key value from the published key |
 | Step printout | TaxSlayer's PDF of one step (`Quinn_Sec_A.pdf` and so on). Used only by the tests, to prove each step's answer key and reading |
 | Golden file | The instructors' final printout of a case ("JA &lt;Case&gt; GOLDEN"), kept as `cases/<case>/<Case>_Golden.pdf`. Instructor mode compares counselors' returns with it |

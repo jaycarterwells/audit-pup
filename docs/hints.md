@@ -1,6 +1,6 @@
 # Audit Pup hints for review
 
-Every hint a counselor can see, for every case, as Audit Pup 1.2.2 shows it. Made from the case files by `source/tools/hints_report.js`, so it always matches the page: change a hint in `source/cases/<case>.js`, then run the tool.
+Every hint a counselor can see, for every case, as Audit Pup 1.3.0 shows it. Made from the case files by `source/tools/hints_report.js`, so it always matches the page: change a hint in `source/cases/<case>.js`, then run the tool.
 
 How hints work: when a line fails, the counselor opens one hint. It shows the answer key value ("Answer key: ...") and the text below, which says where to look in the problem. Lines that are blank on the answer sheet are checked together in one row, "Lines that should be blank"; when it fails, its hint lists each line that has an amount, with that line's hint below. A step can replace a line's hint with an answer sheet note for that step only. Answer key notes have their own text.
 
@@ -90,6 +90,18 @@ Steps: A, B, D, E, F.
 * Checked: at this step only
 * Box the student ticks: I added a TS Note for Step E in TaxSlayer
 * Example: STEP E - MWP: FOR TAX YEAR 2025, THE MWP WORKSHEET WAS COMPLETED, ENTERED INTO TS AND THEN PLACED IN THE TP ENVELOPE. OPTION 1 WAS THE BEST ENTRY COMBINATION FOR THIS YEAR.
+
+**NE: Refund method (E-File section)** (Step F)
+
+* Answer key: Federal and California refunds by Direct Deposit (TaxSlayer prints FED TYPE: Direct Deposit and ST TYPE: Direct Deposit on the return summary)
+* Hint: Raymond is due refunds. The Intake form (page 2 of the problem) has Direct deposit checked, and Step F gives his routing number, 062005690, and his account number, 00578965542. In TaxSlayer's E-File section, choose Direct Deposit for the federal and the California refund and enter that account. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE.
+* Checked: at this step only
+
+**NC: Global Carry Forward consent accepted** (Step F)
+
+* Answer key: Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN
+* Hint: Step F says Raymond accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with his PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN.
+* Checked: at this step only
 
 
 <a id="baylor"></a>
@@ -250,6 +262,18 @@ At these steps the line's hint above is replaced by the answer sheet note, or th
 * Checked: at this step only
 * Box the student ticks: I added a TS Note for Step N (the HSA interest) in TaxSlayer
 * Example: STEP N - HSA INTEREST: INTEREST AMOUNT OF $10 MUST BE REPORTED AS TAXABLE FOR CA. ENTERED ON 1099-INT, FED TAX EXEMPT MADE TAXABLE FOR CA.
+
+**NE: Payment method (E-File section)** (Step R)
+
+* Answer key: Federal and California balance due by Direct Debit (TaxSlayer prints FED TYPE: Direct Debit and ST TYPE: Direct Debit on the return summary)
+* Hint: Michael owes tax. The Interview Notes say he checked 'Mail payment to IRS' on the Intake form, but the IRS no longer takes paper checks, so he chose the direct debit option (bank account). In TaxSlayer's E-File section, choose Direct Debit for the federal and the California balance due and enter the bank account from the check in the problem (with Step R). TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE.
+* Checked: at this step only
+
+**NC: Global Carry Forward consent accepted** (Step R)
+
+* Answer key: Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN
+* Hint: Step R says Michael accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with his PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN.
+* Checked: at this step only
 
 
 <a id="graham"></a>
@@ -436,6 +460,18 @@ At these steps the line's hint above is replaced by the answer sheet note, or th
 * Box the student ticks: I added a TS Note for Step P (the CA military retirement exclusion) in TaxSlayer
 * Example: STEP P - CA EXCLUSION FOR MILITARY RETIREMENT: SINCE SEAN WAS IN UNIFORMED SERVICE, $20,000 OF THE TAXABLE AMOUNT WAS EXCLUDED FOR CA.
 
+**NE: Refund method (E-File section)** (Step W)
+
+* Answer key: Federal and California refunds by Direct Deposit (TaxSlayer prints FED TYPE: Direct Deposit and ST TYPE: Direct Deposit on the return summary)
+* Hint: The Grahams are due refunds. The Interview Notes say Stacey checked 'Check by mail' on the Intake form, but the IRS no longer sends paper checks, so she chose direct deposit. In TaxSlayer's E-File section, choose Direct Deposit for the federal and the California refund and enter the bank account from the check in the problem (with Step W). TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE.
+* Checked: at this step only
+
+**NC: Global Carry Forward consent accepted** (Step W)
+
+* Answer key: Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN and the spouse's PIN
+* Hint: Step W says Stacey accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with Stacey's PIN and Sean's PIN: on a joint return both must sign. TaxSlayer prints it on the pages 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then read 'I authorize' and show the taxpayer PIN (page 1 of 2) and the spouse PIN (page 2 of 2).
+* Checked: at this step only
+
 
 <a id="kent"></a>
 
@@ -578,12 +614,24 @@ At these steps the line's hint above is replaced by the answer sheet note, or th
 * Box the student ticks: I added a TS Note for Step Q (the IRA contribution) in TaxSlayer
 * Example: STEP Q - IRA CONTRIBUTION: KARL AGREED TO MAKE HIS 2025 IRA CONTRIBUTION OF $8,000 PRIOR TO 4/15.
 
+**NE: Payment method (E-File section)** (Step T)
+
+* Answer key: Federal and California balance due paid outside TaxSlayer, Mail Payment (TaxSlayer prints FED TYPE: Electronic Mail and ST TYPE: Electronic Mail on the return summary)
+* Hint: Karl owes tax. The Intake form (page 2 of the problem) has IRS.gov Direct Pay checked, and Step T says: 'For IRS Direct Pay, select 'Mail Payment' option in e-file.' In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due, so TaxSlayer prints payment vouchers as Karl's record for paying online with IRS Direct Pay. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet.
+* Checked: at this step only
+
+**NC: Global Carry Forward consent accepted** (Step T)
+
+* Answer key: Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN
+* Hint: Step T says Karl accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with his PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN.
+* Checked: at this step only
+
 
 <a id="parks"></a>
 
 ## Parks (Mary Parks, 2025)
 
-Steps: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O.
+Steps: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P.
 
 ### Federal Form 1040
 
@@ -702,4 +750,16 @@ At these steps the line's hint above is replaced by the answer sheet note, or th
 * Checked: at this step only
 * Box the student ticks: I added a TS Note for Step O (the estimated tax vouchers) in TaxSlayer
 * Example: STEP O - EST VOUCHERS: CREATED EST. TAX VOUCHERS, FED ONLY, $803 A QTR.
+
+**NE: Payment method (E-File section)** (Step P)
+
+* Answer key: Federal and California balance due paid outside TaxSlayer, Mail Payment (TaxSlayer prints FED TYPE: Electronic Mail and ST TYPE: Electronic Mail on the return summary)
+* Hint: Mary owes tax. Step P says to review the Intake form (page 2 of the problem) to see how she wants to pay; the problem gives no bank account for a direct debit. In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due, so TaxSlayer prints payment vouchers as Mary's record for paying online with IRS Direct Pay. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet.
+* Checked: at this step only
+
+**NC: Global Carry Forward consent accepted** (Step P)
+
+* Answer key: Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN
+* Hint: Step P says Mary accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with her PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN.
+* Checked: at this step only
 

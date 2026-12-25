@@ -103,14 +103,15 @@ var P_STEPS = [
   {id:'L', name:'Step L: Itemize for California', type:'check', expected:P_EXP.L, notes:[], hints:{ca540_18:P_N7}},
   {id:'M', name:'Step M: Health coverage (California penalty)', type:'check', expected:P_EXP.M, notes:[]},
   {id:'N', name:'Step N: no change expected from Step M', type:'nochange', basis:'Step M', expected:P_EXP.M, notes:[]},
-  {id:'O', name:'Step O: Estimated payments (no change expected from Step M)', type:'nochange', basis:'Step M', expected:P_EXP.M, notes:['NES','NN_O']}
+  {id:'O', name:'Step O: Estimated payments (no change expected from Step M)', type:'nochange', basis:'Step M', expected:P_EXP.M, notes:['NES','NN_O']},
+  {id:'P', name:'Step P: Finish the return (no change expected from Step M)', type:'nochange', basis:'Step M', expected:P_EXP.M, notes:['NE','NC']}
 ];
 
 var P_ORDER = ['fed_4a','fed_4b','fed_6a','fed_6b','fed_8','fed_9','fed_11a','fed_12e','fed_15','fed_16','fed_19','fed_24','fed_37',
   'N1','NN_C','NN_D','NN_K','NES','NN_O',
   'sch1_1','sch1_2a','sch1_5','sch1_8b','sch1_8z','schA_16',
   'ca540_11','ca540_14','ca540_16','ca540_18','ca540_19','ca540_31','ca540_46','ca540_48','ca540_78','ca540_96','ca540_111','ca540_115',
-  'schCA_8b_B','schCA_9a_B','schCA_16_B'];
+  'schCA_8b_B','schCA_9a_B','schCA_16_B','NE','NC'];
 
 var P_TSNOTE_COACH="Good TS Notes explain why items are treated differently than expected and flag anything unusual that next year's counselor should know.";
 function pNN(step,what,example){ return {form:'fed', kind:'confirm', carry:false, chip:'NN', name:'TS Note added for Step '+step, mark:'nn_'+step,
@@ -130,7 +131,15 @@ var P_NOTES = {
   NES:{form:'fed', kind:'esvouchers', carry:false, chip:'ES', name:'Federal estimated tax vouchers', count:4, amount:803,
     key:'four 2026 federal estimated tax vouchers (Form 1040-ES) of $803 each; no California estimated payments',
     coach:"The answer sheet's Step O section gives the quarterly amount: $803, from the IRS Tax Withholding Estimator, divided into 4 equal payments. Create the federal estimated tax vouchers in TaxSlayer, federal only (no California estimated taxes are needed), and print the return again so the 4 vouchers are in your PDF. If the amount is off, follow the answer sheet's steps for the estimator again."},
-  NN_O:pNN('O','the estimated tax vouchers',"STEP O - EST VOUCHERS: CREATED EST. TAX VOUCHERS, FED ONLY, $803 A QTR.")
+  NN_O:pNN('O','the estimated tax vouchers',"STEP O - EST VOUCHERS: CREATED EST. TAX VOUCHERS, FED ONLY, $803 A QTR."),
+  /* Step P, the E-File section, read from the PDF (the D23 lead instructor, December 23, 2026), as the golden return prints it (Mail Payment,
+     which the lead instructor confirmed December 24: it prints vouchers as the record for IRS Direct Pay). One-time: Step P is the last step. */
+  NE:{form:'fed', kind:'efile', carry:false, name:'Payment method (E-File section)', fed:'Electronic Mail', st:'Electronic Mail',
+    key:'Federal and California balance due paid outside TaxSlayer, Mail Payment (TaxSlayer prints FED TYPE: Electronic Mail and ST TYPE: Electronic Mail on the return summary)',
+    coach:"Mary owes tax. Step P says to review the Intake form (page 2 of the problem) to see how she wants to pay; the problem gives no bank account for a direct debit. In TaxSlayer's E-File section, choose Mail Payment for the federal and the California balance due, so TaxSlayer prints payment vouchers as Mary's record for paying online with IRS Direct Pay. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE; ST TYPE: Regular Tax means the state payment was not chosen yet."},
+  NC:{form:'fed', kind:'consent', carry:false, name:'Global Carry Forward consent accepted',
+    key:"Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN",
+    coach:"Step P says Mary accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with her PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN."}
 };
 
 CASES.push({id:'parks', label:'Case: Parks (Mary Parks, 2025)', short:'Parks', lastName:'PARKS',

@@ -162,7 +162,7 @@ var G_STEPS = [
   {id:'S', name:'Step S: Education credit (1098-T)', type:'check', expected:G_EXP.S, notes:[], hints:{fed_20:G_N16, fed_29:G_N16}},
   {id:'U', name:'Step U: no change expected from Step S', type:'nochange', basis:'Step S', expected:G_EXP.S, notes:[]},
   {id:'V', name:'Step V: no change expected from Step S', type:'nochange', basis:'Step S', expected:G_EXP.S, notes:[]},
-  {id:'W', name:'Step W: no change expected from Step S', type:'nochange', basis:'Step S', expected:G_EXP.S, notes:[]}
+  {id:'W', name:'Step W: Finish the return (no change expected from Step S)', type:'nochange', basis:'Step S', expected:G_EXP.S, notes:['NE','NC']}
 ];
 
 var G_ORDER = ['fed_1h','fed_4a','fed_4b','fed_4c1','fed_4c2','fed_5a','fed_5b','fed_5c2','fed_6a','fed_6b','fed_8','fed_9','fed_10','fed_11a',
@@ -170,7 +170,7 @@ var G_ORDER = ['fed_1h','fed_4a','fed_4b','fed_4c1','fed_4c2','fed_5a','fed_5b',
   'N1','NN_C','NN_E','NN_F','NN_G','NN_K','NN_L','NN_M','NN_P',
   'sch1_3','sch1_11','sch1_15','sch1_17','sch1_19a','sch1_21','sch2_4','sch2_8','schA_1','schA_16',
   'ca540_14','ca540_16','ca540_18','ca540_19','ca540_31','ca540_32','ca540_46','ca540_63','ca540_71','ca540_75','ca540_78','ca540_111','ca540_115',
-  'schCA_5b_B','schCA_19'];
+  'schCA_5b_B','schCA_19','NE','NC'];
 
 var G_TSNOTE_COACH="Good TS Notes explain why items are treated differently than expected and flag anything unusual that next year's counselor should know.";
 function gNN(step,what,example){ return {form:'fed', kind:'confirm', carry:false, chip:'NN', name:'TS Note added for Step '+step, mark:'nn_'+step,
@@ -189,7 +189,14 @@ var G_NOTES = {
   NN_K:gNN('K','the Simplified Method',"STEP K - SIMPLIFIED METHOD: NATHANS HAMBURGER 1099-R IS A JOINT SURVIVOR ANNUITY, USED SIMPLIFIED METHOD. ANNUITY START DATE 9/1/2019. ANNUAL EXCLUSION $1,771. FINAL YEAR 2053 WITH AN EXCLUSION OF $1,466."),
   NN_L:gNN('L','the Simplified Method',"STEP L - SIMPLIFIED METHOD: NORTHERN TRUST 1099-R WAS NOT A JOINT SURVIVOR ANNUITY. ANNUITY START DATE 1/1/2017. ANNUAL EXCLUSION $271. THIS WAS THE LAST YEAR, THE UNRECOVERED $3,425 WAS ENTERED ON SCH A AS 'OTHER DEDUCTIONS'."),
   NN_M:gNN('M','the disability pension',"STEP M - DISABILITY PENSION: STACEY WENT ON DISABILITY AT AGE 45. NORMAL RETIREMENT AGE AT THE COMPANY IS 65. MUST CHECK THE DISABILITY BOX AT THE BOTTOM OF THE INPUT PAGE SO THE AMOUNT IS REPORTED AS WAGES."),
-  NN_P:gNN('P','the CA military retirement exclusion',"STEP P - CA EXCLUSION FOR MILITARY RETIREMENT: SINCE SEAN WAS IN UNIFORMED SERVICE, $20,000 OF THE TAXABLE AMOUNT WAS EXCLUDED FOR CA.")
+  NN_P:gNN('P','the CA military retirement exclusion',"STEP P - CA EXCLUSION FOR MILITARY RETIREMENT: SINCE SEAN WAS IN UNIFORMED SERVICE, $20,000 OF THE TAXABLE AMOUNT WAS EXCLUDED FOR CA."),
+  /* Step W, the E-File section, read from the PDF (the D23 lead instructor, December 23, 2026). One-time: Step W is the last step. */
+  NE:{form:'fed', kind:'efile', carry:false, name:'Refund method (E-File section)', fed:'Direct Deposit', st:'Direct Deposit',
+    key:'Federal and California refunds by Direct Deposit (TaxSlayer prints FED TYPE: Direct Deposit and ST TYPE: Direct Deposit on the return summary)',
+    coach:"The Grahams are due refunds. The Interview Notes say Stacey checked 'Check by mail' on the Intake form, but the IRS no longer sends paper checks, so she chose direct deposit. In TaxSlayer's E-File section, choose Direct Deposit for the federal and the California refund and enter the bank account from the check in the problem (with Step W). TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE."},
+  NC:{form:'fed', kind:'consent', carry:false, spouse:true, name:'Global Carry Forward consent accepted',
+    key:"Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN and the spouse's PIN",
+    coach:"Step W says Stacey accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with Stacey's PIN and Sean's PIN: on a joint return both must sign. TaxSlayer prints it on the pages 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then read 'I authorize' and show the taxpayer PIN (page 1 of 2) and the spouse PIN (page 2 of 2)."}
 };
 
 CASES.push({id:'graham', label:'Case: Graham (Stacey and Sean Graham, 2025)', short:'Graham', lastName:'GRAHAM',

@@ -81,13 +81,13 @@ var Q_STEPS = [
   {id:'B', name:'Step B: W-2 income entered', type:'check', expected:EXP_B, notes:[]},
   {id:'D', name:'Step D: no change expected from Step B', type:'nochange', basis:'Step B', expected:EXP_B, notes:[]},
   {id:'E', name:'Step E: Medicaid Waiver Payment (MWP)', type:'check', expected:EXP_E, notes:['N2','N3','NN']},
-  {id:'F', name:'Step F: no change expected from Step E', type:'nochange', basis:'Step E', expected:EXP_E, notes:['N2','N3','NN']}
+  {id:'F', name:'Step F: Finish the return (no change expected from Step E)', type:'nochange', basis:'Step E', expected:EXP_E, notes:['N2','N3','NN','NE','NC']}
 ];
 
 /* Output order follows the answer key, top to bottom. Notes sit where the key places them. */
 var Q_ORDER = ['fed_1a','fed_1d','fed_8','fed_9','fed_11a','fed_12e','fed_15','fed_16','fed_24','fed_25d','fed_27a','fed_33','fed_35a','fed_37','N2','N1','NN',
   'ca540_12','ca540_14','ca540_16','ca540_17','ca540_18','ca540_19','ca540_31','ca540_32','ca540_35','ca540_64','ca540_71','ca540_75','ca540_78','ca540_111','ca540_115',
-  'ca3514_2','ca3514_13','ca3514_14','ca3514_19','N3'];
+  'ca3514_2','ca3514_13','ca3514_14','ca3514_19','N3','NE','NC'];
 
 /* Answer key MWP Worksheet (attached to the answer sheet). Option 1 is circled. */
 var Q_WORKSHEET = {
@@ -112,7 +112,14 @@ var Q_NOTES = {
     coach:'Compare your handout 2025 MWP Worksheet with the one attached to the answer sheet to see whether you did the scenarios correctly. For any option that does not match, set the W-2 screen back to that option\'s three settings (Medicaid Waiver Payment field, include in earned income box, Box 16) and read the results again.'},
   NN:{form:'fed', kind:'confirm', carry:false, name:'TS Note added for this step', mark:'nn', confirm:'I added a TS Note for Step E in TaxSlayer',
     example:'STEP E - MWP: FOR TAX YEAR 2025, THE MWP WORKSHEET WAS COMPLETED, ENTERED INTO TS AND THEN PLACED IN THE TP ENVELOPE. OPTION 1 WAS THE BEST ENTRY COMBINATION FOR THIS YEAR.',
-    coach:'Good TS Notes explain why items are treated differently than expected and flag anything unusual that next year\'s counselor should know.'}
+    coach:'Good TS Notes explain why items are treated differently than expected and flag anything unusual that next year\'s counselor should know.'},
+  /* Step F, the E-File section, read from the PDF (the D23 lead instructor, December 23, 2026). One-time: Step F is the last step. */
+  NE:{form:'fed', kind:'efile', carry:false, name:'Refund method (E-File section)', fed:'Direct Deposit', st:'Direct Deposit',
+    key:'Federal and California refunds by Direct Deposit (TaxSlayer prints FED TYPE: Direct Deposit and ST TYPE: Direct Deposit on the return summary)',
+    coach:"Raymond is due refunds. The Intake form (page 2 of the problem) has Direct deposit checked, and Step F gives his routing number, 062005690, and his account number, 00578965542. In TaxSlayer's E-File section, choose Direct Deposit for the federal and the California refund and enter that account. TaxSlayer prints the choice on the return summary (page 1 of your PDF) as FED TYPE and ST TYPE."},
+  NC:{form:'fed', kind:'consent', carry:false, name:'Global Carry Forward consent accepted',
+    key:"Global Carry Forward consent accepted (the consent page reads 'I authorize'), signed with the taxpayer's PIN",
+    coach:"Step F says Raymond accepted the Global Carryforward consent and denied the other 2 consent requests. In TaxSlayer's E-File section, accept the Global Carry Forward consent and sign it with his PIN. TaxSlayer prints it on the page 'Consent to Disclose Tax Return Information to VITA/TCE Tax Prep Sites', which then reads 'I authorize' and shows the taxpayer PIN."}
 };
 CASES.push({id:'quinn', label:'Case: Quinn (Raymond Quinn, 2025)', short:'Quinn', lastName:'QUINN',
   /* Instructor mode: the golden file's pages whose title Audit Pup cannot read (a font it cannot read, or a sentence
